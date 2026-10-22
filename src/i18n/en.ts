@@ -157,6 +157,7 @@ export const en: Dictionary = {
   text13: "We review sources to share verified events here.",
   text14: "Building something for Arabic?",
   text15: "Give your project a home in our community directory.",
+  publishService: "Publish a service",
   text16: "All types",
   text17: "Trending",
   text18: "Filter",

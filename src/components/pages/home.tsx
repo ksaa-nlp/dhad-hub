@@ -287,15 +287,28 @@ export default async function View(props: RouteProps) {
         </div>
       </div>
       <div className="wrap section">
-        <div className="cta">
-          <div>
+        <section className="cta">
+          <div className="cta-body">
             <h2>{dictionary(lang).text14}</h2>
             <p>{dictionary(lang).text15}</p>
+            <div className="cta-actions">
+              <Link className="button cta-primary" href={`/${lang}/submit`}>
+                ＋ {d.submit}
+              </Link>
+              <Link
+                className="button cta-secondary"
+                href={`/${lang}/submit?tab=hosted`}
+              >
+                {dictionary(lang).publishService}
+              </Link>
+            </div>
           </div>
-          <Link className="button" href={`/${lang}/submit`}>
-            ＋ {d.submit}
-          </Link>
-        </div>
+          <div className="cta-art" aria-hidden="true">
+            <span className="cta-letter">ن</span>
+            <span className="cta-letter-sm cta-letter-a">ض</span>
+            <span className="cta-letter-sm cta-letter-b">ع</span>
+          </div>
+        </section>
       </div>
     </>
   );

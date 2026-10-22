@@ -1059,19 +1059,13 @@ summary:focus-visible {
   text-shadow: 8px 12px 0 #51428a;
 }
 .section-heading h2::before,
-.empty::before,
-.cta::after {
+.empty::before {
   content: "ع";
   font-family: "Amiri", serif;
   color: #6c4bff;
   font-size: 42px;
   opacity: 0.3;
   margin-inline-end: 12px;
-}
-.cta::after {
-  content: "ن";
-  color: #c5b8ff;
-  font-size: 70px;
 }
 .floating {
   color: var(--ink);
@@ -2500,4 +2494,175 @@ button.secondary {
 }
 .item-header .repo-id {
   color: #c7bfff;
+}
+
+/* CTA banner v2: grouped copy + actions at inline-start, glowing Arabic letters at inline-end */
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  padding: 52px 56px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #0f1028, #31256b);
+  color: #fff;
+}
+.cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -120px;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  transform: translateY(-50%);
+  background: radial-gradient(
+    circle,
+    rgba(108, 75, 255, 0.55),
+    rgba(59, 107, 255, 0.18) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.cta-body {
+  max-width: 640px;
+}
+.cta h2 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.25;
+  color: #fff;
+}
+.cta p {
+  margin: 0 0 28px;
+  font-size: 18px;
+  color: #e0dfff;
+}
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cta .button {
+  padding: 14px 26px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.cta .button.cta-primary {
+  background: linear-gradient(135deg, #ff6a55, #ff8a72);
+  border: 1px solid transparent;
+  color: #0f1028;
+  box-shadow: 0 12px 30px -12px rgba(255, 106, 85, 0.85);
+}
+.cta .button.cta-primary:hover {
+  background: #ff6a55;
+  color: #0f1028;
+  border-color: #ff6a55;
+}
+.cta .button.cta-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(197, 184, 255, 0.6);
+  color: #fff;
+}
+.cta .button.cta-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #c5b8ff;
+  color: #fff;
+}
+.cta-art {
+  position: relative;
+  width: 260px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  font-family: "Amiri", serif;
+  line-height: 1;
+  user-select: none;
+}
+.cta-letter {
+  font-size: 220px;
+  background: linear-gradient(
+    160deg,
+    #e9e3ff 5%,
+    #9a84ff 40%,
+    #6c4bff 65%,
+    #ff6a55
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(108, 75, 255, 0.75))
+    drop-shadow(0 0 60px rgba(255, 106, 85, 0.3));
+  transform: translateY(-18px);
+}
+.cta-letter-sm {
+  position: absolute;
+  font-size: 72px;
+  background: linear-gradient(160deg, #c5b8ff, #3b6bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 14px rgba(59, 107, 255, 0.6));
+}
+.cta-letter-a {
+  top: -2px;
+  inset-inline-start: -14px;
+}
+.cta-letter-b {
+  bottom: 18px;
+  inset-inline-end: 28px;
+  font-size: 56px;
+  background: linear-gradient(160deg, #ffb3a7, #ff6a55);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@media (max-width: 700px) {
+  .cta {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 28px 24px 30px;
+  }
+  .cta::before {
+    top: 0;
+    inset-inline-end: -160px;
+    width: 380px;
+    height: 380px;
+    transform: translateY(-35%);
+  }
+  .cta-art {
+    order: -1;
+    justify-self: end;
+    width: 150px;
+    height: 120px;
+    margin-bottom: 4px;
+  }
+  .cta-letter {
+    font-size: 124px;
+    transform: translateY(-10px);
+  }
+  .cta-letter-sm {
+    font-size: 40px;
+  }
+  .cta-letter-b {
+    font-size: 32px;
+  }
+  .cta h2 {
+    font-size: 28px;
+  }
+  .cta p {
+    font-size: 16px;
+    margin-bottom: 22px;
+  }
+  .cta-actions {
+    flex-direction: column;
+  }
+  .cta .button {
+    width: 100%;
+    margin-top: 0;
+  }
 }
