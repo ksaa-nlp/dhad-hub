@@ -1391,7 +1391,6 @@ button.secondary {
   width: 38%;
   height: 300px;
   object-fit: cover;
-  mix-blend-mode: screen;
 }
 .header-band .eyebrow {
   background: #ffffff10;
