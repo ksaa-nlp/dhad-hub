@@ -2666,6 +2666,105 @@ button.secondary {
   -webkit-background-clip: text;
   background-clip: text;
 }
+.cta-kicker {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 184, 255, 0.45);
+  color: #c5b8ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cta-paths {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.cta-paths a {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  padding: 20px 20px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(197, 184, 255, 0.22);
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.cta-paths a:hover,
+.cta-paths a:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #c5b8ff;
+  transform: translateY(-2px);
+}
+.cta-paths strong {
+  font-size: 17px;
+}
+.cta-paths a > span:last-child {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #d6d3f5;
+}
+.cta-path-n {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 106, 85, 0.18);
+  color: #ffb3a7;
+  font-weight: 700;
+}
+.cta-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(197, 184, 255, 0.18);
+  font-size: 14px;
+}
+.cta .cta-flow {
+  margin: 0;
+  font-size: 14px;
+  color: #d6d3f5;
+}
+.cta-flow b {
+  color: #fff;
+}
+.cta-explore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: #d6d3f5;
+}
+.cta-explore a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(197, 184, 255, 0.5);
+  text-underline-offset: 4px;
+}
+.cta-explore a:hover {
+  text-decoration-color: #ff8a72;
+}
+@media (max-width: 1100px) {
+  .cta-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 700px) {
   .cta {
     grid-template-columns: 1fr;
@@ -2709,5 +2808,12 @@ button.secondary {
   .cta .button {
     width: 100%;
     margin-top: 0;
+  }
+  .cta-paths {
+    grid-template-columns: 1fr;
+  }
+  .cta-foot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
