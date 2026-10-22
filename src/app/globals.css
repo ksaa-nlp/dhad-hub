@@ -2387,6 +2387,10 @@ button.secondary {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Arabic owner names must not use monospace: it breaks letter joining. */
+.artwork .art-owner-ar {
+  font: 500 12px "IBM Plex Sans Arabic", sans-serif;
+}
 .art-pattern {
   position: absolute;
   inset: 0;

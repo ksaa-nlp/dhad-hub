@@ -1,4 +1,5 @@
 import { modelIdentity } from "@/lib/artwork";
+import { displayOwner, isCuratedListing } from "@/lib/attribution";
 import { Artwork } from "@/components/design";
 import { Rail } from "@/components/motion";
 import { ItemCard } from "@/components/cards";
@@ -36,19 +37,24 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <div className="muted">
-        <Link href={`/${lang}/khalil`}>{d.hub}</Link> › {i.owner}
+        <Link href={`/${lang}/khalil`}>{d.hub}</Link>
+        {displayOwner(i) && <> › {displayOwner(i)}</>}
       </div>
       <header className="detail-head panel item-header">
         <Artwork
           title={i.title}
           category={i.category}
-          owner={i.owner}
+          owner={displayOwner(i)}
           model={i.kind === "model"}
         />
         <div className="item-heading">
-          <Link href={`/${lang}/u/${i.owner}`} className="muted">
-            @{i.owner}
-          </Link>
+          {isCuratedListing(i) ? (
+            displayOwner(i) && <span className="muted">{displayOwner(i)}</span>
+          ) : (
+            <Link href={`/${lang}/u/${i.owner}`} className="muted">
+              @{i.owner}
+            </Link>
+          )}
           <h1 dir="auto">
             {i.kind === "model" ? modelIdentity(i.title).display : i.title}
           </h1>
@@ -110,8 +116,12 @@ export default async function View(props: RouteProps) {
           <div className="panel stack">
             <h2>{d.about}</h2>
             <dl className="metadata">
-              <dt>{d.owner}</dt>
-              <dd dir="auto">{i.owner}</dd>
+              {displayOwner(i) && (
+                <>
+                  <dt>{d.owner}</dt>
+                  <dd dir="auto">{displayOwner(i)}</dd>
+                </>
+              )}
               <dt>{d.category}</dt>
               <dd>{category}</dd>
               <dt>{d.license}</dt>

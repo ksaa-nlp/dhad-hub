@@ -88,9 +88,14 @@ export function Artwork({
           <path d={art.icon} />
         </svg>
       </small>
-      <em className="art-owner" dir="ltr">
-        {owner}
-      </em>
+      {owner && (
+        <em
+          className={`art-owner${/[\u0600-\u06ff]/.test(owner) ? " art-owner-ar" : ""}`}
+          dir="auto"
+        >
+          {owner}
+        </em>
+      )}
     </div>
   );
 }
