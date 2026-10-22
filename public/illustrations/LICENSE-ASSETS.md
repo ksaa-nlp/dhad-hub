@@ -1,2 +1,3 @@
 # Illustration assets
-All images in this folder were generated on 2026-10-22 with Grok Bot's image generation tool specifically for the Dhad Hub project (expertoapp/dhad-hub). They depict no real people, logos or buildings and contain no third-party artwork. They are original project assets, licensed for use by the project owner (عبدالرحمن الشهري / expertoapp). Served locally from /public/illustrations — never hotlinked.
+`hero.webp` was generated on 2026-10-22 for the Dhad Hub project (replaced by a public-domain manuscript in PR #3).
+All other images in this folder are public-domain / CC0 manuscript reproductions — see [CREDITS.md](./CREDITS.md) for source and licence of each file. Served locally from /public/illustrations — never hotlinked.
