@@ -76,11 +76,32 @@ export default async function View(props: RouteProps) {
                 <span className="muted">{dictionary(lang).text9}</span>
               </div>
             </div>
-            <img
-              className="hero-illustration"
-              src="/illustrations/hero.webp"
-              alt=""
-            />
+            <picture className="hero-figure">
+              <source
+                media="(max-width: 700px)"
+                type="image/avif"
+                srcSet="/illustrations/hero-manuscript-sm.avif"
+              />
+              <source
+                media="(max-width: 700px)"
+                type="image/webp"
+                srcSet="/illustrations/hero-manuscript-sm.webp"
+              />
+              <source type="image/avif" srcSet="/illustrations/hero-manuscript.avif" />
+              <source type="image/webp" srcSet="/illustrations/hero-manuscript.webp" />
+              <img
+                className="hero-illustration"
+                src="/illustrations/hero-manuscript.jpg"
+                width={1152}
+                height={864}
+                alt={
+                  lang === "ar"
+                    ? "لوحة مفردات خطية عربية مخطوطة بخطي الثلث والنسخ"
+                    : "Manuscript sheet of Arabic letters in thuluth and naskh"
+                }
+                fetchPriority="high"
+              />
+            </picture>
           </div>
           <div className="hero-foot">
             <b>
