@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import { verifiedBounds, type MapEntry, type Position } from "@/lib/academies";
+import { ksaFocusBounds, RIYADH, type MapEntry, type Position } from "@/lib/academies";
 export default function OkazMap({
   entries,
   active,
@@ -20,7 +20,7 @@ export default function OkazMap({
       maxZoom: 19,
       zoomSnap: 0.25,
       scrollWheelZoom: false,
-    }).setView([28, 23], 3);
+    }).setView([RIYADH.lat, RIYADH.lng], 4);
     m.attributionControl.setPrefix(false);
     map.current = m;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -40,7 +40,7 @@ export default function OkazMap({
     if (!m) return;
     markers.current.forEach((marker) => marker.remove());
     markers.current.clear();
-    const bounds = verifiedBounds(entries);
+    const bounds = ksaFocusBounds(entries);
     entries
       .filter((e) => e.verified && e.lat !== null && e.lng !== null)
       .forEach((e) => {
@@ -49,7 +49,7 @@ export default function OkazMap({
         const event = !!e.date;
         const marker = L.marker(point, {
           icon: L.divIcon({
-            className: `ornament-marker ${event ? "event-marker" : ""}`,
+            className: `ornament-marker ${event ? "event-marker" : ""} ${e.saudi ? "ksa-marker" : ""}`,
             html: `<span>${event ? "◷" : "ع"}</span>`,
             iconSize: [38, 45],
             iconAnchor: [19, 44],
@@ -61,7 +61,7 @@ export default function OkazMap({
         link.href = e.href;
         link.textContent = e.title;
         const city = document.createElement("p");
-        city.textContent = e.city;
+        city.textContent = e.country ? `${e.city} · ${e.country}` : e.city;
         popup.append(link, city);
         marker.bindPopup(popup);
         markers.current.set(e.id, marker);
@@ -69,7 +69,7 @@ export default function OkazMap({
     const fit = () => {
       m.invalidateSize({ pan: false });
       if (bounds && !position)
-        m.fitBounds(bounds, { padding: [35, 35], maxZoom: 12, animate: false });
+        m.fitBounds(bounds, { padding: [12, 12], maxZoom: 11, animate: false });
     };
     fit();
     const observer = new ResizeObserver(fit);

@@ -1,8 +1,9 @@
 import { HeaderBand } from "@/components/design";
 import { MapExplorer } from "@/components/map-view";
+import { logoFor } from "@/lib/academy-logos";
 import { db } from "@/db";
 import { academies } from "@/db/schema";
-import type { MapEntry } from "@/lib/academies";
+import { isSaudi, type MapEntry } from "@/lib/academies";
 import { dictionary, label, localized } from "@/i18n";
 import { EventCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
@@ -105,12 +106,22 @@ export default async function View(props: RouteProps) {
       lat: a.lat,
       lng: a.lng,
       verified: a.coordVerified,
+      country: lang === "ar" ? a.country : a.countryEn,
+      saudi: isSaudi(a.countryEn),
+      logo: logoFor(a.slug)?.src,
       href: `/${lang}/okaz/academies/${a.slug}`,
       description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
     })),
     ...events.map((e) => {
       const data = localized(e.data as any, lang);
-      const academy = institutions.find((a) => a.slug === e.data.academyId);
+      // Fall back to the academy HQ pin only for events held at the academy
+      // itself (in person, no own venue or city); an off-site or online event
+      // without published venue coordinates gets no pin.
+      const academy =
+        !e.data.venue && !e.data.city && !e.data.online
+          ? institutions.find((a) => a.slug === e.data.academyId)
+          : undefined;
+      const owner = institutions.find((a) => a.slug === e.data.academyId);
       return {
         id: e.id,
         title: String(data.title),
@@ -121,6 +132,7 @@ export default async function View(props: RouteProps) {
         verified:
           (e.data.lat != null && e.data.lng != null) ||
           !!academy?.coordVerified,
+        saudi: isSaudi(owner?.countryEn) || isSaudi(String(e.data.country || "")),
         href: `/${lang}/okaz/${e.id}`,
         description: String(data.description),
         date: String(data.start),

@@ -1,4 +1,5 @@
 import { academySeed } from "./academies.seed";
+import { eventSeed } from "./events.seed";
 import { academies } from "./schema";
 import { saveContent } from "../lib/content";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -449,6 +450,21 @@ async function seed() {
           "This is a UI example, not a real event or registration invitation.",
       },
     });
+  for (const { coordSource: _coordSource, startsAt, endsAt, ...e } of eventSeed) {
+    const row = {
+      ...e,
+      startsAt: new Date(startsAt),
+      endsAt: endsAt ? new Date(endsAt) : null,
+      dedupeHash: e.id,
+      isExample: false,
+      status: "published" as const,
+    };
+    const { id: _id, dedupeHash: _hash, ...set } = row;
+    await db
+      .insert(events)
+      .values(row)
+      .onConflictDoUpdate({ target: events.id, set });
+  }
   console.log(
     "Seed completed: real directory entries, HF metadata, original articles; no unlabelled invented events.",
   );

@@ -52,15 +52,49 @@ export type MapEntry = {
   imported?: boolean;
   example?: boolean;
   sourceUrl?: string;
+  country?: string;
+  /** True when the entry is in Saudi Arabia — rendered with a distinct marker. */
+  saudi?: boolean;
+  /** Local path of the institution's real logo (see src/lib/academy-logos.ts). */
+  logo?: string;
 };
+
+export const RIYADH: Position = { lat: 24.7136, lng: 46.6753 };
+
+/** Broader map categories; each groups several academy/event types. */
+export const mapCategories: { id: string; ar: string; en: string; types: string[] }[] = [
+  { id: "academies", ar: "مجامع اللغة", en: "Language academies", types: ["language_academy", "union"] },
+  { id: "centers", ar: "مراكز ومعاهد", en: "Centres & institutes", types: ["center", "institute"] },
+  { id: "universities", ar: "جامعات ومراكز بحثية", en: "Universities & research", types: ["university", "research"] },
+  { id: "tech", ar: "تقنيات اللغة", en: "Language technology", types: ["tech"] },
+  { id: "awards", ar: "جوائز ومبادرات", en: "Awards & initiatives", types: ["award"] },
+  { id: "conferences", ar: "مؤتمرات", en: "Conferences", types: ["conference"] },
+  { id: "meetups", ar: "لقاءات وورش", en: "Meetups & workshops", types: ["meetup", "workshop", "webinar"] },
+  { id: "expos", ar: "معارض وفعاليات", en: "Expos & events", types: ["expo", "event"] },
+];
+export function categoryOf(type: string) {
+  return mapCategories.find((c) => c.types.includes(type))?.id ?? "expos";
+}
+export function isSaudi(country?: string | null) {
+  return !!country && ["السعودية", "المملكة العربية السعودية", "Saudi Arabia", "SA", "KSA"].includes(country.trim());
+}
 export function filterEntries(
   rows: MapEntry[],
-  f: { city?: string; type?: string; from?: string; to?: string },
+  f: {
+    city?: string;
+    type?: string;
+    category?: string;
+    saudi?: boolean;
+    from?: string;
+    to?: string;
+  },
 ) {
   return rows.filter(
     (r) =>
       (!f.city || r.city === f.city) &&
       (!f.type || r.type === f.type) &&
+      (!f.category || categoryOf(r.type) === f.category) &&
+      (!f.saudi || !!r.saudi) &&
       (!r.date ||
         ((!f.from || r.date.slice(0, 10) >= f.from) &&
           (!f.to || r.date.slice(0, 10) <= f.to))),
@@ -103,5 +137,25 @@ export function verifiedBounds(
       Math.max(...points.map((p) => p.lat!)),
       Math.max(...points.map((p) => p.lng!)),
     ],
+  ];
+}
+
+/**
+ * Default view: centred on Riyadh and wide enough to show every verified entry.
+ * Returns bounds symmetric around Riyadh when at least one Saudi entry is
+ * present, otherwise the plain verified bounds.
+ */
+export function ksaFocusBounds(
+  entries: Pick<MapEntry, "lat" | "lng" | "verified" | "saudi">[],
+  center: Position = RIYADH,
+): [[number, number], [number, number]] | null {
+  const plain = verifiedBounds(entries);
+  if (!plain || !entries.some((e) => e.saudi && e.verified && hasCoordinates(e)))
+    return plain;
+  const dLat = Math.max(Math.abs(plain[0][0] - center.lat), Math.abs(plain[1][0] - center.lat), 0.05);
+  const dLng = Math.max(Math.abs(plain[0][1] - center.lng), Math.abs(plain[1][1] - center.lng), 0.05);
+  return [
+    [center.lat - dLat, center.lng - dLng],
+    [center.lat + dLat, center.lng + dLng],
   ];
 }

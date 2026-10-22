@@ -1,5 +1,6 @@
 import { db, sql } from "@/db";
 import { academies } from "@/db/schema";
+import { logoFor } from "@/lib/academy-logos";
 import { MiniMap } from "@/components/map-view";
 import { Reveal, Rail } from "@/components/motion";
 import { Playground } from "@/components/playground";
@@ -10,6 +11,7 @@ import { hubSearch, publicRecords } from "@/lib/queries";
 import { SOURCE_GROUPS } from "@/lib/sources";
 import Link from "next/link";
 import { context, type RouteProps } from "./shared";
+import { isSaudi } from "@/lib/academies";
 export default async function View(props: RouteProps) {
   const { lang, path, p, d, section, u } = await context(props);
   const heading = (title: string, href: string, kicker?: string) => (
@@ -248,6 +250,9 @@ export default async function View(props: RouteProps) {
               lat: a.lat,
               lng: a.lng,
               verified: a.coordVerified,
+              country: lang === "ar" ? a.country : a.countryEn,
+              saudi: isSaudi(a.countryEn),
+              logo: logoFor(a.slug)?.src,
               href: `/${lang}/okaz/academies/${a.slug}`,
               description: "",
             }))}
