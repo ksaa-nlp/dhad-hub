@@ -36,20 +36,38 @@ const page = await browser.newPage({
 });
 page.on("pageerror", (e) => errors.push(e.message));
 try {
+  for (const lang of ["ar", "en"])
+    for (const [old, next] of [
+      ["hub", "khalil"],
+      ["events", "jahiz"],
+      ["skills", "duali"],
+      ["articles", "muqaffa"],
+    ]) {
+      const response = await page.request.get(
+        `http://localhost:3210/${lang}/${old}/probe?x=1`,
+        { maxRedirects: 0 },
+      );
+      if (
+        response.status() !== 308 ||
+        !response.headers().location?.includes(`/${lang}/${next}/probe?x=1`)
+      )
+        throw new Error(`Legacy redirect failed: ${old}`);
+      checks++;
+    }
   for (const route of [
     "/ar",
     "/en",
-    "/ar/hub",
-    "/ar/events",
-    "/ar/skills",
-    "/ar/articles",
-    "/ar/articles/مدخل-إلى-معالجة-اللغة-العربية",
+    "/ar/khalil",
+    "/ar/jahiz",
+    "/ar/duali",
+    "/ar/muqaffa",
+    "/ar/muqaffa/مدخل-إلى-معالجة-اللغة-العربية",
     "/en/docs/api",
     "/ar/privacy",
     "/ar/org/missing",
-    "/en/skills/translate",
-    "/en/skills/missing",
-    "/ar/hub/missing",
+    "/en/duali/translate",
+    "/en/duali/missing",
+    "/ar/khalil/missing",
     "/ar/docs/missing",
     "/ar/admin/missing",
   ]) {
@@ -60,17 +78,17 @@ try {
       throw new Error(`Route status ${route}: ${r?.status()}`);
     checks++;
   }
-  for (const route of ["/api/health", "/sitemap.xml", "/ar/articles/rss.xml"]) {
+  for (const route of ["/api/health", "/sitemap.xml", "/ar/muqaffa/rss.xml"]) {
     const r = await page.request.get("http://localhost:3210" + route);
     if (r.status() !== 200) throw new Error("Public endpoint failed: " + route);
     checks++;
   }
   await page.goto(
-    "http://localhost:3210/ar/articles/مدخل-إلى-معالجة-اللغة-العربية",
+    "http://localhost:3210/ar/muqaffa/مدخل-إلى-معالجة-اللغة-العربية",
     { waitUntil: "networkidle" },
   );
   await page.locator("a.language").click();
-  await page.waitForURL("**/en/articles/**");
+  await page.waitForURL("**/en/muqaffa/**");
   if ((await page.request.get(page.url())).status() !== 200)
     throw new Error("Article language switch is broken");
   checks++;
@@ -78,9 +96,9 @@ try {
   for (const route of [
     "/ar",
     "/en",
-    "/ar/hub",
-    "/ar/skills",
-    "/ar/events?view=calendar",
+    "/ar/khalil",
+    "/ar/duali",
+    "/ar/jahiz?view=calendar",
   ]) {
     await page.goto("http://localhost:3210" + route, {
       waitUntil: "networkidle",
@@ -154,7 +172,9 @@ try {
     .locator("button[type=submit],button:not([type])")
     .click();
   await page.waitForURL("**/ar/deployments/**");
-  await page.getByRole("heading", { name: "بانتظار نشر يدوي", exact: true }).waitFor();
+  await page
+    .getByRole("heading", { name: "بانتظار نشر يدوي", exact: true })
+    .waitFor();
   checks++;
   const pendingDeploymentUrl = page.url();
   if (process.argv.includes("--screenshots")) {
@@ -162,12 +182,22 @@ try {
     // Request it through the same one-use invitation UI as every hosted item.
     await page.goto("http://localhost:3210/ar/admin/invites");
     await page.locator("input[name=label]").fill("Demo screenshot invitation");
-    await page.locator("form").filter({has:page.locator("input[name=label]")}).locator("button").click();
+    await page
+      .locator("form")
+      .filter({ has: page.locator("input[name=label]") })
+      .locator("button")
+      .click();
     await page.waitForSelector("code");
     const demoInvite = await page.locator("code").innerText();
     await sql`delete from items where owner='demo' and metadata->>'screenshotDemo'='true'`;
-    await db.update(users).set({password:await hash(password,12)}).where(eq(users.username,"demo"));
-    const demoPage = await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+    await db
+      .update(users)
+      .set({ password: await hash(password, 12) })
+      .where(eq(users.username, "demo"));
+    const demoPage = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+    });
     await demoPage.goto("http://localhost:3210/en/login");
     await demoPage.locator("input[name=email]").fill("demo@example.invalid");
     await demoPage.locator("input[name=password]").fill(password);
@@ -175,18 +205,32 @@ try {
     await demoPage.waitForURL("**/en/settings");
     await demoPage.goto("http://localhost:3210/ar/submit?tab=hosted");
     await demoPage.locator("input[name=title]").fill("مشكال");
-    await demoPage.locator("textarea[name=description]").fill("طلب استضافة تجريبي لأداة مشكال المفتوحة لتشكيل النص العربي. بانتظار مراجعة متطلبات التشغيل والنشر اليدوي.");
+    await demoPage
+      .locator("textarea[name=description]")
+      .fill(
+        "طلب استضافة تجريبي لأداة مشكال المفتوحة لتشكيل النص العربي. بانتظار مراجعة متطلبات التشغيل والنشر اليدوي.",
+      );
     await demoPage.locator("input[name=invite]").fill(demoInvite);
-    await demoPage.locator("input[name=repo]").fill("https://github.com/linuxscout/mishkal");
+    await demoPage
+      .locator("input[name=repo]")
+      .fill("https://github.com/linuxscout/mishkal");
     await demoPage.locator("input[name=branch]").fill("master");
     await demoPage.locator("input[name=port]").fill("8080");
     await demoPage.locator("input[name=license]").fill("GPL-3.0");
-    await demoPage.locator("select[name=category]").selectOption("diacritization");
-    await demoPage.locator("form").filter({has:demoPage.locator("input[name=invite]")}).locator("button").click();
+    await demoPage
+      .locator("select[name=category]")
+      .selectOption("diacritization");
+    await demoPage
+      .locator("form")
+      .filter({ has: demoPage.locator("input[name=invite]") })
+      .locator("button")
+      .click();
     await demoPage.waitForURL("**/ar/deployments/**");
-    await demoPage.getByRole("heading",{name:"بانتظار نشر يدوي",exact:true}).waitFor();
+    await demoPage
+      .getByRole("heading", { name: "بانتظار نشر يدوي", exact: true })
+      .waitFor();
     await sql`update items set title_en='Mishkal', description_en='A demo hosting request for the open source Mishkal Arabic diacritization tool. Runtime review and manual deployment are pending.', metadata=metadata || '{"screenshotDemo":true}'::jsonb where id=(select item_id from deployments where id=${demoPage.url().split("/").pop()!})`;
-    await captureScreenshots(demoPage,demoPage.url());
+    await captureScreenshots(demoPage, demoPage.url());
     await demoPage.close();
     checks += 2;
   }
@@ -226,9 +270,7 @@ try {
     .locator("button")
     .click();
   if (reservedProxy) {
-    await page
-      .getByRole("heading", { name: "تعذّر إكمال الطلب" })
-      .waitFor();
+    await page.getByRole("heading", { name: "تعذّر إكمال الطلب" }).waitFor();
     const rejected = await db
       .select({ id: items.id })
       .from(items)
@@ -274,7 +316,7 @@ try {
   await review.locator("button").click();
   await page.waitForTimeout(300);
   await page.goto(
-    "http://localhost:3210/ar/hub/" + id + "-org/" + external.slug,
+    "http://localhost:3210/ar/khalil/" + id + "-org/" + external.slug,
   );
   await page.locator("button[name=action][value=like]").click();
   await page.waitForTimeout(300);
@@ -301,7 +343,7 @@ try {
   await editor.locator("select[name=status]").selectOption("published");
   await editor.locator("button").click();
   await page.waitForTimeout(300);
-  await page.goto("http://localhost:3210/ar/articles/" + id);
+  await page.goto("http://localhost:3210/ar/muqaffa/" + id);
   await page.getByRole("heading", { name: "Smoke article" }).waitFor();
   checks++;
   await page.goto("http://localhost:3210/ar/admin/events");
@@ -318,7 +360,7 @@ try {
   await editor.locator("button").click();
   await page.waitForTimeout(300);
   const [event] = await contentList("event", { owner: id, limit: 1 });
-  await page.goto("http://localhost:3210/ar/events/" + event.id);
+  await page.goto("http://localhost:3210/ar/jahiz/" + event.id);
   await page.getByText("مثال توضيحي", { exact: true }).waitFor();
   checks++;
   await page.goto("http://localhost:3210/ar/admin/deployments");

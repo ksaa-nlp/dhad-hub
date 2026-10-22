@@ -253,7 +253,7 @@ async function seed() {
     );
   }
   for (const [n, a] of articles.entries()) {
-    if (
+    if (n === 2 ||
       !(
         await db
           .select({ id: articleTable.id })

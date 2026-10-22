@@ -11,7 +11,7 @@ export function ItemCard({
   const d = dictionary(lang),
     category = categories.find((c) => c[0] === i.category);
   return (
-    <Link className="card" href={`/${lang}/hub/${i.owner}/${i.slug}`}>
+    <Link className="card" href={`/${lang}/khalil/${i.owner}/${i.slug}`}>
       <div className="card-top">
         <span className="item-icon">
           {i.metadata?.logoUrl &&
@@ -56,7 +56,7 @@ export function ItemCard({
         <span className="chip">{i.license}</span>
       </div>
       <div className="card-bottom">
-        <span>{i.kind === "model" ? "Hugging Face" : "↗ " + d.try}</span>
+        <span>{i.kind === "model" ? d.model : "↗ " + d.try}</span>
         <span>♡ {i.like_count || 0}</span>
       </div>
     </Link>
@@ -70,7 +70,7 @@ export function ArticleCard({
   lang: string;
 }) {
   return (
-    <Link className="card" href={`/${lang}/articles/${a.data.slug}`}>
+    <Link className="card" href={`/${lang}/muqaffa/${a.data.slug}`}>
       <span className="chip" style={{ alignSelf: "start" }}>
         {a.data.category || "معرفة"}
       </span>
@@ -85,5 +85,5 @@ export function ArticleCard({
 }
 export function EventCard({event: original, lang}: {event: Record<string, any>; lang: string}) {
  const e = { id: original.id, ...original, data: localized(original.data as any, lang) }, d = dictionary(lang);
- return <article className="card event-card"><div className="event-date">{formatDate(e.data.start,lang)}</div><div className="chips"><span className="chip">{label(e.data.eventType || "conference",lang)}</span><span className="chip">{e.data.online ? d.online : d.inPerson}</span>{e.data.isExample && <span className="chip badge">{d.example}</span>}</div><h3><Link href={`/${lang}/events/${e.id}`}>{e.data.title}</Link></h3><p>{e.data.description}</p><div className="card-bottom"><span>{[e.data.city,e.data.country].filter(Boolean).join(" · ") || (e.data.online ? d.online : d.locationUnknown)}</span></div>{e.data.imported && <a className="chip badge source-badge" href={e.data.sourceUrl || e.data.url} target="_blank" rel="noopener noreferrer">{d.autoImported} ↗</a>}</article>;
+ return <article className="card event-card"><div className="event-date">{formatDate(e.data.start,lang)}</div><div className="chips"><span className="chip">{label(e.data.eventType || "conference",lang)}</span><span className="chip">{e.data.online ? d.online : d.inPerson}</span>{e.data.isExample && <span className="chip badge">{d.example}</span>}</div><h3><Link href={`/${lang}/jahiz/${e.id}`}>{e.data.title}</Link></h3><p>{e.data.description}</p><div className="card-bottom"><span>{[e.data.city,e.data.country].filter(Boolean).join(" · ") || (e.data.online ? d.online : d.locationUnknown)}</span></div>{e.data.imported && <a className="chip badge source-badge" href={e.data.sourceUrl || e.data.url} target="_blank" rel="noopener noreferrer">{d.autoImported} ↗</a>}</article>;
 }

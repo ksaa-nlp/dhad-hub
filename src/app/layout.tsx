@@ -1,6 +1,10 @@
 import "./globals.css";
+import { site } from "@/lib/utils";
 import { headers } from "next/headers";
-export const metadata = { icons: { icon: "/favicon.svg" } };
+export const metadata = {
+  metadataBase: new URL(site()),
+  icons: { icon: "/favicon.svg" },
+};
 export default async function RootLayout({
   children,
 }: {

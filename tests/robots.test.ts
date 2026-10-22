@@ -11,7 +11,7 @@ it("does not request a disallowed event page", async () => {
       new Response("User-agent: DhadHubBot\nDisallow: /private"),
     );
   await expect(
-    politeFetch("https://robots-test.example/private/events"),
+    politeFetch("https://robots-test.example/private/jahiz"),
   ).rejects.toThrow("Disallowed by robots.txt");
   expect(f).toHaveBeenCalledTimes(1);
   expect(String(f.mock.calls[0][0])).toBe(

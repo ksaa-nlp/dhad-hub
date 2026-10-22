@@ -20,7 +20,7 @@ export default async function View(props: RouteProps) {
         {[
           ["external", dictionary(lang).ui33],
           ["hosted", dictionary(lang).ui34],
-          ["model", "Hugging Face"],
+          ["model", d.repositoryId],
         ].map(([v, t]) => (
           <Link key={v} href={`?tab=${v}`}>
             {t}

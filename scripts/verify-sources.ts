@@ -6,6 +6,7 @@ import {
 } from "../src/worker/aggregator";
 const candidates = [
   ["https://aideadlin.es/ai-deadlines.ics", "ical"],
+  ["https://llv22.github.io/ai-deadlines/ai-deadlines.ics", "ical"],
   ["https://www.python.org/events/python-events/?format=ical", "ical"],
   ["https://www.aclweb.org/portal/events", "jsonld"],
   ["https://www.sigarab.org/", "jsonld"],

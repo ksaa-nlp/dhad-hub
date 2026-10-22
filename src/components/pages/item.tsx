@@ -9,29 +9,175 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { context, type RouteProps } from "./shared";
 export default async function View(props: RouteProps) {
- const { lang, path, d } = await context(props);
- const [original] = await db.select().from(items).where(and(eq(items.slug, decodeURIComponent(path[2])), eq(items.owner, decodeURIComponent(path[1])), eq(items.status,"published")));
- if (!original) notFound();
- const i = localized(original,lang);
- const [count] = await sql`select count(*)::int as n from likes where item_id=${i.id}`;
- const category = categories.find(c => c[0] === i.category)?.[lang === "en" ? 2 : 1] || i.category;
- return <div className="wrap page">
-  <div className="muted"><Link href={`/${lang}/hub`}>{d.hub}</Link> › {i.owner}</div>
-  <header className="detail-head panel item-header">
-   <span className="item-icon large-icon">{i.kind === "model" ? "◈" : i.title.slice(0,1)}</span>
-   <div className="item-heading"><Link href={`/${lang}/u/${i.owner}`} className="muted">@{i.owner}</Link><h1 dir="auto">{i.title}</h1><p>{i.description}</p>
-    <div className="chips"><span className="chip badge">{label(i.kind,lang)}</span><span className="chip">{category}</span>{i.badges.map(b=><span className="chip badge" key={b}>{label(b,lang)}</span>)}<span className="chip">{label(i.license,lang)}</span></div>
-   </div>
-   <div className="stack item-actions"><a className="button" href={i.url} target="_blank" rel="noopener noreferrer">{i.url.includes("github.com") || i.kind === "model" ? d.openSource : d.try} ↗</a>
-   <form action={interact}><input type="hidden" name="lang" value={lang}/><input type="hidden" name="id" value={i.id}/><button className="secondary" name="action" value="like">♡ {d.like} · {count.n}</button></form></div>
-  </header>
-  <div className="detail-grid"><article className="panel"><h2>{d.readme}</h2><Markdown text={i.readme || i.description}/></article>
-   <aside className="stack"><div className="panel stack"><h2>{d.about}</h2><dl className="metadata"><dt>{d.owner}</dt><dd dir="auto">{i.owner}</dd><dt>{d.category}</dt><dd>{category}</dd><dt>{d.license}</dt><dd>{label(i.license,lang)}</dd></dl>
-    {!!i.dialects.length && <><h3>{d.dialects}</h3><div className="chips">{i.dialects.map(t=><span className="chip" key={t}>{label(t,lang)}</span>)}</div></>}
-    {!!i.tags.length && <><h3>{d.tags}</h3><div className="chips">{i.tags.map(t=><span className="chip" key={t}>{t}</span>)}</div></>}
-    {i.kind === "model" && <><a href={i.url} target="_blank" rel="noopener noreferrer">Hugging Face ↗</a>{i.metadata.fetched ? <dl className="metadata"><dt>{d.pipeline}</dt><dd>{String(i.metadata.pipeline_tag || "—")}</dd><dt>{d.downloads}</dt><dd>{Number(i.metadata.downloads || 0).toLocaleString(lang === "en" ? "en-GB" : "ar-SA-u-nu-latn")}</dd><dt>{d.likes}</dt><dd>{String(i.metadata.likes ?? "—")}</dd><dt>{d.lastModified}</dt><dd>{formatDate(i.metadata.lastModified,lang)}</dd><dt>{d.fetchedAt}</dt><dd>{formatDate(i.metadata.fetchedAt,lang,true)}</dd></dl> : <p>{d.metadataMissing}</p>}</>}
-   </div><details className="panel report-disclosure"><summary>{d.report}</summary><form className="stack" action={interact}><input type="hidden" name="lang" value={lang}/><input type="hidden" name="id" value={i.id}/><label>{d.report}<textarea name="reason" required maxLength={2000}/></label><button name="action" value="report">{d.report}</button></form></details></aside>
-  </div>
-  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":i.kind === "dataset" ? "Dataset" : "SoftwareApplication",name:i.title,description:i.description,url:i.url,license:i.license,applicationCategory:i.category})}}/>
- </div>;
+  const { lang, path, d } = await context(props);
+  const [original] = await db
+    .select()
+    .from(items)
+    .where(
+      and(
+        eq(items.slug, decodeURIComponent(path[2])),
+        eq(items.owner, decodeURIComponent(path[1])),
+        eq(items.status, "published"),
+      ),
+    );
+  if (!original) notFound();
+  const i = localized(original, lang);
+  const [count] =
+    await sql`select count(*)::int as n from likes where item_id=${i.id}`;
+  const category =
+    categories.find((c) => c[0] === i.category)?.[lang === "en" ? 2 : 1] ||
+    i.category;
+  return (
+    <div className="wrap page">
+      <div className="muted">
+        <Link href={`/${lang}/khalil`}>{d.hub}</Link> › {i.owner}
+      </div>
+      <header className="detail-head panel item-header">
+        <span className="item-icon large-icon">
+          {i.kind === "model" ? "◈" : i.title.slice(0, 1)}
+        </span>
+        <div className="item-heading">
+          <Link href={`/${lang}/u/${i.owner}`} className="muted">
+            @{i.owner}
+          </Link>
+          <h1 dir="auto">{i.title}</h1>
+          <p>{i.description}</p>
+          <div className="chips">
+            <span className="chip badge">{label(i.kind, lang)}</span>
+            <span className="chip">{category}</span>
+            {i.badges.map((b) => (
+              <span className="chip badge" key={b}>
+                {label(b, lang)}
+              </span>
+            ))}
+            <span className="chip">{label(i.license, lang)}</span>
+          </div>
+        </div>
+        <div className="stack item-actions">
+          <a
+            className="button"
+            href={i.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {i.url.includes("github.com") || i.kind === "model"
+              ? i.kind === "model"
+                ? d.originalSource
+                : d.openSource
+              : d.try}{" "}
+            ↗
+          </a>
+          <form action={interact}>
+            <input type="hidden" name="lang" value={lang} />
+            <input type="hidden" name="id" value={i.id} />
+            <button className="secondary" name="action" value="like">
+              ♡ {d.like} · {count.n}
+            </button>
+          </form>
+        </div>
+      </header>
+      <div className="detail-grid">
+        <article className="panel">
+          <h2>{d.readme}</h2>
+          <Markdown
+            text={
+              i.kind === "model" ? i.description : i.readme || i.description
+            }
+          />
+        </article>
+        <aside className="stack">
+          <div className="panel stack">
+            <h2>{d.about}</h2>
+            <dl className="metadata">
+              <dt>{d.owner}</dt>
+              <dd dir="auto">{i.owner}</dd>
+              <dt>{d.category}</dt>
+              <dd>{category}</dd>
+              <dt>{d.license}</dt>
+              <dd>{label(i.license, lang)}</dd>
+            </dl>
+            {!!i.dialects.length && (
+              <>
+                <h3>{d.dialects}</h3>
+                <div className="chips">
+                  {i.dialects.map((t) => (
+                    <span className="chip" key={t}>
+                      {label(t, lang)}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+            {!!i.tags.length && (
+              <>
+                <h3>{d.tags}</h3>
+                <div className="chips">
+                  {i.tags.map((t) => (
+                    <span className="chip" key={t}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+            {i.kind === "model" && (
+              <>
+                <a href={i.url} target="_blank" rel="noopener noreferrer">
+                  {d.originalSource} ↗
+                </a>
+                {i.metadata.fetched ? (
+                  <dl className="metadata">
+                    <dt>{d.pipeline}</dt>
+                    <dd>{String(i.metadata.pipeline_tag || "—")}</dd>
+                    <dt>{d.downloads}</dt>
+                    <dd>
+                      {Number(i.metadata.downloads || 0).toLocaleString(
+                        lang === "en" ? "en-GB" : "ar-SA-u-nu-latn",
+                      )}
+                    </dd>
+                    <dt>{d.likes}</dt>
+                    <dd>{String(i.metadata.likes ?? "—")}</dd>
+                    <dt>{d.lastModified}</dt>
+                    <dd>{formatDate(i.metadata.lastModified, lang)}</dd>
+                    <dt>{d.fetchedAt}</dt>
+                    <dd>{formatDate(i.metadata.fetchedAt, lang, true)}</dd>
+                  </dl>
+                ) : (
+                  <p>{d.metadataMissing}</p>
+                )}
+              </>
+            )}
+          </div>
+          <details className="panel report-disclosure">
+            <summary>{d.report}</summary>
+            <form className="stack" action={interact}>
+              <input type="hidden" name="lang" value={lang} />
+              <input type="hidden" name="id" value={i.id} />
+              <label>
+                {d.report}
+                <textarea name="reason" required maxLength={2000} />
+              </label>
+              <button name="action" value="report">
+                {d.report}
+              </button>
+            </form>
+          </details>
+        </aside>
+      </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            "@context": "https://schema.org",
+            "@type": i.kind === "dataset" ? "Dataset" : "SoftwareApplication",
+            name: i.title,
+            description: i.description,
+            url: i.url,
+            license: i.license,
+            applicationCategory: i.category,
+          }),
+        }}
+      />
+    </div>
+  );
 }

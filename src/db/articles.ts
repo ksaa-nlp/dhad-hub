@@ -55,7 +55,7 @@ Unicode جزء من المسألة أيضًا. قد تبدو سلسلتان مت
   },
   {
     slug: "كيف-تختار-نموذجا-عربيا",
-    title: "كيف تختار نموذجًا عربيًا من Hugging Face",
+    title: "كيف تختار نموذجًا عربيًا من مستودعات النماذج المفتوحة",
     description:
       "قائمة عملية لفحص المهمة والترخيص والبيانات وتكلفة التشغيل قبل تنزيل الأوزان.",
     category: "النماذج",
@@ -111,6 +111,26 @@ Unicode جزء من المسألة أيضًا. قد تبدو سلسلتان مت
   },
 ];
 export const translations = [
+  {
+    index: 2,
+    slug: "choosing-an-arabic-model",
+    title: "Choosing an Arabic model from open model repositories",
+    description:
+      "Check the task, license, training data and runtime requirements before downloading weights.",
+    body: `Open model repositories make models discoverable, but popularity is not evidence that a model suits your application. Define the task first: sentiment classification, named entities, translation and conversation require different capabilities. A masked language model is not automatically a conversational assistant.
+
+## Read the model card
+Check the full repository identifier, publisher, intended use, training sources, supported languages and limitations. Look for input and output examples and the expected tokenizer. A recent update may change documentation rather than model weights. Downloads and likes measure interest, not accuracy on your task.
+
+## Check access and licensing
+Weights, code and training data may have different licenses. Read the original terms and any additional restrictions. Missing license metadata is not permission to redistribute. Access-controlled models may require approval; a repository page does not guarantee an available hosted inference service.
+
+## Evaluate representative data
+Build a small evaluation set covering the dialects and domain you serve. Keep it separate from prompt development. Check names, numbers and meaning in translation, factual claims in generation, and per-class errors in classification. Compare against a simple baseline and record latency, memory use and truncation behavior.
+
+## Keep the experiment reproducible
+Pin the model revision, tokenizer and settings. Review remote code before executing it and isolate experiments from production data. Store access tokens outside source control. Record the task, evaluation sample, metric, license and runtime cost in a short decision note; rerun the same evaluation when considering a replacement.`,
+  },
   {
     index: 0,
     slug: "a-practical-start-with-arabic-nlp",

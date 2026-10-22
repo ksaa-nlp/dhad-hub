@@ -11,7 +11,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <span className="kicker">{dictionary(lang).text28}</span>
-      <h1>{d.hub}</h1>
+      <h1>{d.hub}</h1><p className="muted">{d.hubSubtitle}</p>
       <p className="muted">{d.intro}</p>
       <form className="filters">
         <input

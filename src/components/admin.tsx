@@ -95,7 +95,7 @@ export async function Admin({
           "articles",
         ].map((t) => (
           <Link key={t} href={`/${lang}/admin/${t}`}>
-            {t}
+            {({ events: dictionary(lang).events, articles: dictionary(lang).articles, items: dictionary(lang).hub } as Record<string,string>)[t] || t}
           </Link>
         ))}
       </div>

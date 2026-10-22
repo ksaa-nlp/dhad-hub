@@ -53,7 +53,7 @@ export default async function View(props: RouteProps) {
   }
   return (
     <div className="wrap page">
-      <h1>{d.articles}</h1>
+      <h1>{d.articles}</h1><p className="muted">{d.articlesSubtitle}</p>
       <p className="muted">
         {dictionary(lang).text20}
       </p>

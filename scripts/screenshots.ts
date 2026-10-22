@@ -30,14 +30,14 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
     if (!article) throw new Error("Missing seeded article translation");
     const routes = {
       home: "",
-      hub: "/hub",
-      item: `/hub/${encodeURIComponent(item.owner)}/${encodeURIComponent(item.slug)}`,
-      model: `/hub/${encodeURIComponent(model.owner)}/${encodeURIComponent(model.slug)}`,
+      hub: "/khalil",
+      item: `/khalil/${encodeURIComponent(item.owner)}/${encodeURIComponent(item.slug)}`,
+      model: `/khalil/${encodeURIComponent(model.owner)}/${encodeURIComponent(model.slug)}`,
       submit: "/submit?tab=hosted",
       deploy: new URL(deploymentUrl).pathname.replace(/^\/(ar|en)/, ""),
-      events: "/events",
-      skills: "/skills",
-      article: `/articles/${encodeURIComponent(String(article.data.slug))}`,
+      events: "/jahiz",
+      skills: "/duali",
+      article: `/muqaffa/${encodeURIComponent(String(article.data.slug))}`,
     };
     for (const [viewport, size] of Object.entries({
       desktop: { width: 1440, height: 900 },
@@ -52,6 +52,14 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
         if (response?.status() !== 200)
           throw new Error(`Screenshot ${name}/${lang}: ${response?.status()}`);
         await page.evaluate(() => document.fonts.ready);
+        const html = (await page.content()).replace(
+          /https?:\/\/[^\s"<>]*/g,
+          "",
+        );
+        if (/hugging\s*face/i.test(html))
+          throw new Error(`Source branding in rendered HTML: ${name}/${lang}`);
+        if (!(await page.locator("a.login").textContent())?.includes("demo"))
+          throw new Error("Screenshot session must be demo");
         if (
           await page.evaluate(
             () => document.documentElement.scrollWidth > window.innerWidth,

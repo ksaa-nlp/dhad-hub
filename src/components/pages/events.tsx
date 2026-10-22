@@ -84,7 +84,7 @@ export default async function View(props: RouteProps) {
     ).getUTCDate();
   return (
     <div className="wrap page">
-      <h1>{d.events}</h1>
+      <h1>{d.events}</h1><p className="muted">{d.eventsSubtitle}</p>
       <div className="tabs">
         <Link href="?view=list">{dictionary(lang).ui53}</Link>
         <Link href="?view=calendar">{dictionary(lang).ui54}</Link>
@@ -138,7 +138,7 @@ export default async function View(props: RouteProps) {
                     `${month}-${String(i + 1).padStart(2, "0")}`,
                 )
                 .map((e) => (
-                  <Link key={e.id} href={`/${lang}/events/${e.id}`}>
+                  <Link key={e.id} href={`/${lang}/jahiz/${e.id}`}>
                     {localized(e.data as any, lang).title}
                     {e.data.isExample ? ` (${d.example})` : ""}
                   </Link>

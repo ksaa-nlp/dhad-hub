@@ -8,7 +8,7 @@ export function HFPreview({ lang }: { lang: string }) {
   return (
     <div className="stack">
       <label>
-        Hugging Face ID (owner/model)
+        {dictionary(lang).repositoryId}
         <input
           name="hfId"
           required

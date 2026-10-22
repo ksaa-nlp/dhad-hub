@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { publicRecords } from "@/lib/queries";
 import { site } from "@/lib/utils";
 export const dynamic = "force-dynamic";
@@ -28,14 +29,14 @@ export async function GET(
     `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-<title>Dhad Hub</title>
-<link>${xml(site() + "/" + lang + "/articles")}</link>
-<description>Arabic language technology guides</description>
+<title>${xml(dictionary(lang).articles)}</title>
+<link>${xml(site() + "/" + lang + "/muqaffa")}</link>
+<description>${xml(dictionary(lang).articlesSubtitle)}</description>
 <language>${lang}</language>${articles
       .map(
         (a) => `<item>
 <title>${xml(a.data.title)}</title>
-<link>${xml(site() + "/" + lang + "/articles/" + encodeURIComponent(String(a.data.slug)))}</link>
+<link>${xml(site() + "/" + lang + "/muqaffa/" + encodeURIComponent(String(a.data.slug)))}</link>
 <guid>${xml(a.id)}</guid>
 <description>${xml(a.data.description)}</description>
 <pubDate>${a.createdAt.toUTCString()}</pubDate>

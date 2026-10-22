@@ -88,13 +88,13 @@ describe.skipIf(!enabled)("Postgres integration", () => {
     expect(String(meta.alternates?.canonical)).toContain(
       encodeURIComponent("مدخل-إلى-معالجة-اللغة-العربية"),
     );
-    expect(String(meta.alternates?.languages?.en)).toContain("/en/articles/");
+    expect(String(meta.alternates?.languages?.en)).toContain("/en/muqaffa/");
     expect(meta.openGraph).toHaveProperty("type", "article");
   });
   it("sitemap contains only public URLs", async () => {
     const { default: sitemap } = await import("../src/app/sitemap");
     const entries = await sitemap();
-    expect(entries.some((e) => e.url.includes("/articles/"))).toBe(true);
+    expect(entries.some((e) => e.url.includes("/muqaffa/"))).toBe(true);
     expect(entries.every((e) => !e.url.includes("/admin"))).toBe(true);
   });
 });

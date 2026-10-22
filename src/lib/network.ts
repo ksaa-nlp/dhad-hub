@@ -88,12 +88,12 @@ export async function checkExternal(url: string, license: string) {
   return { reachable: r.ok, licensePresent: true };
 }
 export async function fetchHF(id: string) {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(id)) throw new Error("Invalid HF ID");
+  if (!/^[\w.-]+\/[\w.-]+$/.test(id)) throw new Error("Invalid repository ID");
   try {
     const r = await fetch(`https://huggingface.co/api/models/${id}`, {
       signal: AbortSignal.timeout(10000),
     });
-    if (!r.ok) throw new Error("HF unavailable");
+    if (!r.ok) throw new Error("Model source unavailable");
     const d = await r.json();
     let readme = "";
     try {

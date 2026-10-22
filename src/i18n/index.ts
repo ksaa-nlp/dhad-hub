@@ -18,18 +18,49 @@ export const categories = [
   ["rtl", "التعريب وRTL", "Localization & RTL"],
 ];
 
-export function formatDate(value: string | Date | unknown, lang: string, time = false) {
+export function formatDate(
+  value: string | Date | unknown,
+  lang: string,
+  time = false,
+) {
   if (!value) return "—";
   const date = new Date(String(value));
   if (!Number.isFinite(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {
-    dateStyle: "medium", ...(time ? { timeStyle: "short" as const } : {}), timeZone: "UTC",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    lang === "en" ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn",
+    {
+      dateStyle: "medium",
+      ...(time ? { timeStyle: "short" as const } : {}),
+      timeZone: "UTC",
+    },
+  ).format(date);
 }
-export function localized<T extends { title: string; description: string; titleEn?: string | null; descriptionEn?: string | null; readme?: string; readmeEn?: string | null }>(value: T, lang: string): T {
- return lang === "en" ? { ...value, title: value.titleEn || value.title, description: value.descriptionEn || value.description, ...(value.readme !== undefined ? { readme: value.readmeEn || value.readme } : {}) } : value;
+export function localized<
+  T extends {
+    title: string;
+    description: string;
+    titleEn?: string | null;
+    descriptionEn?: string | null;
+    readme?: string;
+    readmeEn?: string | null;
+  },
+>(value: T, lang: string): T {
+  return lang === "en"
+    ? {
+        ...value,
+        title: value.titleEn || value.title,
+        description: value.descriptionEn || value.description,
+        ...(value.readme !== undefined
+          ? { readme: value.readmeEn || value.readme }
+          : {}),
+      }
+    : value;
 }
 export function label(value: string, lang: string) {
- const d = dictionary(lang);
- return value === "عربي أولًا" ? d.arabicFirst : value in d ? d[value as keyof typeof d] : value;
+  const d = dictionary(lang);
+  return value === "عربي أولًا"
+    ? d.arabicFirst
+    : value in d
+      ? d[value as keyof typeof d]
+      : value;
 }

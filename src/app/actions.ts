@@ -117,7 +117,7 @@ export async function submitItem(f: FormData) {
   if (kind === "model") {
     const hf = await fetchHF(value(f, "hfId"));
     if (!hf.metadata.fetched)
-      throw new Error("HF metadata unavailable; retry later");
+      throw new Error("Model metadata unavailable; retry later");
     url = `https://huggingface.co/${hf.id}`;
     readme = hf.readme;
     license = String(

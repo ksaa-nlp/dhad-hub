@@ -1,6 +1,14 @@
 // Network verified on 2026-10-22, using DhadHubBot robots policy. See docs/EVENT_SOURCE_VERIFICATION.jsonl.
 export const sources = [
   {
+    id: "ai-deadlines-maintained",
+    url: "https://llv22.github.io/ai-deadlines/ai-deadlines.ics",
+    format: "ical",
+    enabled: true,
+    trusted: true,
+    note: "Public curated AI Deadlines fork, verified HTTP 200 and robots allowed on 2026-10-22. Original aideadlin.es feed has no upcoming relevant deadlines. This maintained feed reports ACL 2027 and EMNLP 2027 submission deadlines; these are source-reported deadlines, not attendance dates. Check official calls before submission.",
+  },
+  {
     id: "ai-deadlines",
     url: "https://aideadlin.es/ai-deadlines.ics",
     format: "ical",

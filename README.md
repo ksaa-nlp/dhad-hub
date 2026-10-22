@@ -103,10 +103,25 @@ Seed creates an administrator only if that email is absent; it does not reset ex
 
 The typed migration supports both an empty database and the previous MVP database. Back up before running `pnpm db:migrate`; it copies legacy rows and relationships before removing the old table. Integration tests create temporary databases to verify both paths (the test role needs CREATEDB). Translation pairs use a self foreign key and `(language, slug)` is unique. Invite codes are hashed, consumed atomically, and checked for expiry/revocation. Deployment transitions use a separate history table.
 
-Real App Router pages now cover `/[lang]`, `hub`, `hub/[owner]/[slug]`, `submit`, `deployments/[id]`, `u/[username]`, `org/[slug]`, `settings`, `events`, `events/[id]`, `skills`, `skills/[skill]`, `docs/api`, `articles`, `articles/[slug]`, `admin` and its dashboard/users/items/reports/deployments/invites/events/sources/articles subsections, `login`, `register`, `about`, `privacy`, `terms`, and `contact`. Each page exports metadata with canonical, language alternates, and Open Graph; unknown paths and missing records return 404. Article alternates point to actual translation slugs.
+Real App Router pages now cover `/[lang]`, `khalil`, `khalil/[owner]/[slug]`, `submit`, `deployments/[id]`, `u/[username]`, `org/[slug]`, `settings`, `jahiz`, `jahiz/[id]`, `duali`, `duali/[skill]`, `docs/api`, `muqaffa`, `muqaffa/[slug]`, `admin` and its dashboard/users/items/reports/deployments/invites/events/sources/articles subsections, `login`, `register`, `about`, `privacy`, `terms`, and `contact`. Each page exports metadata with canonical, language alternates, and Open Graph; unknown paths and missing records return 404. Article alternates point to actual translation slugs.
 
 Compose requires Docker Compose 2.24+ for optional `env_file: [{path: .env, required: false}]`. Coolify may provide variables directly without an on-disk `.env`; runtime environment mappings forward every supported application variable. POSTGRES_PASSWORD is still required. All variables are listed above and in `.env.example`. Docker runtime includes tsx, locked dependencies, src, drizzle and tsconfig for migrate/seed/worker, runs as UID 1001, and checks app/database/worker health. `/api/health` probes PostgreSQL; worker heartbeat tolerates up to 15 minutes for bounded aggregation runs.
 
 Use `pnpm format` / `pnpm format:check` and `pnpm ops:validate`. Run browser checks against production with `pnpm exec tsx scripts/smoke.ts --screenshots`; this creates temporary, explicitly local test fixtures and removes them afterward. It never invokes a configured live deployment provider: run with Coolify variables unset. Screenshots are external artifacts, never repo assets; see the build report for the full matrix. The browser runs at deviceScaleFactor 1, desktop 1440×900 and mobile 390×844, full page.
 
-Production browser checks in the authoring network verify rejection of the reserved synthetic egress address. Because this prevents a positive live external-URL submission here, smoke uses a labelled temporary fixture to finish moderation checks and removes it afterward. Production SSRF protections remain active; test the positive external-submit path on the deployment host. Final verification: 36/36 Vitest tests, build PASS, 39/39 production smoke checks, 36/36 external screenshots. See `docs/BUILD_REPORT.md` for evidence and limits.
+Production browser checks in the authoring network verify rejection of the reserved synthetic egress address. Because this prevents a positive live external-URL submission here, smoke uses a labelled temporary fixture to finish moderation checks and removes it afterward. Production SSRF protections remain active; test the positive external-submit path on the deployment host. Pass 4 verification is recorded in the build report. See `docs/BUILD_REPORT.md` for evidence and limits.
+
+## أسماء الأقسام / Section names
+
+المنصة العربية لتقنيات اللغة — The Arabic platform for language technology.
+
+- بيت الخليل / Bayt al-Khalil: Arabic services, tools & models (`/[lang]/khalil`).
+- مجلس الجاحظ / Majlis al-Jahiz: Language-tech events, conferences & meetups (`/[lang]/jahiz`).
+- بيت أبي الأسود الدؤلي / Bayt Abi al-Aswad al-Du'ali: No-code Arabic language skills & API (`/[lang]/duali`). REST endpoints remain `/api/v1/skills/*`.
+- دار ابن المقفع / Dar Ibn al-Muqaffa: Free articles & translations on Arabic language tech (`/[lang]/muqaffa`), RSS at `rss.xml`.
+
+Legacy section URLs permanently redirect (308), preserving nested paths and query strings. Model pages show authored bilingual summaries, real metadata, and an Original source link; upstream READMEs are retained as source data but are not rendered inline for models.
+
+The original AI Deadlines feed currently contains historical entries only. The verified public maintained fork at `https://llv22.github.io/ai-deadlines/ai-deadlines.ics` supplies two upcoming relevant submission deadlines (ACL 2027, EMNLP 2027). They are source-reported deadlines, not conference attendance dates; confirm official calls before submitting. Both feeds retain robots checks and relevance filtering. The labelled example is separate.
+
+Seed includes a neutral `demo` account with a generated, undisclosed password; smoke sets a temporary random password in the database and creates its Mishkal pending manual deployment through the invite UI. Temporary smoke records are removed in `finally`. No default demo credential is published.

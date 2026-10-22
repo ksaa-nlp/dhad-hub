@@ -11,7 +11,7 @@ export default async function View(props: RouteProps) {
     notFound();
   return (
     <div className="wrap page narrow">
-      <h1>{d.skills}</h1>
+      <h1>{d.skills}</h1><p className="muted">{d.skillsSubtitle}</p>
       <p className="muted">
         {dictionary(lang).text19}
       </p>

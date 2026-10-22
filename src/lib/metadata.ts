@@ -18,13 +18,14 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
     notFound();
   const d = dictionary(lang),
     other = lang === "ar" ? "en" : "ar";
-  const canonical = `${site()}/${lang}${path.length ? "/" + path.map(encodeURIComponent).join("/") : ""}`;
+  const canonical = `${site()}/${lang}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`;
   let title = (d as Record<string, string>)[path[0]] || d.name,
-    description = d.intro,
+    description =
+      (d as Record<string, string>)[`${path[0]}Subtitle`] || d.tagline,
     images: string[] = [];
   let languages: Record<string, string> = {
     [lang]: canonical,
-    [other]: `${site()}/${other}${path.length ? "/" + path.map(encodeURIComponent).join("/") : ""}`,
+    [other]: `${site()}/${other}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`,
   };
   let article = false;
   if (path[0] === "articles" && path[1]) {
@@ -47,7 +48,7 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
       });
       if (pair)
         languages[other] =
-          `${site()}/${other}/articles/${encodeURIComponent(String(pair.data.slug))}`;
+          `${site()}/${other}/muqaffa/${encodeURIComponent(String(pair.data.slug))}`;
     }
   }
   if (path[0] === "hub" && path[2]) {
@@ -62,8 +63,9 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
         ),
       );
     if (i) {
-      title = i.title;
-      description = i.description;
+      title = lang === "en" ? i.titleEn || i.title : i.title;
+      description =
+        lang === "en" ? i.descriptionEn || i.description : i.description;
     }
   }
   if (path[0] === "events" && path[1]) {
@@ -94,7 +96,7 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
       url: canonical,
       locale: lang === "ar" ? "ar_SA" : "en_US",
       type: article ? "article" : "website",
-      ...(images.length ? { images } : {}),
+      images: images.length ? images : ["/og.svg"],
     },
   };
 }

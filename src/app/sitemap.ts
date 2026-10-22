@@ -20,22 +20,22 @@ export default async function sitemap() {
       return [
         ...[
           "",
-          "/hub",
-          "/events",
-          "/skills",
-          "/articles",
+          "/khalil",
+          "/jahiz",
+          "/duali",
+          "/muqaffa",
           "/about",
           "/docs/api",
         ].map((p) => ({ url: `${site()}/${lang}${p}` })),
         ...all.map((i) => ({
-          url: `${site()}/${lang}/hub/${encodeURIComponent(i.owner)}/${encodeURIComponent(i.slug)}`,
+          url: `${site()}/${lang}/khalil/${encodeURIComponent(i.owner)}/${encodeURIComponent(i.slug)}`,
           lastModified: i.updatedAt,
         })),
         ...articles.map((a) => ({
-          url: `${site()}/${lang}/articles/${encodeURIComponent(String(a.data.slug))}`,
+          url: `${site()}/${lang}/muqaffa/${encodeURIComponent(String(a.data.slug))}`,
           lastModified: a.createdAt,
         })),
-        ...events.map((e) => ({ url: `${site()}/${lang}/events/${e.id}` })),
+        ...events.map((e) => ({ url: `${site()}/${lang}/jahiz/${e.id}` })),
       ];
     }),
   );

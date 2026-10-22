@@ -9,8 +9,8 @@ export default async function View(props: RouteProps) {
   const heading = (title: string, href: string, kicker?: string) => (
     <div className="section-heading">
       <div>
-        {kicker && <div className="kicker">{kicker}</div>}
         <h2>{title}</h2>
+        {kicker && <p className="muted">{kicker}</p>}
       </div>
       <Link href={`/${lang}/${href}`}>{d.all} ←</Link>
     </div>
@@ -29,7 +29,7 @@ export default async function View(props: RouteProps) {
             <div>
               <span className="eyebrow">
                 <span className="dot" />
-                {dictionary(lang).text7}
+                {d.tagline}
               </span>
               <h1>
                 {lang === "ar" ? (
@@ -47,47 +47,39 @@ export default async function View(props: RouteProps) {
                 )}
               </h1>
               <p>{d.intro}</p>
-              <form className="searchbox" action={`/${lang}/hub`}>
+              <form className="searchbox" action={`/${lang}/khalil`}>
                 <input aria-label={d.search} name="q" placeholder={d.search} />
                 <button>{dictionary(lang).text8}</button>
               </form>
               <div className="hero-links">
-                <Link href={`/${lang}/hub`}>{d.hub} ←</Link>
-                <span className="muted">
-                  {dictionary(lang).text9}
-                </span>
+                <Link href={`/${lang}/khalil`}>{d.hub} ←</Link>
+                <span className="muted">{dictionary(lang).text9}</span>
               </div>
             </div>
             <div className="hero-art" aria-hidden="true">
               <div className="orbit" />
               <div className="orbit two" />
               <div className="floating">
-                <b>⌘</b> نماذج مفتوحة المصدر
+                <b>ن</b> {d.text23}
               </div>
               <div className="floating">
-                <b>↗</b> أدوات تخدم لغتنا
+                <b>ح</b> {d.text24}
               </div>
               <div className="floating">
-                <b>✦</b> عربي أولًا
+                <b>ع</b> {d.text25}
               </div>
               <span className="arabic-glyph">ض</span>
             </div>
           </div>
           <div className="hero-foot">
-            <span>
-              {dictionary(lang).text10}
-            </span>
-            <span>
-              {dictionary(lang).text11}
-            </span>
-            <span>
-              {dictionary(lang).text12}
-            </span>
+            <span>{dictionary(lang).text10}</span>
+            <span>{dictionary(lang).text11}</span>
+            <span>{dictionary(lang).text12}</span>
           </div>
         </div>
       </section>
       <div className="wrap section">
-        {heading(d.trending, "hub", dictionary(lang).text26)}
+        {heading(d.hub, "khalil", d.hubSubtitle)}
         <div className="cards">
           {trending.items.slice(0, 6).map((i) => (
             <ItemCard key={i.id} item={i} lang={lang} />
@@ -96,13 +88,13 @@ export default async function View(props: RouteProps) {
       </div>
       <section className="tinted">
         <div className="wrap section">
-          {heading(d.categories, "hub")}
+          {heading(d.categories, "khalil")}
           <div className="category-grid">
             {categories.map((c, i) => (
               <Link
                 key={c[0]}
                 className="category"
-                href={`/${lang}/hub?category=${c[0]}`}
+                href={`/${lang}/khalil?category=${c[0]}`}
               >
                 <span>
                   {
@@ -113,7 +105,7 @@ export default async function View(props: RouteProps) {
                       "▧",
                       "♫",
                       "⇄",
-                      "۞",
+                      "ع",
                       "▤",
                       "▦",
                       "◈",
@@ -139,7 +131,7 @@ export default async function View(props: RouteProps) {
         </div>
       </section>
       <div className="wrap section">
-        {heading(d.latest, "articles", dictionary(lang).text27)}
+        {heading(d.articles, "muqaffa", d.articlesSubtitle)}
         <div className="cards">
           {articles.map((a) => (
             <ArticleCard key={a.id} article={a} lang={lang} />
@@ -147,16 +139,14 @@ export default async function View(props: RouteProps) {
         </div>
       </div>
       <div className="wrap section">
-        {heading(d.upcoming, "events")}
+        {heading(d.events, "jahiz", d.eventsSubtitle)}
         <div className="cards">
           {events.map((e) => (
             <EventCard key={e.id} event={e} lang={lang} />
           ))}
         </div>
         {!events.length && (
-          <div className="empty">
-            {dictionary(lang).text13}
-          </div>
+          <div className="empty">{dictionary(lang).text13}</div>
         )}
       </div>
       <div className="wrap section">
@@ -180,12 +170,8 @@ export default async function View(props: RouteProps) {
       <div className="wrap section">
         <div className="cta">
           <div>
-            <h2>
-              {dictionary(lang).text14}
-            </h2>
-            <p>
-              {dictionary(lang).text15}
-            </p>
+            <h2>{dictionary(lang).text14}</h2>
+            <p>{dictionary(lang).text15}</p>
           </div>
           <Link className="button" href={`/${lang}/submit`}>
             ＋ {d.submit}

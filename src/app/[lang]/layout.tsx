@@ -27,7 +27,10 @@ export default async function Layout({
           </Link>
           <nav className="desktop">
             {["hub", "skills", "events", "articles"].map((k) => (
-              <Link key={k} href={`/${lang}/${k}`}>
+              <Link
+                key={k}
+                href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+              >
                 {d[k as "hub"]}
               </Link>
             ))}
@@ -48,7 +51,10 @@ export default async function Layout({
               <nav>
                 {["hub", "skills", "events", "articles", "settings"].map(
                   (k) => (
-                    <Link key={k} href={`/${lang}/${k}`}>
+                    <Link
+                      key={k}
+                      href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+                    >
                       {d[k as "hub"]}
                     </Link>
                   ),
@@ -65,15 +71,14 @@ export default async function Layout({
             <Link className="brand" href={`/${lang}`}>
               ض · {d.name}
             </Link>
-            <p>
-              {lang === "ar"
-                ? "نبني معًا مستقبل التقنية العربية."
-                : "Building the future of Arabic technology, together."}
-            </p>
+            <p>{d.tagline}</p>
           </div>
           <div>
             {["about", "privacy", "terms", "contact", "docs/api"].map((k) => (
-              <Link key={k} href={`/${lang}/${k}`}>
+              <Link
+                key={k}
+                href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+              >
                 {k === "docs/api" ? d.docs : d[k as "about"]}
               </Link>
             ))}
