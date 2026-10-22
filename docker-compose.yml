@@ -1,0 +1,62 @@
+x-runtime: &runtime
+  build: .
+  image: dhad-hub:local
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://${POSTGRES_USER:-dhad}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dhad}
+    PORT: 3000
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dhad}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-dhad}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *runtime
+    command:
+      [
+        "sh",
+        "-c",
+        './node_modules/.bin/tsx src/db/migrate.ts && if [ "$$SEED_ON_START" = true ]; then ./node_modules/.bin/tsx src/db/seed.ts; fi',
+      ]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    <<: *runtime
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/ar').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+  worker:
+    <<: *runtime
+    command: ["./node_modules/.bin/tsx", "src/worker/index.ts"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  postgres_data:

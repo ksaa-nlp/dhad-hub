@@ -1,0 +1,274 @@
+import { chromium } from "playwright-core";
+import { mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { hash } from "bcryptjs";
+import { db, sql } from "../src/db";
+import { users, items, records, apiKeys, likes } from "../src/db/schema";
+import { eq } from "drizzle-orm";
+const id = "smoke-" + randomUUID(),
+  email = id + "@example.invalid",
+  password = randomUUID() + "Aa1!";
+const browser = await chromium.launch({
+  executablePath:
+    "/home/box/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell",
+  headless: true,
+  args: ["--no-sandbox"],
+});
+let checks = 0;
+const errors: string[] = [];
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.on("pageerror", (e) => errors.push(e.message));
+try {
+  await mkdir("docs/screenshots", { recursive: true });
+  for (const route of [
+    "/ar",
+    "/en",
+    "/ar/hub",
+    "/ar/events",
+    "/ar/skills",
+    "/ar/articles",
+    "/ar/articles/مدخل-إلى-معالجة-اللغة-العربية",
+    "/en/docs/api",
+    "/ar/privacy",
+    "/ar/org/missing",
+  ]) {
+    const r = await page.goto("http://localhost:3210" + route, {
+      waitUntil: "networkidle",
+    });
+    if (r?.status() !== (route.endsWith("/missing") ? 404 : 200))
+      throw new Error(`Route status ${route}: ${r?.status()}`);
+    checks++;
+    if (["/ar", "/en", "/ar/hub", "/ar/events", "/ar/articles"].includes(route))
+      await page.screenshot({
+        path: `docs/screenshots/${route.slice(1).replaceAll("/", "-")}-desktop.png`,
+        fullPage: true,
+      });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of [
+    "/ar",
+    "/en",
+    "/ar/hub",
+    "/ar/skills",
+    "/ar/events?view=calendar",
+  ]) {
+    await page.goto("http://localhost:3210" + route, {
+      waitUntil: "networkidle",
+    });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    if (overflow) throw new Error(`Horizontal overflow: ${route}`);
+    checks++;
+  }
+  await page.goto("http://localhost:3210/ar", { waitUntil: "networkidle" });
+  await page.screenshot({
+    path: "docs/screenshots/ar-mobile.png",
+    fullPage: true,
+  });
+  await db.insert(users).values({
+    id,
+    email,
+    username: id,
+    password: await hash(password, 12),
+    role: "admin",
+  });
+  await page.goto("http://localhost:3210/en/login");
+  await page.locator("input[name=email]").fill(email);
+  await page.locator("input[name=password]").fill(password);
+  await page.locator("form button").click();
+  await page.waitForURL("**/en/settings");
+  checks++;
+  await page.locator("input[name=name]").fill("Smoke key");
+  await page
+    .locator("form")
+    .filter({ has: page.locator("input[name=name]") })
+    .locator("button")
+    .click();
+  await page.waitForFunction(() =>
+    document.body.textContent?.includes("dhad_"),
+  );
+  const key = await page.locator("code").innerText();
+  if (!key.startsWith("dhad_")) throw new Error("Key creation failed");
+  if (page.url().includes(key)) throw new Error("Secret leaked into URL");
+  checks++;
+  const api = await page.request.post(
+    "http://localhost:3210/api/v1/skills/summarize",
+    {
+      headers: { Authorization: "Bearer " + key },
+      data: { text: "تجربة عربية" },
+    },
+  );
+  if (api.status() !== 503)
+    throw new Error("Expected unconfigured skills 503, got " + api.status());
+  checks++;
+  await page.goto("http://localhost:3210/ar/admin/invites");
+  await page.locator("input[name=label]").fill("Smoke invite");
+  await page
+    .locator("form")
+    .filter({ has: page.locator("input[name=label]") })
+    .locator("button")
+    .click();
+  await page.waitForSelector("code");
+  const invite = await page.locator("code").innerText();
+  checks++;
+  await page.goto("http://localhost:3210/ar/submit?tab=hosted");
+  await page.locator("input[name=title]").fill("Smoke hosted demo");
+  await page
+    .locator("textarea[name=description]")
+    .fill("تجربة فحص محلية للواجهة");
+  await page.locator("input[name=invite]").fill(invite);
+  await page
+    .locator("input[name=repo]")
+    .fill("https://github.com/example/demo");
+  await page.locator("input[name=license]").fill("MIT");
+  await page
+    .locator("form")
+    .filter({ has: page.locator("input[name=invite]") })
+    .locator("button[type=submit],button:not([type])")
+    .click();
+  await page.waitForURL("**/ar/deployments/**");
+  await page.getByText("بانتظار نشر يدوي / pending_manual").waitFor();
+  checks++;
+  await page.goto("http://localhost:3210/ar/admin/deployments", {
+    waitUntil: "networkidle",
+  });
+  if (!(await page.textContent("body"))?.includes("Smoke hosted demo"))
+    throw new Error("Deployment missing in admin");
+  checks++;
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("http://localhost:3210/ar/settings");
+  const orgForm = page
+    .locator("form")
+    .filter({ has: page.locator("input[name=slug]") });
+  await orgForm.locator("input[name=title]").fill("Smoke organization");
+  await orgForm.locator("input[name=slug]").fill(id + "-org");
+  await orgForm.locator("button").click();
+  await page.waitForURL("**/ar/org/" + id + "-org");
+  checks++;
+  await page.goto("http://localhost:3210/ar/submit?tab=external");
+  await page.locator("input[name=title]").fill("Smoke external");
+  await page
+    .locator("textarea[name=description]")
+    .fill("دليل خارجي لفحص مسار المراجعة");
+  await page.locator("select[name=owner]").selectOption(id + "-org");
+  await page
+    .locator("input[name=url]")
+    .fill("https://github.com/linuxscout/mishkal");
+  await page.locator("input[name=license]").fill("GPL-3.0");
+  await page
+    .locator("form")
+    .filter({ has: page.locator("input[name=url]") })
+    .locator("button")
+    .click();
+  await page.waitForURL("**/ar/settings?submitted=1");
+  checks++;
+  const [external] = await db
+    .select()
+    .from(items)
+    .where(eq(items.owner, id + "-org"));
+  if (!external || external.status !== "pending_review")
+    throw new Error("External review queue failed");
+  await page.goto("http://localhost:3210/ar/admin/items");
+  const review = page.locator("details").filter({
+    has: page.locator("summary").filter({ hasText: "Smoke external" }),
+  });
+  await review.locator("summary").click();
+  await review.locator("select[name=status]").selectOption("published");
+  await review.locator('input[name=badges][value="عربي أولًا"]').check();
+  await review.locator("button").click();
+  await page.waitForTimeout(300);
+  await page.goto(
+    "http://localhost:3210/ar/hub/" + id + "-org/" + external.slug,
+  );
+  await page.locator("button[name=action][value=like]").click();
+  await page.waitForTimeout(300);
+  await page.locator("textarea[name=reason]").fill("Smoke report");
+  await page.locator("button[name=action][value=report]").click();
+  await page.waitForTimeout(300);
+  checks += 3;
+  const [likes] =
+    await sql`select count(*)::int n from likes where user_id=${id} and item_id=${external.id}`;
+  if (likes.n !== 1) throw new Error("Like not persisted");
+  await page.goto("http://localhost:3210/ar/admin/articles");
+  let editor = page.locator("details").filter({
+    has: page.locator("summary").filter({ hasText: "Add / إضافة article" }),
+  });
+  await editor.locator("summary").click();
+  await editor.locator("input[name=title]").fill("Smoke article");
+  await editor.locator("input[name=slug]").fill(id);
+  await editor.locator("input[name=description]").fill("Smoke description");
+  await editor.locator("input[name=author]").fill("Smoke author");
+  await editor
+    .locator("textarea[name=body]")
+    .fill("# عنوان تجريبي\n\nنص لفحص الحفظ والعرض.");
+  await editor.locator("select[name=status]").selectOption("published");
+  await editor.locator("button").click();
+  await page.waitForTimeout(300);
+  await page.goto("http://localhost:3210/ar/articles/" + id);
+  await page.getByRole("heading", { name: "Smoke article" }).waitFor();
+  checks++;
+  await page.goto("http://localhost:3210/ar/admin/events");
+  editor = page.locator("details").filter({
+    has: page.locator("summary").filter({ hasText: "Add / إضافة event" }),
+  });
+  await editor.locator("summary").click();
+  await editor.locator("input[name=title]").fill("Smoke event / Example");
+  await editor.locator("input[name=description]").fill("Not a real event");
+  await editor.locator("input[name=url]").fill("https://example.com");
+  await editor.locator("input[name=start]").fill("2027-01-15T12:00");
+  await editor.locator("input[name=isExample]").check();
+  await editor.locator("select[name=status]").selectOption("published");
+  await editor.locator("button").click();
+  await page.waitForTimeout(300);
+  const [event] = await db
+    .select()
+    .from(records)
+    .where(eq(records.owner, id))
+    .then((rows) => rows.filter((r) => r.type === "event"));
+  await page.goto("http://localhost:3210/ar/events/" + event.id);
+  await page.getByText("مثال توضيحي / Example", { exact: true }).waitFor();
+  checks++;
+  await page.goto("http://localhost:3210/ar/admin/deployments");
+  const deployment = page.locator("details").filter({
+    has: page.locator("summary").filter({ hasText: "Smoke hosted demo" }),
+  });
+  await deployment.locator("summary").click();
+  await deployment.locator("input[name=url]").fill("https://example.com");
+  await deployment.locator("button").click();
+  await page.waitForTimeout(300);
+  const [dep] = await db
+    .select()
+    .from(records)
+    .where(eq(records.owner, id))
+    .then((rows) => rows.filter((r) => r.type === "deployment"));
+  if (dep.status !== "running" || dep.data.url !== "https://example.com/")
+    throw new Error("Manual deployment update failed");
+  checks++;
+  await page.goto("http://localhost:3210/ar/settings");
+  const revoke = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "إلغاء / Revoke" }) });
+  await revoke.locator("button").click();
+  await page.waitForTimeout(300);
+  const denied = await page.request.post(
+    "http://localhost:3210/api/v1/skills/summarize",
+    { headers: { Authorization: "Bearer " + key }, data: { text: "نص" } },
+  );
+  if (denied.status() !== 401)
+    throw new Error("Revoked bearer key was accepted");
+  checks++;
+  if (errors.length) throw new Error(errors.join("\n"));
+  console.log(
+    `Browser smoke: ${checks}/${checks} checks passed; desktop and 390px screenshots saved. No browser download.`,
+  );
+} finally {
+  await browser.close();
+  await db.delete(likes).where(eq(likes.userId, id));
+  await db.delete(apiKeys).where(eq(apiKeys.userId, id));
+  await db.delete(items).where(eq(items.owner, id + "-org"));
+  await db.delete(items).where(eq(items.owner, id));
+  await db.delete(records).where(eq(records.owner, id));
+  await db.delete(users).where(eq(users.id, id));
+  await sql.end();
+}

@@ -1,0 +1,51 @@
+// Network verified on 2026-10-22, using DhadHubBot robots policy. See docs/EVENT_SOURCE_VERIFICATION.jsonl.
+export const sources = [
+  {
+    id: "ai-deadlines",
+    url: "https://aideadlin.es/ai-deadlines.ics",
+    format: "ical",
+    enabled: true,
+    trusted: false,
+    note: "Verified HTTP 200, robots allowed, 273 iCal entries parsed including TZID. This feed contains submission deadlines, not conference attendance dates. Keep original deadline titles; all imports require human review. Some entries are historical.",
+  },
+  {
+    id: "acl-events",
+    url: "https://www.aclweb.org/portal/events",
+    format: "jsonld",
+    enabled: false,
+    trusted: false,
+    note: "HTTP 200 and robots allowed, but no schema.org Event entries found on 2026-10-22.",
+  },
+  {
+    id: "sigarab",
+    url: "https://www.sigarab.org/",
+    format: "jsonld",
+    enabled: false,
+    trusted: false,
+    note: "HTTP 200 and robots allowed, but no schema.org Event entries found on 2026-10-22.",
+  },
+  {
+    id: "python-calendar",
+    url: "https://www.python.org/events/python-events/?format=ical",
+    format: "ical",
+    enabled: false,
+    trusted: false,
+    note: "HTTP 200 and robots allowed; response did not yield iCal events on 2026-10-22.",
+  },
+  {
+    id: "eventbrite-arabic",
+    url: "https://www.eventbrite.com/d/online/arabic--events/",
+    format: "jsonld",
+    enabled: false,
+    trusted: false,
+    note: "HTTP 200 and robots allowed; no Event JSON-LD extracted on 2026-10-22.",
+  },
+  {
+    id: "luma-ai",
+    url: "https://lu.ma/ai",
+    format: "jsonld",
+    enabled: false,
+    trusted: false,
+    note: "Fetch failed on 2026-10-22; disabled. No assertion of robots permission.",
+  },
+];

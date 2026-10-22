@@ -1,0 +1,371 @@
+import Link from "next/link";
+import { SecretCreate } from "./secret-create";
+import { db } from "@/db";
+import { users, items, records, eventSources } from "@/db/schema";
+import { adminAction } from "@/app/actions";
+const Input = ({
+  name,
+  value = "",
+  type = "text",
+}: {
+  name: string;
+  value?: unknown;
+  type?: string;
+}) => (
+  <label>
+    {name}
+    {type === "datetime-local" ? " (UTC)" : ""}
+    <input name={name} defaultValue={String(value || "")} type={type} />
+  </label>
+);
+export async function Admin({
+  lang,
+  tab,
+  query,
+}: {
+  lang: string;
+  tab: string;
+  query: Record<string, string | undefined>;
+}) {
+  const allUsers = await db.select().from(users),
+    allItems = await db.select().from(items),
+    all = [
+      ...(await db.select().from(records)),
+      ...(await db.select().from(eventSources)),
+    ];
+  const type = (
+    {
+      events: "event",
+      sources: "event_source",
+      articles: "article",
+      reports: "report",
+      deployments: "deployment",
+      invites: "invite",
+    } as Record<string, string>
+  )[tab];
+  const list = all.filter((x) => x.type === type);
+  return (
+    <div className="wrap page">
+      <h1>الإدارة / Admin</h1>
+      <div className="tabs">
+        {[
+          "dashboard",
+          "users",
+          "items",
+          "reports",
+          "deployments",
+          "invites",
+          "events",
+          "sources",
+          "articles",
+        ].map((t) => (
+          <Link key={t} href={`/${lang}/admin/${t}`}>
+            {t}
+          </Link>
+        ))}
+      </div>
+      {tab === "dashboard" && (
+        <div className="stat-grid">
+          {[
+            ["Users", allUsers.length],
+            ["Items", allItems.length],
+            [
+              "Pending review",
+              allItems.filter((i) => i.status === "pending_review").length,
+            ],
+            [
+              "Manual deployments",
+              all.filter(
+                (r) => r.type === "deployment" && r.status === "pending_manual",
+              ).length,
+            ],
+          ].map(([label, n]) => (
+            <div className="panel" key={label}>
+              <strong>{n}</strong>
+              {label}
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === "users" &&
+        allUsers.map((u) => (
+          <form
+            key={u.id}
+            action={adminAction}
+            className="panel stack admin-row"
+          >
+            <input type="hidden" name="action" value="user" />
+            <input type="hidden" name="id" value={u.id} />
+            <strong>
+              {u.username} · {u.email}
+            </strong>
+            <label>
+              Role
+              <select name="role" defaultValue={u.role}>
+                <option>user</option>
+                <option>admin</option>
+              </select>
+            </label>
+            <label>
+              <input
+                name="disabled"
+                type="checkbox"
+                defaultChecked={u.disabled}
+              />
+              Disabled
+            </label>
+            <button>حفظ / Save</button>
+          </form>
+        ))}
+      {tab === "items" &&
+        allItems.map((i) => (
+          <details className="panel admin-row" key={i.id}>
+            <summary>
+              {i.title} · {i.status}
+            </summary>
+            <p>{i.description}</p>
+            <a href={i.url}>{i.url}</a>
+            <form action={adminAction} className="stack">
+              <input type="hidden" name="action" value="item" />
+              <input type="hidden" name="id" value={i.id} />
+              <label>
+                Status
+                <select name="status" defaultValue={i.status}>
+                  {["pending_review", "published", "rejected", "hidden"].map(
+                    (s) => (
+                      <option key={s}>{s}</option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label>
+                <input
+                  name="featured"
+                  type="checkbox"
+                  defaultChecked={Boolean(i.featured)}
+                />
+                Featured
+              </label>
+              {["عربي أولًا", "يدعم اللهجات", "مراجَع"].map((b) => (
+                <label key={b}>
+                  <input
+                    type="checkbox"
+                    name="badges"
+                    value={b}
+                    defaultChecked={i.badges.includes(b)}
+                  />
+                  {b}
+                </label>
+              ))}
+              <button>حفظ / Save</button>
+            </form>
+          </details>
+        ))}
+      {tab === "invites" && <SecretCreate invite />}
+      {["articles", "events", "sources"].includes(tab) && (
+        <Editor
+          type={type}
+          lang={lang}
+          articles={all.filter((r) => r.type === "article")}
+        />
+      )}{" "}
+      {list.map((r) => (
+        <details className="panel admin-row" key={r.id}>
+          <summary>
+            {String(r.data.title || r.data.label || r.data.url || r.id)} ·{" "}
+            {r.status}
+          </summary>
+          {["article", "event", "event_source"].includes(r.type) ? (
+            <Editor
+              type={r.type}
+              lang={lang}
+              record={r}
+              articles={all.filter((r) => r.type === "article")}
+            />
+          ) : (
+            <>
+              <pre>{JSON.stringify(r.data, null, 2)}</pre>
+              {r.type === "deployment" ? (
+                <form className="stack" action={adminAction}>
+                  <input type="hidden" name="action" value="deployment" />
+                  <input type="hidden" name="id" value={r.id} />
+                  <Input name="url" type="url" value={r.data.url} />
+                  <button>Mark running / تحديد كنشط</button>
+                </form>
+              ) : (
+                <form className="stack" action={adminAction}>
+                  <input name="action" type="hidden" value="moderate" />
+                  <input name="id" type="hidden" value={r.id} />
+                  <select name="status" defaultValue={r.status}>
+                    {[
+                      "pending",
+                      "published",
+                      "hidden",
+                      "resolved",
+                      "unused",
+                      "revoked",
+                    ].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                  <button>Save / حفظ</button>
+                </form>
+              )}
+            </>
+          )}
+        </details>
+      ))}
+    </div>
+  );
+}
+function Editor({
+  type,
+  record,
+  lang,
+  articles,
+}: {
+  articles: { id: string; data: Record<string, unknown> }[];
+  type: string;
+  record?: { id: string; data: Record<string, unknown>; status: string };
+  lang: string;
+}) {
+  const data = record?.data || {};
+  return (
+    <details className="panel admin-row" open={Boolean(record)}>
+      <summary>
+        {record ? "Edit / تعديل" : "Add / إضافة"} {type}
+      </summary>
+      <form action={adminAction} className="stack">
+        <input name="action" type="hidden" value={type} />
+        <input name="id" type="hidden" value={record?.id || ""} />
+        {(type === "article"
+          ? ["title", "slug", "description", "category", "author", "cover"]
+          : type === "event"
+            ? ["title", "description", "city", "country", "url"]
+            : ["title", "url"]
+        ).map((k) => (
+          <Input key={k} name={k} value={data[k]} />
+        ))}
+        {type === "article" && (
+          <>
+            <label>
+              Translation of / ترجمة للمقال
+              <select
+                name="translationOf"
+                defaultValue={String(data.translationOf || "")}
+              >
+                <option value="">—</option>
+                {articles
+                  .filter((a) => a.id !== record?.id)
+                  .map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {String(a.data.title)} ({String(a.data.language)})
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              Language
+              <select
+                name="language"
+                defaultValue={String(data.language || lang)}
+              >
+                <option>ar</option>
+                <option>en</option>
+              </select>
+            </label>
+            <label>
+              Markdown
+              <textarea
+                name="body"
+                rows={18}
+                defaultValue={String(data.body || "")}
+              />
+            </label>
+          </>
+        )}
+        {type === "event" && (
+          <>
+            <Input
+              name="start"
+              type="datetime-local"
+              value={String(data.start || "").slice(0, 16)}
+            />
+            <Input
+              name="end"
+              type="datetime-local"
+              value={String(data.end || "").slice(0, 16)}
+            />
+            <label>
+              Type
+              <select
+                name="eventType"
+                defaultValue={String(data.eventType || "conference")}
+              >
+                {["conference", "expo", "meetup", "workshop", "webinar"].map(
+                  (s) => (
+                    <option key={s}>{s}</option>
+                  ),
+                )}
+              </select>
+            </label>
+            <label>
+              <input
+                name="online"
+                type="checkbox"
+                defaultChecked={Boolean(data.online)}
+              />
+              Online
+            </label>
+            <label>
+              <input
+                name="isExample"
+                type="checkbox"
+                defaultChecked={Boolean(data.isExample)}
+              />
+              مثال توضيحي / Example
+            </label>
+          </>
+        )}
+        {type === "event_source" && (
+          <>
+            <label>
+              Format
+              <select name="format" defaultValue={String(data.format || "rss")}>
+                <option>rss</option>
+                <option>ical</option>
+                <option>jsonld</option>
+              </select>
+            </label>
+            <label>
+              <input
+                name="enabled"
+                type="checkbox"
+                defaultChecked={Boolean(data.enabled)}
+              />
+              Enabled (verify robots and parser first)
+            </label>
+            <label>
+              <input
+                name="trusted"
+                type="checkbox"
+                defaultChecked={Boolean(data.trusted)}
+              />
+              Trusted: auto-publish
+            </label>
+            <p>{String(data.note || data.error || "")}</p>
+          </>
+        )}
+        <label>
+          Status
+          <select name="status" defaultValue={record?.status || "draft"}>
+            {["draft", "pending", "published", "hidden"].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <button>حفظ / Save</button>
+      </form>
+    </details>
+  );
+}
