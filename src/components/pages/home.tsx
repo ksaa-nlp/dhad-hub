@@ -1,3 +1,8 @@
+import { db, sql } from "@/db";
+import { academies } from "@/db/schema";
+import { MiniMap } from "@/components/map-view";
+import { Reveal, Rail } from "@/components/motion";
+import { Playground } from "@/components/playground";
 import { dictionary } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
@@ -21,8 +26,12 @@ export default async function View(props: RouteProps) {
       from: new Date().toISOString(),
       limit: 3,
     });
+  const [counts] =
+    await sql`select (select count(*)::int from items where status='published') tools, (select count(*)::int from academies) academies`;
+  const academyRows = await db.select().from(academies);
   return (
     <>
+      <Reveal />
       <section className="hero">
         <div className="wrap">
           <div className="hero-layout">
@@ -51,40 +60,101 @@ export default async function View(props: RouteProps) {
                 <input aria-label={d.search} name="q" placeholder={d.search} />
                 <button>{dictionary(lang).text8}</button>
               </form>
+              <div className="chips hero-quick">
+                {categories.slice(0, 4).map((c) => (
+                  <Link
+                    className="chip"
+                    key={c[0]}
+                    href={`/${lang}/khalil?category=${c[0]}`}
+                  >
+                    {c[lang === "ar" ? 1 : 2]}
+                  </Link>
+                ))}
+              </div>
               <div className="hero-links">
                 <Link href={`/${lang}/khalil`}>{d.hub} ←</Link>
                 <span className="muted">{dictionary(lang).text9}</span>
               </div>
             </div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="orbit" />
-              <div className="orbit two" />
-              <div className="floating">
-                <b>ن</b> {d.text23}
-              </div>
-              <div className="floating">
-                <b>ح</b> {d.text24}
-              </div>
-              <div className="floating">
-                <b>ع</b> {d.text25}
-              </div>
-              <span className="arabic-glyph">ض</span>
-            </div>
+            <img
+              className="hero-illustration"
+              src="/illustrations/hero.webp"
+              alt=""
+            />
           </div>
           <div className="hero-foot">
+            <b>
+              {counts.tools} {lang === "ar" ? "أداة ونموذج" : "tools & models"}
+            </b>
+            <b>
+              {counts.academies}{" "}
+              {lang === "ar" ? "هيئة لغوية" : "language institutions"}
+            </b>
             <span>{dictionary(lang).text10}</span>
             <span>{dictionary(lang).text11}</span>
             <span>{dictionary(lang).text12}</span>
           </div>
         </div>
       </section>
+      <section className="wrap section">
+        <div className="section-heading">
+          <h2>
+            {lang === "ar"
+              ? "أربعة أبواب. أفق واحد."
+              : "Four doors. One horizon."}
+          </h2>
+          <span className="muted">
+            {lang === "ar" ? "العربية أولًا" : "Arabic first"}
+          </span>
+        </div>
+        <div className="bento">
+          {[
+            [
+              "khalil",
+              d.hub,
+              d.hubSubtitle,
+              `${trending.items.length} ${lang === "ar" ? "أداة ونموذج في هذه المجموعة" : "tools and models in this collection"}`,
+            ],
+            [
+              "okaz",
+              d.events,
+              d.eventsSubtitle,
+              events[0] ? String(events[0].data.title) : d.empty,
+            ],
+            [
+              "duali",
+              d.skills,
+              d.skillsSubtitle,
+              lang === "ar"
+                ? "جرّب تلخيص نص عربي"
+                : "Try summarizing Arabic text",
+            ],
+            [
+              "muqaffa",
+              d.articles,
+              d.articlesSubtitle,
+              articles[0] ? String(articles[0].data.title) : d.empty,
+            ],
+          ].map(([route, title, subtitle, preview]) => (
+            <Link className="bento-door" href={`/${lang}/${route}`} key={route}>
+              <img src={`/illustrations/${route}.webp`} alt="" />
+              <div>
+                <span className="eyebrow">{route.toUpperCase()}</span>
+                <h2>{title}</h2>
+                <p>{subtitle}</p>
+                <small>{preview} ←</small>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
       <div className="wrap section">
         {heading(d.hub, "khalil", d.hubSubtitle)}
-        <div className="cards">
+        <Rail label={d.hub}>
           {trending.items.slice(0, 6).map((i) => (
             <ItemCard key={i.id} item={i} lang={lang} />
           ))}
-        </div>
+        </Rail>
       </div>
       <section className="tinted">
         <div className="wrap section">
@@ -132,7 +202,7 @@ export default async function View(props: RouteProps) {
       </section>
       <div className="wrap section">
         {heading(d.articles, "muqaffa", d.articlesSubtitle)}
-        <div className="cards">
+        <div className="magazine">
           {articles.map((a) => (
             <ArticleCard key={a.id} article={a} lang={lang} />
           ))}
@@ -140,15 +210,52 @@ export default async function View(props: RouteProps) {
       </div>
       <div className="wrap section">
         {heading(d.events, "okaz", d.eventsSubtitle)}
-        <div className="cards">
+        <Rail label={d.events}>
           {events.map((e) => (
             <EventCard key={e.id} event={e} lang={lang} />
           ))}
+        </Rail>
+        <div className="home-map-teaser">
+          <div>
+            <h3>
+              {lang === "ar" ? "العربية على الخريطة" : "Arabic on the map"}
+            </h3>
+            <p className="muted">
+              {lang === "ar"
+                ? "استكشف المجامع والهيئات اللغوية في العالم العربي."
+                : "Explore language academies across the Arab world."}
+            </p>
+            <Link className="button secondary" href={`/${lang}/okaz`}>
+              {d.events} ←
+            </Link>
+          </div>
+          <MiniMap
+            entries={academyRows.map((a) => ({
+              id: a.slug,
+              title: lang === "ar" ? a.nameAr : a.nameEn,
+              city: lang === "ar" ? a.city : a.cityEn,
+              type: a.type,
+              lat: a.lat,
+              lng: a.lng,
+              verified: a.coordVerified,
+              href: `/${lang}/okaz/academies/${a.slug}`,
+              description: "",
+            }))}
+          />
         </div>
         {!events.length && (
           <div className="empty">{dictionary(lang).text13}</div>
         )}
       </div>
+      <section className="wrap section skill-home">
+        <div>
+          <span className="eyebrow">أ ب ج</span>
+          <h2>{d.skills}</h2>
+          <p>{d.skillsSubtitle}</p>
+          <Link href={`/${lang}/duali`}>{d.all} ←</Link>
+        </div>
+        <Playground lang={lang} />
+      </section>
       <div className="wrap section">
         <div className="official">
           <h2>{d.official}</h2>

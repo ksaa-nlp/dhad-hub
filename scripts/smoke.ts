@@ -84,6 +84,35 @@ try {
       throw new Error(`Retired event branding in rendered HTML: ${route}`);
     checks++;
   }
+  await page.goto("http://localhost:3210/en/okaz");
+  await page.locator(".leaflet-tile-loaded").first().waitFor();
+  await page
+    .getByRole("heading", {
+      name: "Academy of the Arabic Language in Cairo",
+      exact: true,
+    })
+    .waitFor();
+  await page.locator(".osm-attribution").waitFor();
+  await page.getByLabel("City", { exact: true }).selectOption("Cairo");
+  if ((await page.locator(".place-row").count()) !== 2)
+    throw new Error("Academy city filter failed");
+  await page.getByLabel("City", { exact: true }).selectOption("");
+  await page.context().clearPermissions();
+  await page.getByRole("button", { name: "Near me" }).click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "Location unavailable" })
+    .waitFor({ timeout: 15000 });
+  checks += 5;
+  const missingAcademy = await page.request.get(
+    "http://localhost:3210/en/okaz/academies/missing",
+  );
+  if (missingAcademy.status() !== 404)
+    throw new Error("Missing academy should return 404");
+  await page.goto("http://localhost:3210/en/okaz/academies/cairo");
+  if (!(await page.title()).includes("Cairo"))
+    throw new Error("Academy metadata missing");
+  checks += 2;
   for (const route of ["/api/health", "/sitemap.xml", "/ar/muqaffa/rss.xml"]) {
     const r = await page.request.get("http://localhost:3210" + route);
     if (r.status() !== 200) throw new Error("Public endpoint failed: " + route);

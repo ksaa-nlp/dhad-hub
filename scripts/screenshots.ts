@@ -4,7 +4,8 @@ import { db } from "../src/db";
 import { items } from "../src/db/schema";
 import { eq, and, asc } from "drizzle-orm";
 import { publicContent } from "../src/lib/content";
-export const shotsFolder = "/workspace/project-ops/shots-2026-10-22/dhad-hub";
+export const shotsFolder =
+  "/workspace/project-ops/shots-2026-10-22/dhad-hub/after";
 export async function captureScreenshots(page: Page, deploymentUrl: string) {
   await mkdir(shotsFolder, { recursive: true });
   const [item] = await db
@@ -36,6 +37,7 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
       submit: "/submit?tab=hosted",
       deploy: new URL(deploymentUrl).pathname.replace(/^\/(ar|en)/, ""),
       events: "/okaz",
+      academy: "/okaz/academies/cairo",
       skills: "/duali",
       article: `/muqaffa/${encodeURIComponent(String(article.data.slug))}`,
     };
@@ -52,6 +54,21 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
         if (response?.status() !== 200)
           throw new Error(`Screenshot ${name}/${lang}: ${response?.status()}`);
         await page.evaluate(() => document.fonts.ready);
+        if (["events", "academy", "home"].includes(name)) {
+          await page
+            .locator(".leaflet-tile-loaded")
+            .first()
+            .waitFor({ timeout: 30000 });
+          await page.waitForFunction(
+            () =>
+              Array.from(
+                document.querySelectorAll<HTMLImageElement>(".leaflet-tile"),
+              ).every((i) => i.complete && i.naturalWidth > 0),
+            {},
+            { timeout: 30000 },
+          );
+          await page.locator(".osm-attribution").first().waitFor();
+        }
         const html = (await page.content()).replace(
           /https?:\/\/[^\s"<>]*/g,
           "",
@@ -102,6 +119,6 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
     JSON.stringify(paths, null, 2) + "\n",
   );
   console.log(
-    `Screenshots: ${paths.length}/36; no overflow at desktop/mobile.`,
+    `Screenshots: ${paths.length}/40; no overflow at desktop/mobile.`,
   );
 }

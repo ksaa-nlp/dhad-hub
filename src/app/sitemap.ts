@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { items } from "@/db/schema";
+import { academies, items } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { publicRecords } from "@/lib/queries";
 import { site } from "@/lib/utils";
@@ -10,6 +10,7 @@ export default async function sitemap() {
     .where(eq(items.status, "published"))
     .orderBy(asc(items.id))
     .limit(10000);
+  const academyRows = await db.select().from(academies);
   const events = await publicRecords("event", { limit: 1000 });
   const localized = await Promise.all(
     ["ar", "en"].map(async (lang) => {
@@ -34,6 +35,9 @@ export default async function sitemap() {
         ...articles.map((a) => ({
           url: `${site()}/${lang}/muqaffa/${encodeURIComponent(String(a.data.slug))}`,
           lastModified: a.createdAt,
+        })),
+        ...academyRows.map((a) => ({
+          url: `${site()}/${lang}/okaz/academies/${a.slug}`,
         })),
         ...events.map((e) => ({ url: `${site()}/${lang}/okaz/${e.id}` })),
       ];

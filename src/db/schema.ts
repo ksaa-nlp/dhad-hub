@@ -1,4 +1,5 @@
 import {
+  doublePrecision,
   pgTable,
   text,
   timestamp,
@@ -142,10 +143,42 @@ export const eventSources = pgTable(
   },
   (t) => [index("source_enabled_idx").on(t.enabled)],
 );
+export const academyKind = pgEnum("academy_kind", [
+  "language_academy",
+  "union",
+  "center",
+  "institute",
+]);
+export const academies = pgTable("academies", {
+  slug: text().primaryKey(),
+  nameAr: text().notNull(),
+  nameEn: text().notNull(),
+  city: text().notNull(),
+  cityEn: text().notNull(),
+  country: text().notNull(),
+  countryEn: text().notNull(),
+  type: academyKind().notNull(),
+  founded: integer(),
+  descriptionAr: text().notNull(),
+  descriptionEn: text().notNull(),
+  website: text(),
+  lat: doublePrecision(),
+  lng: doublePrecision(),
+  coordSource: text(),
+  coordVerified: boolean().notNull().default(false),
+  sourceUrls: jsonb().$type<string[]>().notNull().default([]),
+  addressAr: text(),
+  addressEn: text(),
+});
 export const events = pgTable(
   "events",
   {
     id: text().primaryKey(),
+    lat: doublePrecision(),
+    lng: doublePrecision(),
+    academyId: text().references(() => academies.slug, {
+      onDelete: "set null",
+    }),
     title: text().notNull(),
     titleEn: text(),
     description: text().notNull().default(""),

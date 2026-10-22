@@ -1,3 +1,5 @@
+import { HeaderBand } from "@/components/design";
+import { Rail } from "@/components/motion";
 import { dictionary } from "@/i18n";
 import { ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
@@ -8,11 +10,31 @@ export default async function View(props: RouteProps) {
   const { lang, path, p, d, section, u } = await context(props);
 
   const result = await hubSearch(p);
+  const featured = await hubSearch({ featured: "true" });
   return (
     <div className="wrap page">
-      <span className="kicker">{dictionary(lang).text28}</span>
-      <h1>{d.hub}</h1><p className="muted">{d.hubSubtitle}</p>
-      <p className="muted">{d.intro}</p>
+      <HeaderBand
+        title={d.hub}
+        subtitle={d.hubSubtitle}
+        image="khalil"
+        letter="خ"
+      />
+      <nav className="filter-chips chips">
+        {["", "model", "tool", "service", "dataset"].map((kind) => (
+          <Link
+            className={`chip ${p.kind === kind ? "selected" : ""}`}
+            href={`?kind=${kind}`}
+            key={kind}
+          >
+            {kind || d.all}
+          </Link>
+        ))}
+        {categories.slice(0, 5).map((c) => (
+          <Link className="chip" key={c[0]} href={`?category=${c[0]}`}>
+            {c[lang === "ar" ? 1 : 2]}
+          </Link>
+        ))}
+      </nav>
       <form className="filters">
         <input
           name="q"
@@ -35,9 +57,7 @@ export default async function View(props: RouteProps) {
           ))}
         </select>
         <select name="sort" defaultValue={p.sort}>
-          <option value="trending">
-            {dictionary(lang).text17}
-          </option>
+          <option value="trending">{dictionary(lang).text17}</option>
           <option value="liked">{dictionary(lang).ui26}</option>
           <option value="newest">{dictionary(lang).ui27}</option>
           <option value="updated">{dictionary(lang).ui28}</option>
@@ -72,12 +92,44 @@ export default async function View(props: RouteProps) {
           <button>{dictionary(lang).text18}</button>
         </div>
       </form>
-      <div className="cards">
+      {!Object.values(p).some(Boolean) && featured.items.length > 0 && (
+        <section className="section featured-directory">
+          <span className="eyebrow">
+            {lang === "ar" ? "اختيارات المحررين" : "Editor selections"}
+          </span>
+          <Rail label={d.hub}>
+            {featured.items.map((i) => (
+              <ItemCard key={i.id} item={i} lang={lang} />
+            ))}
+          </Rail>
+        </section>
+      )}
+      <div className="cards results-media">
         {result.items.map((i) => (
           <ItemCard key={i.id} item={i} lang={lang} />
         ))}
       </div>
       {!result.items.length && <div className="empty">{d.empty}</div>}
+      {!p.q && (
+        <section className="section">
+          <h2>
+            {lang === "ar" ? "استكشف حسب التخصص" : "Explore by discipline"}
+          </h2>
+          <Rail label={d.category}>
+            {categories.map((c) => (
+              <Link
+                className="category category-editorial"
+                key={c[0]}
+                href={`?category=${c[0]}`}
+              >
+                <span>ع</span>
+                <h3>{c[lang === "ar" ? 1 : 2]}</h3>
+                <small>←</small>
+              </Link>
+            ))}
+          </Rail>
+        </section>
+      )}
       <div className="pagination">
         {result.page > 1 && (
           <Link

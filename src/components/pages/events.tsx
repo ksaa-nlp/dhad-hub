@@ -1,3 +1,8 @@
+import { HeaderBand } from "@/components/design";
+import { MapExplorer } from "@/components/map-view";
+import { db } from "@/db";
+import { academies } from "@/db/schema";
+import type { MapEntry } from "@/lib/academies";
 import { dictionary, label, localized } from "@/i18n";
 import { EventCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
@@ -26,12 +31,21 @@ export default async function View(props: RouteProps) {
             ) - 1,
           ).toISOString()
         : undefined,
-    from: p.from || (p.view === "calendar" ? calendarMonth + "-01" : path[1] ? undefined : new Date().toISOString()),
+    from:
+      p.from ||
+      (p.view === "calendar"
+        ? calendarMonth + "-01"
+        : path[1]
+          ? undefined
+          : new Date().toISOString()),
     limit: p.view === "calendar" ? 1000 : 24,
   });
   if (path[1]) {
     const original = events[0];
-    const e = original && { ...original, data: localized(original.data as any, lang) };
+    const e = original && {
+      ...original,
+      data: localized(original.data as any, lang),
+    };
     if (!e) notFound();
     return (
       <div className="wrap page narrow">
@@ -41,7 +55,9 @@ export default async function View(props: RouteProps) {
           className="button"
           href={String(e.data.url)}
           rel="noopener noreferrer"
-        >{dictionary(lang).ui52}</a>
+        >
+          {dictionary(lang).ui52}
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -53,9 +69,15 @@ export default async function View(props: RouteProps) {
               endDate: e.data.end,
               description: e.data.description,
               url: e.data.url,
-              eventAttendanceMode: e.data.imported && !e.data.online && !e.data.city && !e.data.country ? undefined : e.data.online
-                ? "https://schema.org/OnlineEventAttendanceMode"
-                : "https://schema.org/OfflineEventAttendanceMode",
+              eventAttendanceMode:
+                e.data.imported &&
+                !e.data.online &&
+                !e.data.city &&
+                !e.data.country
+                  ? undefined
+                  : e.data.online
+                    ? "https://schema.org/OnlineEventAttendanceMode"
+                    : "https://schema.org/OfflineEventAttendanceMode",
               location: e.data.online
                 ? { "@type": "VirtualLocation", url: e.data.url }
                 : {
@@ -73,88 +95,64 @@ export default async function View(props: RouteProps) {
       </div>
     );
   }
-  const month = /^\d{4}-\d{2}$/.test(p.month || "")
-      ? p.month!
-      : new Date().toISOString().slice(0, 7),
-    first = new Date(month + "-01T00:00:00Z"),
-    days = new Date(
-      first.getUTCFullYear(),
-      first.getUTCMonth() + 1,
-      0,
-    ).getUTCDate();
+  const institutions = await db.select().from(academies);
+  const entries: MapEntry[] = [
+    ...institutions.map((a) => ({
+      id: a.slug,
+      title: lang === "ar" ? a.nameAr : a.nameEn,
+      city: lang === "ar" ? a.city : a.cityEn,
+      type: a.type,
+      lat: a.lat,
+      lng: a.lng,
+      verified: a.coordVerified,
+      href: `/${lang}/okaz/academies/${a.slug}`,
+      description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
+    })),
+    ...events.map((e) => {
+      const data = localized(e.data as any, lang);
+      const academy = institutions.find((a) => a.slug === e.data.academyId);
+      return {
+        id: e.id,
+        title: String(data.title),
+        city: String(data.city || ""),
+        type: String(data.eventType || "conference"),
+        lat: e.data.lat ?? academy?.lat ?? null,
+        lng: e.data.lng ?? academy?.lng ?? null,
+        verified:
+          (e.data.lat != null && e.data.lng != null) ||
+          !!academy?.coordVerified,
+        href: `/${lang}/okaz/${e.id}`,
+        description: String(data.description),
+        date: String(data.start),
+        online: !!data.online,
+        imported: !!data.imported,
+        example: !!data.isExample,
+        sourceUrl: String(data.sourceUrl || data.url),
+      };
+    }),
+  ];
   return (
-    <div className="wrap page">
-      <h1>{d.events}</h1><p className="muted">{d.eventsSubtitle}</p>
-      <div className="tabs">
-        <Link href="?view=list">{dictionary(lang).ui53}</Link>
-        <Link href="?view=calendar">{dictionary(lang).ui54}</Link>
+    <div className="wrap page okaz-page">
+      <HeaderBand
+        title={d.events}
+        subtitle={d.eventsSubtitle}
+        image="okaz"
+        letter="ع"
+      />
+      <div className="section-heading">
+        <div>
+          <h2>
+            {lang === "ar" ? "العربية تجمعنا" : "Arabic brings us together"}
+          </h2>
+          <p className="muted">
+            {lang === "ar"
+              ? "اكتشف المجامع اللغوية ومواعيد مجتمع اللغة."
+              : "Discover language academies and the community calendar."}
+          </p>
+        </div>
       </div>
       <p className="muted">{d.deadlineNote}</p>
-      <details className="event-filters"><summary>{d.filter}</summary><form className="filters">
-        <input type="hidden" name="view" value={p.view || "list"} />
-        <select name="type" defaultValue={p.type}>
-          <option value="">{dictionary(lang).ui55}</option>
-          {["conference", "expo", "meetup", "workshop", "webinar"].map((t) => (
-            <option key={t} value={t}>{label(t,lang)}</option>
-          ))}
-        </select>
-        <select name="mode" defaultValue={p.mode}>
-          <option value="">{dictionary(lang).ui56}</option>
-          <option value="online">{d.online}</option>
-          <option value="in-person">{d.inPerson}</option>
-        </select>
-        <input
-          name="country"
-          placeholder={dictionary(lang).ui50}
-          defaultValue={p.country}
-          aria-label="Country"
-        />
-        <input
-          name="city"
-          placeholder={dictionary(lang).ui51}
-          defaultValue={p.city}
-          aria-label="City"
-        />
-        <label>{dictionary(lang).ui57}<input type="date" name="from" defaultValue={p.from} />
-        </label>
-        <label>{dictionary(lang).ui58}<input type="date" name="to" defaultValue={p.to} />
-        </label>
-        <label>{dictionary(lang).ui59}<input type="month" name="month" defaultValue={month} />
-        </label>
-        <button>{dictionary(lang).ui60}</button>
-      </form></details>
-      {p.view === "calendar" ? (
-        <div className="calendar">
-          {Array.from({ length: first.getUTCDay() }, (_, i) => (
-            <div key={"blank" + i} />
-          ))}
-          {Array.from({ length: days }, (_, i) => (
-            <div key={i}>
-              {i + 1}
-              {events
-                .filter(
-                  (e) =>
-                    String(e.data.start).slice(0, 10) ===
-                    `${month}-${String(i + 1).padStart(2, "0")}`,
-                )
-                .map((e) => (
-                  <Link key={e.id} href={`/${lang}/okaz/${e.id}`}>
-                    {localized(e.data as any, lang).title}
-                    {e.data.isExample ? ` (${d.example})` : ""}
-                  </Link>
-                ))}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="cards">
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} lang={lang} />
-          ))}
-        </div>
-      )}
-      {!events.length && <p className="empty">{d.empty}</p>}
-      <Pagination lang={lang} query={p} more={events.length === 24} />
+      <MapExplorer entries={entries} lang={lang} />
     </div>
   );
 }

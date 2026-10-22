@@ -39,7 +39,10 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
       article = true;
       title = String(a.data.title);
       description = String(a.data.description);
-      if (a.data.cover && /^https?:\/\//.test(String(a.data.cover)))
+      if (
+        a.data.cover &&
+        /^(https?:\/\/|\/illustrations\/)/.test(String(a.data.cover))
+      )
         images = [String(a.data.cover)];
       const [pair] = await publicRecords("article", {
         language: other,

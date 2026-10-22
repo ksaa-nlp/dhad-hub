@@ -50,6 +50,13 @@
       "when": 1792674188895,
       "tag": "0006_vengeful_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792678055011,
+      "tag": "0007_peaceful_norrin_radd",
+      "breakpoints": true
     }
   ]
 }

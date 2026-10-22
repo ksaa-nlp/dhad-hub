@@ -1,3 +1,7 @@
+import { Artwork } from "@/components/design";
+import { Rail } from "@/components/motion";
+import { ItemCard } from "@/components/cards";
+import { hubSearch } from "@/lib/queries";
 import { interact } from "@/app/actions";
 import { Markdown } from "@/components/markdown";
 import { db, sql } from "@/db";
@@ -22,6 +26,7 @@ export default async function View(props: RouteProps) {
     );
   if (!original) notFound();
   const i = localized(original, lang);
+  const related = await hubSearch({ category: i.category });
   const [count] =
     await sql`select count(*)::int as n from likes where item_id=${i.id}`;
   const category =
@@ -33,9 +38,7 @@ export default async function View(props: RouteProps) {
         <Link href={`/${lang}/khalil`}>{d.hub}</Link> › {i.owner}
       </div>
       <header className="detail-head panel item-header">
-        <span className="item-icon large-icon">
-          {i.kind === "model" ? "◈" : i.title.slice(0, 1)}
-        </span>
+        <Artwork title={i.title} />
         <div className="item-heading">
           <Link href={`/${lang}/u/${i.owner}`} className="muted">
             @{i.owner}
@@ -76,7 +79,12 @@ export default async function View(props: RouteProps) {
           </form>
         </div>
       </header>
-      <div className="detail-grid">
+      <nav className="tabs">
+        <a href="#overview">{lang === "ar" ? "نظرة عامة" : "Overview"}</a>
+        <a href="#specs">{lang === "ar" ? "المواصفات" : "Specifications"}</a>
+        <a href="#related">{lang === "ar" ? "ذات صلة" : "Related"}</a>
+      </nav>
+      <div className="detail-grid" id="overview">
         <article className="panel">
           <h2>{i.kind === "model" ? d.description : d.readme}</h2>
           <Markdown
@@ -85,7 +93,7 @@ export default async function View(props: RouteProps) {
             }
           />
         </article>
-        <aside className="stack">
+        <aside className="stack" id="specs">
           <div className="panel stack">
             <h2>{d.about}</h2>
             <dl className="metadata">
@@ -164,6 +172,17 @@ export default async function View(props: RouteProps) {
           </details>
         </aside>
       </div>
+      <section className="section" id="related">
+        <h2>{lang === "ar" ? "ذات صلة" : "Related"}</h2>
+        <Rail label="Related">
+          {related.items
+            .filter((x) => x.id !== i.id)
+            .slice(0, 5)
+            .map((x) => (
+              <ItemCard item={x} lang={lang} key={x.id} />
+            ))}
+        </Rail>
+      </section>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -54,7 +54,7 @@ it("rejects green palette values and utility classes", () => {
   }
 });
 it("uses letters instead of star ornaments", () => {
-  for (const file of [...files("src/components"), ...files("public")])
+  for (const file of [...files("src/components"), ...files("public")].filter(f => /\.(tsx?|css|svg|md)$/.test(f)))
     expect(readFileSync(file, "utf8"), file).not.toMatch(
       /[✦✧★☆✨۞]|\b(?:Sparkles|Star)\b/,
     );

@@ -1,3 +1,4 @@
+import { HeaderBand } from "@/components/design";
 import { dictionary } from "@/i18n";
 import { submitItem } from "@/app/actions";
 import { HFPreview } from "@/components/hf-preview";
@@ -13,8 +14,13 @@ export default async function View(props: RouteProps) {
   const tab = p.tab || "external";
   const orgs = await contentList("org", { member: u.id, limit: 100 });
   return (
-    <div className="wrap page narrow">
-      <h1>{d.submit}</h1>
+    <div className="wrap page submit-page">
+      <HeaderBand
+        title={d.submit}
+        subtitle={dictionary(lang).ui35}
+        image="khalil"
+        letter="ض"
+      />
       <p className="muted">{dictionary(lang).ui35}</p>
       <div className="tabs">
         {[
@@ -32,10 +38,12 @@ export default async function View(props: RouteProps) {
           {d.hosting} · {d.hostingNotice}
         </p>
       )}
-      <form action={submitItem} className="panel stack">
+      <form action={submitItem} className="panel stack submit-form">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="kind" value={tab} />
-        <label>{dictionary(lang).ui36}<select name="owner">
+        <label>
+          {dictionary(lang).ui36}
+          <select name="owner">
             <option value={u.username}>{u.username}</option>
             {orgs.map((o) => (
               <option key={o.id} value={String(o.data.slug)}>
@@ -68,11 +76,7 @@ export default async function View(props: RouteProps) {
             <Field name="image" label={d.imageAlternative} />
             <Field name="branch" label={d.branch} value="main" />
             <Field name="port" label={d.port} type="number" value="3000" />
-            <Field
-              name="dockerfile"
-              label={d.dockerfile}
-              value="/Dockerfile"
-            />
+            <Field name="dockerfile" label={d.dockerfile} value="/Dockerfile" />
           </>
         ) : (
           <>
