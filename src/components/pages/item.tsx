@@ -1,4 +1,5 @@
 import { modelIdentity } from "@/lib/artwork";
+import { displayOwner, isCuratedListing } from "@/lib/attribution";
 import { Artwork } from "@/components/design";
 import { Rail } from "@/components/motion";
 import { ItemCard } from "@/components/cards";
@@ -36,20 +37,36 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <div className="muted">
-        <Link href={`/${lang}/khalil`}>{d.hub}</Link> ›{" "}
-        <span translate="no">{i.owner}</span>
+        <Link href={`/${lang}/khalil`}>{d.hub}</Link>
+        {displayOwner(i) && (
+          <>
+            {" "}
+            ›{" "}
+            <span translate={isCuratedListing(i) ? undefined : "no"}>
+              {displayOwner(i)}
+            </span>
+          </>
+        )}
       </div>
       <header className="detail-head panel item-header">
         <Artwork
           title={i.title}
           category={i.category}
-          owner={i.owner}
+          owner={displayOwner(i)}
           model={i.kind === "model"}
         />
         <div className="item-heading">
-          <Link href={`/${lang}/u/${i.owner}`} className="muted" translate="no">
-            @{i.owner}
-          </Link>
+          {isCuratedListing(i) ? (
+            displayOwner(i) && <span className="muted">{displayOwner(i)}</span>
+          ) : (
+            <Link
+              href={`/${lang}/u/${i.owner}`}
+              className="muted"
+              translate="no"
+            >
+              @{i.owner}
+            </Link>
+          )}
           <h1 dir="auto" translate={i.kind === "model" ? "no" : undefined}>
             {i.kind === "model" ? modelIdentity(i.title).display : i.title}
           </h1>
@@ -111,10 +128,17 @@ export default async function View(props: RouteProps) {
           <div className="panel stack">
             <h2>{d.about}</h2>
             <dl className="metadata">
-              <dt>{d.owner}</dt>
-              <dd dir="auto" translate="no">
-                {i.owner}
-              </dd>
+              {displayOwner(i) && (
+                <>
+                  <dt>{d.owner}</dt>
+                  <dd
+                    dir="auto"
+                    translate={isCuratedListing(i) ? undefined : "no"}
+                  >
+                    {displayOwner(i)}
+                  </dd>
+                </>
+              )}
               <dt>{d.category}</dt>
               <dd>{category}</dd>
               <dt>{d.license}</dt>
@@ -152,7 +176,9 @@ export default async function View(props: RouteProps) {
                 {i.metadata.fetched ? (
                   <dl className="metadata">
                     <dt>{d.pipeline}</dt>
-                    <dd>{label(String(i.metadata.pipeline_tag || "—"), lang)}</dd>
+                    <dd>
+                      {label(String(i.metadata.pipeline_tag || "—"), lang)}
+                    </dd>
                     <dt>{d.downloads}</dt>
                     <dd>
                       {Number(i.metadata.downloads || 0).toLocaleString(

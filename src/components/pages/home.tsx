@@ -7,6 +7,7 @@ import { dictionary, localized } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
 import { hubSearch, publicRecords } from "@/lib/queries";
+import { SOURCE_GROUPS } from "@/lib/sources";
 import Link from "next/link";
 import { context, type RouteProps } from "./shared";
 export default async function View(props: RouteProps) {
@@ -274,30 +275,49 @@ export default async function View(props: RouteProps) {
         <div className="official">
           <h2>{d.official}</h2>
           <p>{d.independent}</p>
-          <div className="official-links">
-            {[
-              ["سِوار", "https://siwar.ksaa.gov.sa/"],
-              ["فلك", "https://falak.ksaa.gov.sa/"],
-              ["بلسم", "https://benchmarks.ksaa.gov.sa/b/balsam"],
-              ["مصادر", "https://arbml.github.io/masader/"],
-            ].map(([t, h]) => (
-              <a key={t} href={h} target="_blank" rel="noopener noreferrer">
-                {t} ↗
-              </a>
-            ))}
-          </div>
+          {SOURCE_GROUPS.map((group) => (
+            <section className="official-group" key={group.title}>
+              <h3>{group.title}</h3>
+              <div className="official-links">
+                {group.items.map((s) => (
+                  <a
+                    key={s.href}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className="official-name">{s.name} ↗</span>
+                    <span className="official-desc">{s.description}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
       <div className="wrap section">
-        <div className="cta">
-          <div>
+        <section className="cta">
+          <div className="cta-body">
             <h2>{dictionary(lang).text14}</h2>
             <p>{dictionary(lang).text15}</p>
+            <div className="cta-actions">
+              <Link className="button cta-primary" href={`/${lang}/submit`}>
+                ＋ {d.submit}
+              </Link>
+              <Link
+                className="button cta-secondary"
+                href={`/${lang}/submit?tab=hosted`}
+              >
+                {dictionary(lang).publishService}
+              </Link>
+            </div>
           </div>
-          <Link className="button" href={`/${lang}/submit`}>
-            ＋ {d.submit}
-          </Link>
-        </div>
+          <div className="cta-art" aria-hidden="true">
+            <span className="cta-letter">ن</span>
+            <span className="cta-letter-sm cta-letter-a">ض</span>
+            <span className="cta-letter-sm cta-letter-b">ع</span>
+          </div>
+        </section>
       </div>
     </>
   );

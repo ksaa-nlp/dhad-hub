@@ -1,6 +1,7 @@
 import { modelIdentity } from "@/lib/artwork";
 import { readingMinutes } from "@/lib/reading";
 import { Artwork } from "./design";
+import { displayOwner, isCuratedListing } from "@/lib/attribution";
 import Link from "next/link";
 import { dictionary, categories, formatDate, label, localized } from "@/i18n";
 export function ItemCard({
@@ -19,7 +20,7 @@ export function ItemCard({
         <Artwork
           title={i.title}
           category={i.category}
-          owner={i.owner}
+          owner={displayOwner(i)}
           model={i.kind === "model"}
         />
       </Link>
@@ -54,9 +55,15 @@ export function ItemCard({
                 {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
               </div>
             )}
-            <div className="owner" dir="ltr" translate="no">
-              {i.owner}
-            </div>
+            {displayOwner(i) && (
+              <div
+                className="owner"
+                dir="auto"
+                translate={isCuratedListing(i) ? undefined : "no"}
+              >
+                {displayOwner(i)}
+              </div>
+            )}
           </div>
         </div>
         <p dir="auto">{i.description}</p>

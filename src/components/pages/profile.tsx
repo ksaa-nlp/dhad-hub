@@ -5,7 +5,8 @@ import { Pagination } from "@/components/pagination";
 import { db } from "@/db";
 import { items, users } from "@/db/schema";
 import { contentList, offsetFor } from "@/lib/content";
-import { and, eq } from "drizzle-orm";
+import { and, eq, notLike } from "drizzle-orm";
+import { CURATOR_ACCOUNT } from "@/lib/attribution";
 import { notFound } from "next/navigation";
 import { Field, context, type RouteProps } from "./shared";
 export default async function View(props: RouteProps) {
@@ -19,7 +20,14 @@ export default async function View(props: RouteProps) {
   const list = await db
     .select()
     .from(items)
-    .where(and(eq(items.owner, name), eq(items.status, "published")))
+    .where(
+      and(
+        eq(items.owner, name),
+        eq(items.status, "published"),
+        // Curated external tools are listings, not the curator's own work.
+        name === CURATOR_ACCOUNT ? notLike(items.id, "tool:%") : undefined,
+      ),
+    )
     .limit(24)
     .offset(offsetFor(p.page));
   if (!profile && !list.length) notFound();
