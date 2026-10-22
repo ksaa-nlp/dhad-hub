@@ -3,6 +3,7 @@ import {
   academyMetadata,
   hasCoordinates,
   type MapEntry,
+  isSaudi,
 } from "@/lib/academies";
 import { MiniMap } from "@/components/map-view";
 import { Artwork } from "@/components/design";
@@ -50,6 +51,8 @@ export default async function Page({ params }: Props) {
     lat: a.lat,
     lng: a.lng,
     verified: a.coordVerified,
+    country: ar ? a.country : a.countryEn,
+    saudi: isSaudi(a.countryEn),
     href: `/${lang}/okaz/academies/${slug}`,
     description: ar ? a.descriptionAr : a.descriptionEn,
   };
@@ -59,6 +62,11 @@ export default async function Page({ params }: Props) {
         center: "مركز",
         institute: "معهد",
         union: "اتحاد",
+        university: "جامعة",
+        research: "مركز بحثي",
+        tech: "تقنيات اللغة",
+        award: "جائزة",
+        conference: "مؤتمر",
       }[a.type]
     : a.type.replaceAll("_", " ");
   return (

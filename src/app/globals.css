@@ -2043,10 +2043,14 @@ button.secondary {
   box-shadow: var(--shadow);
   z-index: 5;
 }
-.map-legend span:first-child {
+.map-legend .legend-ksa {
+  color: var(--indigo);
+  font-weight: 700;
+}
+.map-legend .legend-org {
   color: var(--violet);
 }
-.map-legend span:last-child {
+.map-legend .legend-event {
   color: #ac3f53;
 }
 .ornament-marker {
@@ -2068,6 +2072,29 @@ button.secondary {
 }
 .event-marker > span {
   background: var(--coral);
+}
+/* Saudi entries: indigo pin with a gold ring so they read at a glance. */
+.ksa-marker > span {
+  background: var(--indigo);
+  border-color: #d9a441;
+  box-shadow: 0 0 0 3px #d9a44155, 0 4px 10px #0f102840;
+}
+.ksa-marker.event-marker > span {
+  background: var(--indigo);
+}
+.ksa-marker {
+  z-index: 500 !important;
+}
+.ksa-chip {
+  border-color: var(--indigo);
+  color: var(--indigo);
+}
+.ksa-chip.selected {
+  background: var(--indigo);
+  color: white;
+}
+.place-row.ksa-row {
+  border-inline-start: 4px solid var(--indigo);
 }
 .ornament-marker.highlighted {
   z-index: 1000 !important;

@@ -2,7 +2,7 @@ import { HeaderBand } from "@/components/design";
 import { MapExplorer } from "@/components/map-view";
 import { db } from "@/db";
 import { academies } from "@/db/schema";
-import type { MapEntry } from "@/lib/academies";
+import { isSaudi, type MapEntry } from "@/lib/academies";
 import { dictionary, label, localized } from "@/i18n";
 import { EventCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
@@ -105,6 +105,8 @@ export default async function View(props: RouteProps) {
       lat: a.lat,
       lng: a.lng,
       verified: a.coordVerified,
+      country: lang === "ar" ? a.country : a.countryEn,
+      saudi: isSaudi(a.countryEn),
       href: `/${lang}/okaz/academies/${a.slug}`,
       description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
     })),
@@ -121,6 +123,7 @@ export default async function View(props: RouteProps) {
         verified:
           (e.data.lat != null && e.data.lng != null) ||
           !!academy?.coordVerified,
+        saudi: isSaudi(academy?.countryEn) || isSaudi(String(e.data.country || "")),
         href: `/${lang}/okaz/${e.id}`,
         description: String(data.description),
         date: String(data.start),

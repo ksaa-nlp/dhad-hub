@@ -148,6 +148,11 @@ export const academyKind = pgEnum("academy_kind", [
   "union",
   "center",
   "institute",
+  "university",
+  "research",
+  "tech",
+  "award",
+  "conference",
 ]);
 export const academies = pgTable("academies", {
   slug: text().primaryKey(),
