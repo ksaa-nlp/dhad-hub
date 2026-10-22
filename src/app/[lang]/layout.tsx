@@ -88,7 +88,7 @@ export default async function Layout({
               ? "من المجتمع، وللمجتمع."
               : "From the community, for the community."}
             <br />
-            العربية أولًا · Open by design
+            {d.text9}
           </p>
         </div>
       </footer>

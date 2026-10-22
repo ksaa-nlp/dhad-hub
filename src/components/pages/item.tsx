@@ -78,7 +78,7 @@ export default async function View(props: RouteProps) {
       </header>
       <div className="detail-grid">
         <article className="panel">
-          <h2>{d.readme}</h2>
+          <h2>{i.kind === "model" ? d.description : d.readme}</h2>
           <Markdown
             text={
               i.kind === "model" ? i.description : i.readme || i.description

@@ -53,7 +53,7 @@ export default async function View(props: RouteProps) {
               endDate: e.data.end,
               description: e.data.description,
               url: e.data.url,
-              eventAttendanceMode: e.data.online
+              eventAttendanceMode: e.data.imported && !e.data.online && !e.data.city && !e.data.country ? undefined : e.data.online
                 ? "https://schema.org/OnlineEventAttendanceMode"
                 : "https://schema.org/OfflineEventAttendanceMode",
               location: e.data.online
