@@ -111,6 +111,8 @@ export async function fetchHF(id: string) {
       readme,
       metadata: {
         fetched: true,
+        fetchedAt: new Date().toISOString(),
+        author: d.author || id.split("/")[0],
         likes: d.likes,
         downloads: d.downloads,
         pipeline_tag: d.pipeline_tag,

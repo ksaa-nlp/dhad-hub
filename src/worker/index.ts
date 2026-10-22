@@ -8,7 +8,7 @@ import {
   deploymentHistory,
   items,
 } from "../db/schema";
-import { eq, or, inArray, asc } from "drizzle-orm";
+import { and, eq, or, inArray, asc } from "drizzle-orm";
 import {
   politeFetch,
   parseRSS,
@@ -62,7 +62,12 @@ export async function aggregate() {
             ),
           )
           .limit(1);
-        if (existing) continue;
+        if (existing) {
+          // A source can become trusted after its first moderated import.
+          // Publish only matched pending imports from that same source.
+          if (s.trusted) await db.update(events).set({ status: "published", updatedAt: new Date() }).where(and(eq(events.id, existing.id), eq(events.sourceId,s.id), eq(events.status,"pending"), eq(events.imported,true)));
+          continue;
+        }
         await db
           .insert(events)
           .values({

@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { SecretCreate } from "./secret-create";
@@ -80,7 +81,7 @@ export async function Admin({
     : [];
   return (
     <div className="wrap page">
-      <h1>الإدارة / Admin</h1>
+      <h1>{dictionary(lang).ui10}</h1>
       <div className="tabs">
         {[
           "dashboard",
@@ -140,7 +141,7 @@ export async function Admin({
               />
               Disabled
             </label>
-            <button>حفظ / Save</button>
+            <button>{dictionary(lang).ui11}</button>
           </form>
         ))}
       {tab === "items" &&
@@ -183,11 +184,11 @@ export async function Admin({
                   {b}
                 </label>
               ))}
-              <button>حفظ / Save</button>
+              <button>{dictionary(lang).ui11}</button>
             </form>
           </details>
         ))}
-      {tab === "invites" && <SecretCreate invite />}
+      {tab === "invites" && <SecretCreate lang={lang} invite />}
       {["articles", "events", "sources"].includes(tab) && (
         <Editor type={type} lang={lang} articles={articleOptions} />
       )}{" "}
@@ -212,7 +213,7 @@ export async function Admin({
                   <input type="hidden" name="action" value="deployment" />
                   <input type="hidden" name="id" value={r.id} />
                   <Input name="url" type="url" value={r.data.url} />
-                  <button>Mark running / تحديد كنشط</button>
+                  <button>{dictionary(lang).ui12}</button>
                 </form>
               ) : (
                 <form className="stack" action={adminAction}>
@@ -231,7 +232,7 @@ export async function Admin({
                       <option key={s}>{s}</option>
                     ))}
                   </select>
-                  <button>Save / حفظ</button>
+                  <button>{dictionary(lang).ui11}</button>
                 </form>
               )}
             </>
@@ -239,10 +240,8 @@ export async function Admin({
         </details>
       ))}
       <nav className="tabs">
-        <Link href={`?page=${Math.max(1, Number(query.page || 1) - 1)}`}>
-          Previous / السابق
-        </Link>
-        <Link href={`?page=${Number(query.page || 1) + 1}`}>Next / التالي</Link>
+        <Link href={`?page=${Math.max(1, Number(query.page || 1) - 1)}`}>{dictionary(lang).ui13}</Link>
+        <Link href={`?page=${Number(query.page || 1) + 1}`}>{dictionary(lang).ui14}</Link>
       </nav>
     </div>
   );
@@ -262,7 +261,7 @@ function Editor({
   return (
     <details className="panel admin-row" open={Boolean(record)}>
       <summary>
-        {record ? "Edit / تعديل" : "Add / إضافة"} {type}
+        {record ? dictionary(lang).ui8 : dictionary(lang).ui9} {type}
       </summary>
       <form action={adminAction} className="stack">
         <input name="action" type="hidden" value={type} />
@@ -277,9 +276,7 @@ function Editor({
         ))}
         {type === "article" && (
           <>
-            <label>
-              Translation of / ترجمة للمقال
-              <select
+            <label>{dictionary(lang).ui15}<select
                 name="translationOf"
                 defaultValue={String(data.translationOf || "")}
               >
@@ -351,9 +348,7 @@ function Editor({
                 name="isExample"
                 type="checkbox"
                 defaultChecked={Boolean(data.isExample)}
-              />
-              مثال توضيحي / Example
-            </label>
+              />{dictionary(lang).ui7}</label>
           </>
         )}
         {type === "event_source" && (
@@ -393,7 +388,7 @@ function Editor({
             ))}
           </select>
         </label>
-        <button>حفظ / Save</button>
+        <button>{dictionary(lang).ui11}</button>
       </form>
     </details>
   );

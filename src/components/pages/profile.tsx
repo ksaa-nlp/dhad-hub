@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { manageMember } from "@/app/actions";
 import { ItemCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
@@ -35,10 +36,10 @@ export default async function View(props: RouteProps) {
           {u && (profile.owner === u.id || u.role === "admin") && (
             <form action={manageMember} className="panel stack narrow">
               <input name="slug" type="hidden" value={name} />
-              <Field name="username" label="اسم المستخدم / Username" required />
+              <Field name="username" label={dictionary(lang).ui38} required />
               <select name="operation">
-                <option value="add">إضافة عضو / Add member</option>
-                <option value="remove">إزالة عضو / Remove member</option>
+                <option value="add">{dictionary(lang).ui46}</option>
+                <option value="remove">{dictionary(lang).ui47}</option>
               </select>
               <button>{d.save}</button>
             </form>
@@ -50,7 +51,7 @@ export default async function View(props: RouteProps) {
           <ItemCard key={i.id} item={i} lang={lang} />
         ))}
       </div>
-      <Pagination query={p} more={list.length === 24} />
+      <Pagination lang={lang} query={p} more={list.length === 24} />
     </div>
   );
 }

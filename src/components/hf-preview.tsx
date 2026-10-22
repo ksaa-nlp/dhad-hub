@@ -1,6 +1,7 @@
 "use client";
+import { dictionary } from "@/i18n";
 import { useState } from "react";
-export function HFPreview() {
+export function HFPreview({ lang }: { lang: string }) {
   const [id, setId] = useState(""),
     [preview, setPreview] = useState(""),
     [busy, setBusy] = useState(false);
@@ -25,14 +26,12 @@ export function HFPreview() {
             const d = await r.json();
             setPreview(JSON.stringify(d.metadata || d, null, 2));
           } catch {
-            setPreview("تعذر الجلب / Fetch failed");
+            setPreview(dictionary(lang).ui23);
           } finally {
             setBusy(false);
           }
         }}
-      >
-        معاينة البيانات / Preview metadata
-      </button>
+      >{dictionary(lang).ui24}</button>
       <pre aria-live="polite">{preview}</pre>
     </div>
   );

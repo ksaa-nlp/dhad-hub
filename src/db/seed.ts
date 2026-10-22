@@ -129,6 +129,22 @@ const tools = [
     "راجع شروط API",
   ],
 ];
+const toolEnglish = [
+ ["CAMeL Tools", "An open source Python toolkit from CAMeL Lab for Arabic morphology, dialect identification, named entity recognition and sentiment analysis."],
+ ["Farasa", "Arabic NLP tools from Qatar Computing Research Institute, including segmentation, part of speech tagging and parsing."],
+ ["Mishkal", "An open source tool that automatically adds diacritics to Arabic text."],
+ ["Qutrub", "An open source Arabic verb conjugator."],
+ ["Masader", "A catalogue of Arabic natural language processing datasets."],
+ ["Siwar", "The Arabic dictionary platform of the King Salman Global Academy for Arabic Language."],
+ ["Falak", "A linguistic corpus platform from the King Salman Global Academy for Arabic Language."],
+ ["BALSAM", "The BALSAM benchmark for evaluating Arabic language models."],
+ ["Open Arabic LLM Leaderboard", "A public leaderboard comparing evaluation results for Arabic large language models."],
+ ["PyArabic", "A Python library for working with Arabic letters and text."],
+ ["Tashaphyne", "A Python library for light stemming and analysis of Arabic words."],
+ ["Amiri", "An open source Arabic typeface in the Naskh style."],
+ ["Noto Naskh Arabic", "The Noto Arabic font repository, including the Naskh typeface."],
+ ["Quran Foundation API", "Documentation for Quran Foundation APIs. Consult the source for access and usage terms."],
+];
 async function seed() {
   const email = (
     process.env.SEED_ADMIN_EMAIL ||
@@ -157,29 +173,39 @@ async function seed() {
     if (inserted.length && !process.env.SEED_ADMIN_PASSWORD)
       console.log("Generated seed admin password (copy once):", password);
   }
-  for (const [title, url, category, description, license] of tools) {
+  await db.insert(users).values({ id: "demo-user", email: "demo@example.invalid", username: "demo", name: "Demo", password: await hash(randomBytes(24).toString("base64url"),12) }).onConflictDoNothing();
+  for (const [index, [originalTitle, url, category, description, license]] of tools.entries()) {
+    const [titleEn, descriptionEn] = toolEnglish[index];
+    const title = originalTitle.includes(" / ") ? originalTitle.split(" / ").find(t => /[\u0600-\u06ff]/.test(t))! : originalTitle;
+    const readme = `# ${title}\n\n${description}\n\n[المصدر](${url})\n\nراجع التوثيق والترخيص في المصدر قبل الاستخدام. إدراج الأداة لا يعني وجود شراكة مع أصحابها.`;
+    const readmeEn = `# ${titleEn}\n\n${descriptionEn}\n\n[Original source](${url})\n\nConsult the upstream documentation and license before use. Listing does not imply a partnership.`;
     await db
       .insert(items)
       .values({
-        id: "tool:" + title,
+        id: "tool:" + originalTitle,
         owner: "dhad-team",
-        slug: slugify(title),
+        slug: slugify(originalTitle),
         title,
         url,
         category,
         description,
         license,
-        readme: `# ${title}\n\n${description}\n\n[الموقع الأصلي / Original source](${url})\n\nراجع التوثيق والترخيص في المصدر قبل الاستخدام. إدراج الأداة لا يعني وجود شراكة مع أصحابها.`,
+        titleEn, descriptionEn, readme, readmeEn,
         status: "published",
         search: normalizeArabic(title + " " + description + " " + category),
         badges: category === "quran" ? [] : ["عربي أولًا"],
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({ target: items.id, set: { title, titleEn, description, descriptionEn, readme, readmeEn, search: normalizeArabic(title + " " + titleEn + " " + description + " " + descriptionEn + " " + category) } });
   }
   for (let n = 0; n < hfIds.length; n += 3) {
     await Promise.all(
       hfIds.slice(n, n + 3).map(async (id) => {
         const hf = await fetchHF(id);
+        const task = "pipeline_tag" in hf.metadata ? String(hf.metadata.pipeline_tag || "") : "";
+        const author = "author" in hf.metadata ? String(hf.metadata.author) : id.split("/")[0];
+        const taskAr: Record<string,string> = { "fill-mask": "توقّع الكلمات المحجوبة", "text-classification": "تصنيف النصوص", "token-classification": "تصنيف الرموز واستخراج الكيانات", "text-generation": "توليد النصوص", "text2text-generation": "توليد النص من نص", translation: "الترجمة", "feature-extraction": "استخراج السمات" };
+        const description = hf.metadata.fetched ? `نموذج من ${author}${task ? ` لمهمة ${taskAr[task] || task}` : ""}. راجع بطاقة النموذج للغات المدعومة والقيود والترخيص.` : "لم تُجلب البيانات بعد.";
+        const descriptionEn = hf.metadata.fetched ? `A model by ${author}${task ? ` for ${task.replaceAll("-", " ")}` : ""}. See the model card for supported languages, limitations and license.` : "Metadata not fetched yet.";
         await db
           .insert(items)
           .values({
@@ -187,9 +213,7 @@ async function seed() {
             owner: id.split("/")[0],
             slug: slugify(id.split("/")[1]),
             title: hf.title,
-            description: hf.metadata.fetched
-              ? "نموذج من Hugging Face. راجع بطاقة النموذج للتفاصيل والقيود."
-              : "لم تُجلب البيانات بعد / Metadata not fetched yet",
+            titleEn: hf.title, description, descriptionEn, readmeEn: hf.readme,
             url: `https://huggingface.co/${id}`,
             category: "models",
             kind: "model",
@@ -213,8 +237,7 @@ async function seed() {
               ? {
                   metadata: hf.metadata,
                   readme: hf.readme,
-                  description:
-                    "نموذج من Hugging Face. راجع بطاقة النموذج للتفاصيل والقيود.",
+                  titleEn: hf.title, description, descriptionEn, readmeEn: hf.readme,
                   license:
                     "license" in hf.metadata
                       ? String(hf.metadata.license)
@@ -286,15 +309,17 @@ async function seed() {
         trusted: s.trusted,
         note: s.note,
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({ target: eventSources.id, set: { enabled: s.enabled, trusted: s.trusted, note: s.note, ...(s.trusted ? { etag: null, lastModified: null } : {}) } });
   await db
     .insert(events)
     .values({
       id: "example-event",
       dedupeHash: "example-event",
-      title: "مثال توضيحي: ورشة أدوات اللغة العربية / Example workshop",
+      title: "ورشة أدوات اللغة العربية",
+      titleEn: "Arabic language tools workshop",
       description:
-        "هذا مثال لعرض واجهة الفعاليات، وليس إعلانًا عن لقاء حقيقي. This is a UI example, not a real event or registration invitation.",
+        "هذا مثال لعرض واجهة الفعاليات، وليس إعلانًا عن لقاء حقيقي.",
+      descriptionEn: "This is a UI example, not a real event or registration invitation.",
       startsAt: new Date("2026-11-12T15:00:00Z"),
       endsAt: new Date("2026-11-12T16:00:00Z"),
       url: "https://example.com",
@@ -303,7 +328,7 @@ async function seed() {
       isExample: true,
       status: "published",
     })
-    .onConflictDoNothing();
+    .onConflictDoUpdate({ target: events.id, set: { title: "ورشة أدوات اللغة العربية", titleEn: "Arabic language tools workshop", description: "هذا مثال لعرض واجهة الفعاليات، وليس إعلانًا عن لقاء حقيقي.", descriptionEn: "This is a UI example, not a real event or registration invitation." } });
   console.log(
     "Seed completed: real directory entries, HF metadata, original articles; no unlabelled invented events.",
   );

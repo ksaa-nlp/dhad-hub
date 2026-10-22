@@ -154,11 +154,42 @@ try {
     .locator("button[type=submit],button:not([type])")
     .click();
   await page.waitForURL("**/ar/deployments/**");
-  await page.getByText("بانتظار نشر يدوي / pending_manual").waitFor();
+  await page.getByRole("heading", { name: "بانتظار نشر يدوي", exact: true }).waitFor();
   checks++;
   const pendingDeploymentUrl = page.url();
-  if (process.argv.includes("--screenshots"))
-    await captureScreenshots(page, pendingDeploymentUrl);
+  if (process.argv.includes("--screenshots")) {
+    // A separate seeded, neutral account owns the screenshot deployment.
+    // Request it through the same one-use invitation UI as every hosted item.
+    await page.goto("http://localhost:3210/ar/admin/invites");
+    await page.locator("input[name=label]").fill("Demo screenshot invitation");
+    await page.locator("form").filter({has:page.locator("input[name=label]")}).locator("button").click();
+    await page.waitForSelector("code");
+    const demoInvite = await page.locator("code").innerText();
+    await sql`delete from items where owner='demo' and metadata->>'screenshotDemo'='true'`;
+    await db.update(users).set({password:await hash(password,12)}).where(eq(users.username,"demo"));
+    const demoPage = await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+    await demoPage.goto("http://localhost:3210/en/login");
+    await demoPage.locator("input[name=email]").fill("demo@example.invalid");
+    await demoPage.locator("input[name=password]").fill(password);
+    await demoPage.locator("form button").click();
+    await demoPage.waitForURL("**/en/settings");
+    await demoPage.goto("http://localhost:3210/ar/submit?tab=hosted");
+    await demoPage.locator("input[name=title]").fill("مشكال");
+    await demoPage.locator("textarea[name=description]").fill("طلب استضافة تجريبي لأداة مشكال المفتوحة لتشكيل النص العربي. بانتظار مراجعة متطلبات التشغيل والنشر اليدوي.");
+    await demoPage.locator("input[name=invite]").fill(demoInvite);
+    await demoPage.locator("input[name=repo]").fill("https://github.com/linuxscout/mishkal");
+    await demoPage.locator("input[name=branch]").fill("master");
+    await demoPage.locator("input[name=port]").fill("8080");
+    await demoPage.locator("input[name=license]").fill("GPL-3.0");
+    await demoPage.locator("select[name=category]").selectOption("diacritization");
+    await demoPage.locator("form").filter({has:demoPage.locator("input[name=invite]")}).locator("button").click();
+    await demoPage.waitForURL("**/ar/deployments/**");
+    await demoPage.getByRole("heading",{name:"بانتظار نشر يدوي",exact:true}).waitFor();
+    await sql`update items set title_en='Mishkal', description_en='A demo hosting request for the open source Mishkal Arabic diacritization tool. Runtime review and manual deployment are pending.', metadata=metadata || '{"screenshotDemo":true}'::jsonb where id=(select item_id from deployments where id=${demoPage.url().split("/").pop()!})`;
+    await captureScreenshots(demoPage,demoPage.url());
+    await demoPage.close();
+    checks += 2;
+  }
   await page.goto("http://localhost:3210/ar/admin/deployments", {
     waitUntil: "networkidle",
   });
@@ -196,7 +227,7 @@ try {
     .click();
   if (reservedProxy) {
     await page
-      .getByRole("heading", { name: "تعذر إكمال الطلب / Request failed" })
+      .getByRole("heading", { name: "تعذّر إكمال الطلب" })
       .waitFor();
     const rejected = await db
       .select({ id: items.id })
@@ -247,6 +278,7 @@ try {
   );
   await page.locator("button[name=action][value=like]").click();
   await page.waitForTimeout(300);
+  await page.locator("details.report-disclosure summary").click();
   await page.locator("textarea[name=reason]").fill("Smoke report");
   await page.locator("button[name=action][value=report]").click();
   await page.waitForTimeout(300);
@@ -256,7 +288,7 @@ try {
   if (likes.n !== 1) throw new Error("Like not persisted");
   await page.goto("http://localhost:3210/ar/admin/articles");
   let editor = page.locator("details").filter({
-    has: page.locator("summary").filter({ hasText: "Add / إضافة article" }),
+    has: page.locator("summary").filter({ hasText: "إضافة article" }),
   });
   await editor.locator("summary").click();
   await editor.locator("input[name=title]").fill("Smoke article");
@@ -274,7 +306,7 @@ try {
   checks++;
   await page.goto("http://localhost:3210/ar/admin/events");
   editor = page.locator("details").filter({
-    has: page.locator("summary").filter({ hasText: "Add / إضافة event" }),
+    has: page.locator("summary").filter({ hasText: "إضافة event" }),
   });
   await editor.locator("summary").click();
   await editor.locator("input[name=title]").fill("Smoke event / Example");
@@ -287,7 +319,7 @@ try {
   await page.waitForTimeout(300);
   const [event] = await contentList("event", { owner: id, limit: 1 });
   await page.goto("http://localhost:3210/ar/events/" + event.id);
-  await page.getByText("مثال توضيحي / Example", { exact: true }).waitFor();
+  await page.getByText("مثال توضيحي", { exact: true }).waitFor();
   checks++;
   await page.goto("http://localhost:3210/ar/admin/deployments");
   const deployment = page.locator("details").filter({
@@ -304,7 +336,7 @@ try {
   await page.goto("http://localhost:3210/ar/settings");
   const revoke = page
     .locator("form")
-    .filter({ has: page.getByRole("button", { name: "إلغاء / Revoke" }) });
+    .filter({ has: page.getByRole("button", { name: "إلغاء" }) });
   await revoke.locator("button").click();
   await page.waitForTimeout(300);
   const denied = await page.request.post(

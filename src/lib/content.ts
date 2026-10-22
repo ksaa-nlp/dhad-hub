@@ -162,7 +162,7 @@ export async function contentList(
   }
   if (type === "deployment") {
     const rows =
-      await sql`select d.*,i.title,(select coalesce(json_agg(json_build_object('status',h.status,'at',h.created_at) order by h.created_at),'[]') from deployment_history h where h.deployment_id=d.id) timeline
+      await sql`select d.*,i.title,i.title_en,i.owner as item_owner,i.slug,(select coalesce(json_agg(json_build_object('status',h.status,'at',h.created_at) order by h.created_at),'[]') from deployment_history h where h.deployment_id=d.id) timeline
     from deployments d join items i on i.id=d.item_id
     where (${p.id || ""}='' or d.id=${p.id || ""})
     and (${p.owner || ""}='' or d.created_by=${p.owner || ""}) order by d.created_at desc
@@ -176,6 +176,13 @@ export async function contentList(
       createdAt: d.created_at,
       data: {
         title: d.title,
+        titleEn: d.title_en,
+        itemOwner: d.item_owner,
+        slug: d.slug,
+        source: d.source,
+        branch: d.branch,
+        port: d.port,
+        provider: d.provider,
         url: d.live_url,
         uuid: d.external_id,
         repo: d.repo_url,
@@ -233,6 +240,8 @@ export async function saveContent(
       slug: data.slug,
       language: data.language,
       title: data.title,
+      titleEn: data.titleEn || null,
+      descriptionEn: data.descriptionEn || null,
       description: data.description || "",
       body: data.body,
       category: data.category || "",
@@ -250,6 +259,8 @@ export async function saveContent(
   } else if (type === "event") {
     const row = {
       title: data.title,
+      titleEn: data.titleEn || null,
+      descriptionEn: data.descriptionEn || null,
       description: data.description || "",
       type: data.eventType || data.type || "conference",
       startsAt: new Date(data.start),

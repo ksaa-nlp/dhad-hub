@@ -1,7 +1,8 @@
 "use client";
+import { dictionary } from "@/i18n";
 import { useState } from "react";
 import { createApiKey, generateInvite } from "@/app/actions";
-export function SecretCreate({ invite = false }: { invite?: boolean }) {
+export function SecretCreate({ invite = false, lang }: { invite?: boolean; lang: string }) {
   const [secret, setSecret] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -19,39 +20,34 @@ export function SecretCreate({ invite = false }: { invite?: boolean }) {
             );
             setSecret(result);
           } catch {
-            setError("تعذر الإنشاء / Could not create");
+            setError(dictionary(lang).ui16);
           } finally {
             setBusy(false);
           }
         }}
       >
         <label>
-          {invite ? "وصف الدعوة / Invite label" : "اسم المفتاح / Key name"}
+          {invite ? dictionary(lang).ui17 : dictionary(lang).ui18}
           <input name={invite ? "label" : "name"} required maxLength={120} />
         </label>
         <button disabled={busy}>
           {busy
             ? "…"
             : invite
-              ? "إنشاء دعوة / Generate invite"
-              : "إنشاء مفتاح / Create key"}
+              ? dictionary(lang).ui19
+              : dictionary(lang).ui20}
         </button>
       </form>
       {secret && (
         <div className="notice">
-          <p>
-            انسخ الآن. لن يُعرض مجددًا بعد مغادرة الصفحة. / Copy now. This
-            secret will not be shown again.
-          </p>
+          <p>{dictionary(lang).ui21}</p>
           <code dir="ltr" style={{ overflowWrap: "anywhere" }}>
             {secret}
           </code>
           <button
             type="button"
             onClick={() => navigator.clipboard.writeText(secret)}
-          >
-            نسخ / Copy
-          </button>
+          >{dictionary(lang).ui22}</button>
         </div>
       )}
       <p role="status">{error}</p>

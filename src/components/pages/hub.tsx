@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
 import { hubSearch } from "@/lib/queries";
@@ -9,7 +10,7 @@ export default async function View(props: RouteProps) {
   const result = await hubSearch(p);
   return (
     <div className="wrap page">
-      <span className="kicker">EXPLORE THE ECOSYSTEM</span>
+      <span className="kicker">{dictionary(lang).text28}</span>
       <h1>{d.hub}</h1>
       <p className="muted">{d.intro}</p>
       <form className="filters">
@@ -20,7 +21,7 @@ export default async function View(props: RouteProps) {
           aria-label={d.search}
         />
         <select name="kind" defaultValue={p.kind}>
-          <option value="">{lang === "ar" ? "كل الأنواع" : "All types"}</option>
+          <option value="">{dictionary(lang).text16}</option>
           {["service", "hosted", "model", "dataset", "tool"].map((x) => (
             <option key={x}>{x}</option>
           ))}
@@ -35,17 +36,17 @@ export default async function View(props: RouteProps) {
         </select>
         <select name="sort" defaultValue={p.sort}>
           <option value="trending">
-            {lang === "ar" ? "الرائج" : "Trending"}
+            {dictionary(lang).text17}
           </option>
-          <option value="liked">Most liked / الأكثر إعجابًا</option>
-          <option value="newest">Newest / الأحدث</option>
-          <option value="updated">Updated / آخر تحديث</option>
+          <option value="liked">{dictionary(lang).ui26}</option>
+          <option value="newest">{dictionary(lang).ui27}</option>
+          <option value="updated">{dictionary(lang).ui28}</option>
         </select>
         <div className="row">
           <input
             name="task"
             defaultValue={p.task}
-            placeholder="Task / المهمة"
+            placeholder={dictionary(lang).ui25}
             aria-label="Task"
           />
           <input
@@ -55,7 +56,7 @@ export default async function View(props: RouteProps) {
             aria-label={d.license}
           />
           <select name="dialect" defaultValue={p.dialect}>
-            <option value="">اللهجة / Dialect</option>
+            <option value="">{dictionary(lang).ui29}</option>
             {["MSA", "Gulf", "Levantine", "Egyptian", "Maghrebi", "Iraqi"].map(
               (x) => (
                 <option key={x}>{x}</option>
@@ -63,12 +64,12 @@ export default async function View(props: RouteProps) {
             )}
           </select>
           <select name="badge" defaultValue={p.badge}>
-            <option value="">الشارة / Badge</option>
+            <option value="">{dictionary(lang).ui30}</option>
             {["عربي أولًا", "يدعم اللهجات", "مراجَع"].map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
-          <button>{lang === "ar" ? "تصفية" : "Filter"}</button>
+          <button>{dictionary(lang).text18}</button>
         </div>
       </form>
       <div className="cards">

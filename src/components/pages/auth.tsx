@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { githubLogin, login, register } from "@/app/actions";
 import Link from "next/link";
 import { Field, context, type RouteProps } from "./shared";
@@ -7,27 +8,27 @@ export default async function View(props: RouteProps) {
   const registration = section === "register";
   return (
     <div className="wrap page narrow">
-      <h1>{registration ? "إنشاء حساب / Create account" : d.login}</h1>
+      <h1>{registration ? dictionary(lang).ui41 : d.login}</h1>
       <form className="panel stack" action={registration ? register : login}>
         <input type="hidden" name="lang" value={lang} />
         {registration && (
-          <Field name="username" label="اسم المستخدم / Username" required />
+          <Field name="username" label={dictionary(lang).ui38} required />
         )}
         <Field
           name="email"
-          label="Email / البريد الإلكتروني"
+          label={dictionary(lang).ui39}
           type="email"
           required
         />
         <Field
           name="password"
-          label="كلمة المرور (12 حرفًا على الأقل للتسجيل) / Password"
+          label={dictionary(lang).ui40}
           type="password"
           required
         />
-        <button>{registration ? "إنشاء حساب / Register" : d.login}</button>
+        <button>{registration ? dictionary(lang).ui42 : d.login}</button>
         <Link href={`/${lang}/${registration ? "login" : "register"}`}>
-          {registration ? d.login : "إنشاء حساب / Create account"}
+          {registration ? d.login : dictionary(lang).ui41}
         </Link>
       </form>
       {process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET && (

@@ -1,10 +1,11 @@
 "use client";
+import { dictionary } from "@/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 export function LanguageSwitch({ lang }: { lang: string }) {
   const path = usePathname(),
-    other = lang === "ar" ? "en" : "ar";
+    other = dictionary(lang).text4;
   const fallback = path.replace(/^\/(ar|en)(?=\/|$)/, "/" + other);
   const [translated, setTranslated] = useState<{
     path: string;
@@ -30,7 +31,7 @@ export function LanguageSwitch({ lang }: { lang: string }) {
       className="language"
       href={translated?.path === path ? translated.href : fallback}
     >
-      {lang === "ar" ? "EN" : "عربي"}
+      {dictionary(lang).text5}
     </Link>
   );
 }

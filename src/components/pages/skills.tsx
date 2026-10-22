@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { Playground } from "@/components/playground";
 import { skillNames } from "@/lib/skills";
 import Link from "next/link";
@@ -12,9 +13,7 @@ export default async function View(props: RouteProps) {
     <div className="wrap page narrow">
       <h1>{d.skills}</h1>
       <p className="muted">
-        {lang === "ar"
-          ? "قدرات لغوية، من دون كتابة كود. سجّل الدخول للتجربة."
-          : "Language capabilities, without code. Sign in to try."}
+        {dictionary(lang).text19}
       </p>
       {!process.env.HF_TOKEN && !process.env.OPENAI_API_KEY && (
         <p className="notice">{d.disabled}</p>

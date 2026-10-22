@@ -1,3 +1,5 @@
+import { dictionary } from "@/i18n";
+import { formatDate } from "@/i18n";
 import { ArticleCard } from "@/components/cards";
 import { Markdown } from "@/components/markdown";
 import { Pagination } from "@/components/pagination";
@@ -21,7 +23,7 @@ export default async function View(props: RouteProps) {
         <span className="chip">{String(a.data.category)}</span>
         <h1>{String(a.data.title)}</h1>
         <p className="muted">
-          {String(a.data.author)} · {a.createdAt.toLocaleDateString(lang)}
+          {String(a.data.author)} · {formatDate(a.createdAt, lang)}
         </p>
         <>
           {a.data.cover && /^https?:\/\//.test(String(a.data.cover)) ? (
@@ -53,16 +55,14 @@ export default async function View(props: RouteProps) {
     <div className="wrap page">
       <h1>{d.articles}</h1>
       <p className="muted">
-        {lang === "ar"
-          ? "أفكار وأدلة عملية لبناء تقنية أفضل للعربية."
-          : "Practical guides to building better Arabic technology."}
+        {dictionary(lang).text20}
       </p>
       <div className="cards">
         {articles.map((a) => (
           <ArticleCard key={a.id} article={a} lang={lang} />
         ))}
       </div>
-      <Pagination query={p} more={articles.length === 24} />
+      <Pagination lang={lang} query={p} more={articles.length === 24} />
     </div>
   );
 }

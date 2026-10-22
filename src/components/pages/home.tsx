@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
 import { hubSearch, publicRecords } from "@/lib/queries";
@@ -28,9 +29,7 @@ export default async function View(props: RouteProps) {
             <div>
               <span className="eyebrow">
                 <span className="dot" />
-                {lang === "ar"
-                  ? "تقنية تتحدث لغتك"
-                  : "Technology that speaks your language"}
+                {dictionary(lang).text7}
               </span>
               <h1>
                 {lang === "ar" ? (
@@ -50,14 +49,12 @@ export default async function View(props: RouteProps) {
               <p>{d.intro}</p>
               <form className="searchbox" action={`/${lang}/hub`}>
                 <input aria-label={d.search} name="q" placeholder={d.search} />
-                <button>{lang === "ar" ? "ابحث ←" : "Search →"}</button>
+                <button>{dictionary(lang).text8}</button>
               </form>
               <div className="hero-links">
                 <Link href={`/${lang}/hub`}>{d.hub} ←</Link>
                 <span className="muted">
-                  {lang === "ar"
-                    ? "مفتوح للمجتمع، مصمم للعربية"
-                    : "Open to the community. Made for Arabic."}
+                  {dictionary(lang).text9}
                 </span>
               </div>
             </div>
@@ -78,21 +75,19 @@ export default async function View(props: RouteProps) {
           </div>
           <div className="hero-foot">
             <span>
-              {lang === "ar" ? "أدوات ونماذج حقيقية" : "Real tools & models"}
+              {dictionary(lang).text10}
             </span>
             <span>
-              {lang === "ar" ? "مهارات عبر API" : "Skills through an API"}
+              {dictionary(lang).text11}
             </span>
             <span>
-              {lang === "ar"
-                ? "مجتمع يبني بالعربية"
-                : "A community building in Arabic"}
+              {dictionary(lang).text12}
             </span>
           </div>
         </div>
       </section>
       <div className="wrap section">
-        {heading(d.trending, "hub", "THE ARABIC TOOLBOX")}
+        {heading(d.trending, "hub", dictionary(lang).text26)}
         <div className="cards">
           {trending.items.slice(0, 6).map((i) => (
             <ItemCard key={i.id} item={i} lang={lang} />
@@ -144,7 +139,7 @@ export default async function View(props: RouteProps) {
         </div>
       </section>
       <div className="wrap section">
-        {heading(d.latest, "articles", "READ. LEARN. BUILD.")}
+        {heading(d.latest, "articles", dictionary(lang).text27)}
         <div className="cards">
           {articles.map((a) => (
             <ArticleCard key={a.id} article={a} lang={lang} />
@@ -160,9 +155,7 @@ export default async function View(props: RouteProps) {
         </div>
         {!events.length && (
           <div className="empty">
-            {lang === "ar"
-              ? "نراجع المصادر لنشارك هنا فعاليات موثوقة."
-              : "We review sources to share verified events here."}
+            {dictionary(lang).text13}
           </div>
         )}
       </div>
@@ -188,14 +181,10 @@ export default async function View(props: RouteProps) {
         <div className="cta">
           <div>
             <h2>
-              {lang === "ar"
-                ? "تبني شيئًا يخدم العربية؟"
-                : "Building something for Arabic?"}
+              {dictionary(lang).text14}
             </h2>
             <p>
-              {lang === "ar"
-                ? "امنح مشروعك مكانه بين أدوات مجتمعنا."
-                : "Give your project a home in our community directory."}
+              {dictionary(lang).text15}
             </p>
           </div>
           <Link className="button" href={`/${lang}/submit`}>

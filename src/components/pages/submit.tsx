@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { submitItem } from "@/app/actions";
 import { HFPreview } from "@/components/hf-preview";
 import { categories } from "@/i18n";
@@ -14,13 +15,11 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page narrow">
       <h1>{d.submit}</h1>
-      <p className="muted">
-        تقديم ← فحص آلي ← مراجعة بشرية ← نشر / Submit → Check → Review → Publish
-      </p>
+      <p className="muted">{dictionary(lang).ui35}</p>
       <div className="tabs">
         {[
-          ["external", "رابط خارجي / External link"],
-          ["hosted", "نشر بالدعوة / Deploy"],
+          ["external", dictionary(lang).ui33],
+          ["hosted", dictionary(lang).ui34],
           ["model", "Hugging Face"],
         ].map(([v, t]) => (
           <Link key={v} href={`?tab=${v}`}>
@@ -30,16 +29,13 @@ export default async function View(props: RouteProps) {
       </div>
       {tab === "hosted" && (
         <p className="notice">
-          {d.hosting} · بدون إعداد Coolify: بانتظار نشر يدوي / Without Coolify
-          configuration: pending manual deployment.
+          {d.hosting} · {d.hostingNotice}
         </p>
       )}
       <form action={submitItem} className="panel stack">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="kind" value={tab} />
-        <label>
-          المالك / Owner
-          <select name="owner">
+        <label>{dictionary(lang).ui36}<select name="owner">
             <option value={u.username}>{u.username}</option>
             {orgs.map((o) => (
               <option key={o.id} value={String(o.data.slug)}>
@@ -64,29 +60,29 @@ export default async function View(props: RouteProps) {
           </select>
         </label>
         {tab === "model" ? (
-          <HFPreview />
+          <HFPreview lang={lang} />
         ) : tab === "hosted" ? (
           <>
-            <Field name="invite" label="رمز الدعوة / Invite code" required />
-            <Field name="repo" label="Git repository URL" />
-            <Field name="image" label="Docker image (alternative)" />
-            <Field name="branch" label="Branch" value="main" />
-            <Field name="port" label="Port" type="number" value="3000" />
+            <Field name="invite" label={dictionary(lang).ui32} required />
+            <Field name="repo" label={d.repo} />
+            <Field name="image" label={d.imageAlternative} />
+            <Field name="branch" label={d.branch} value="main" />
+            <Field name="port" label={d.port} type="number" value="3000" />
             <Field
               name="dockerfile"
-              label="Dockerfile path"
+              label={d.dockerfile}
               value="/Dockerfile"
             />
           </>
         ) : (
           <>
             <Field name="url" label={d.url} type="url" required />
-            <Field name="logo" label="Logo URL" type="url" />
+            <Field name="logo" label={d.logoUrl} type="url" />
           </>
         )}
         {tab !== "model" && <Field name="license" label={d.license} required />}
         <fieldset>
-          <legend>اللهجات / Dialects</legend>
+          <legend>{dictionary(lang).ui37}</legend>
           <div className="chips">
             {["MSA", "Gulf", "Levantine", "Egyptian", "Maghrebi", "Iraqi"].map(
               (x) => (

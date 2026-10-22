@@ -1,3 +1,4 @@
+import { dictionary, label, localized } from "@/i18n";
 import { EventCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
 import { publicRecords } from "@/lib/queries";
@@ -25,11 +26,12 @@ export default async function View(props: RouteProps) {
             ) - 1,
           ).toISOString()
         : undefined,
-    from: p.from || (p.view === "calendar" ? calendarMonth + "-01" : undefined),
+    from: p.from || (p.view === "calendar" ? calendarMonth + "-01" : path[1] ? undefined : new Date().toISOString()),
     limit: p.view === "calendar" ? 1000 : 24,
   });
   if (path[1]) {
-    const e = events[0];
+    const original = events[0];
+    const e = original && { ...original, data: localized(original.data as any, lang) };
     if (!e) notFound();
     return (
       <div className="wrap page narrow">
@@ -39,9 +41,7 @@ export default async function View(props: RouteProps) {
           className="button"
           href={String(e.data.url)}
           rel="noopener noreferrer"
-        >
-          المصدر / Source ↗
-        </a>
+        >{dictionary(lang).ui52}</a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -86,48 +86,43 @@ export default async function View(props: RouteProps) {
     <div className="wrap page">
       <h1>{d.events}</h1>
       <div className="tabs">
-        <Link href="?view=list">قائمة / List</Link>
-        <Link href="?view=calendar">تقويم / Calendar</Link>
+        <Link href="?view=list">{dictionary(lang).ui53}</Link>
+        <Link href="?view=calendar">{dictionary(lang).ui54}</Link>
       </div>
-      <form className="filters">
+      <p className="muted">{d.deadlineNote}</p>
+      <details className="event-filters"><summary>{d.filter}</summary><form className="filters">
         <input type="hidden" name="view" value={p.view || "list"} />
         <select name="type" defaultValue={p.type}>
-          <option value="">النوع / Type</option>
+          <option value="">{dictionary(lang).ui55}</option>
           {["conference", "expo", "meetup", "workshop", "webinar"].map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t} value={t}>{label(t,lang)}</option>
           ))}
         </select>
         <select name="mode" defaultValue={p.mode}>
-          <option value="">الحضور / Attendance</option>
-          <option value="online">Online</option>
-          <option value="in-person">In person</option>
+          <option value="">{dictionary(lang).ui56}</option>
+          <option value="online">{d.online}</option>
+          <option value="in-person">{d.inPerson}</option>
         </select>
         <input
           name="country"
-          placeholder="البلد / Country"
+          placeholder={dictionary(lang).ui50}
           defaultValue={p.country}
           aria-label="Country"
         />
         <input
           name="city"
-          placeholder="المدينة / City"
+          placeholder={dictionary(lang).ui51}
           defaultValue={p.city}
           aria-label="City"
         />
-        <label>
-          من / From
-          <input type="date" name="from" defaultValue={p.from} />
+        <label>{dictionary(lang).ui57}<input type="date" name="from" defaultValue={p.from} />
         </label>
-        <label>
-          إلى / To
-          <input type="date" name="to" defaultValue={p.to} />
+        <label>{dictionary(lang).ui58}<input type="date" name="to" defaultValue={p.to} />
         </label>
-        <label>
-          الشهر / Month
-          <input type="month" name="month" defaultValue={month} />
+        <label>{dictionary(lang).ui59}<input type="month" name="month" defaultValue={month} />
         </label>
-        <button>تصفية / Filter</button>
-      </form>
+        <button>{dictionary(lang).ui60}</button>
+      </form></details>
       {p.view === "calendar" ? (
         <div className="calendar">
           {Array.from({ length: first.getUTCDay() }, (_, i) => (
@@ -144,8 +139,8 @@ export default async function View(props: RouteProps) {
                 )
                 .map((e) => (
                   <Link key={e.id} href={`/${lang}/events/${e.id}`}>
-                    {String(e.data.title)}
-                    {e.data.isExample ? " (Example)" : ""}
+                    {localized(e.data as any, lang).title}
+                    {e.data.isExample ? ` (${d.example})` : ""}
                   </Link>
                 ))}
             </div>
@@ -159,7 +154,7 @@ export default async function View(props: RouteProps) {
         </div>
       )}
       {!events.length && <p className="empty">{d.empty}</p>}
-      <Pagination query={p} more={events.length === 24} />
+      <Pagination lang={lang} query={p} more={events.length === 24} />
     </div>
   );
 }

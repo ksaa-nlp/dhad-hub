@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import { createOrg, logout, revokeKey } from "@/app/actions";
 import { SecretCreate } from "@/components/secret-create";
 import { db } from "@/db";
@@ -35,20 +36,20 @@ export default async function View(props: RouteProps) {
       </div>
       {p.submitted && <p className="success">{d.pending}</p>}
       <h2>API keys</h2>
-      <SecretCreate />
+      <SecretCreate lang={lang} />
       {keys.map((k) => (
         <form key={k.id} className="panel" action={revokeKey}>
           <input name="id" type="hidden" value={k.id} />
-          {k.name} <button>إلغاء / Revoke</button>
+          {k.name} <button>{dictionary(lang).ui43}</button>
         </form>
       ))}
-      <h2>مشاريعي / My submissions</h2>
+      <h2>{dictionary(lang).ui44}</h2>
       {own.map((i) => (
         <p key={i.id}>
           {i.title} · {i.status}
         </p>
       ))}
-      <h2>منظمة جديدة / New organization</h2>
+      <h2>{dictionary(lang).ui45}</h2>
       <form className="panel stack" action={createOrg}>
         <input type="hidden" name="lang" value={lang} />
         <Field name="title" label={d.title} required />

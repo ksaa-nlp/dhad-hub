@@ -1,8 +1,11 @@
+import { dictionary } from "@/i18n";
 import Link from "next/link";
 export function Pagination({
+  lang = "ar",
   query,
   more,
 }: {
+  lang?: string;
   query: Record<string, string | undefined>;
   more: boolean;
 }) {
@@ -15,8 +18,8 @@ export function Pagination({
   };
   return (
     <nav className="tabs" aria-label="Pagination">
-      {page > 1 && <Link href={href(page - 1)}>السابق / Previous</Link>}
-      {more && <Link href={href(page + 1)}>التالي / Next</Link>}
+      {page > 1 && <Link href={href(page - 1)}>{dictionary(lang).ui13}</Link>}
+      {more && <Link href={href(page + 1)}>{dictionary(lang).ui14}</Link>}
     </nav>
   );
 }
