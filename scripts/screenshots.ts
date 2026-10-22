@@ -8,6 +8,7 @@ export const shotsFolder =
   "/workspace/project-ops/shots-2026-10-22/dhad-hub/after";
 export async function captureScreenshots(page: Page, deploymentUrl: string) {
   await mkdir(shotsFolder, { recursive: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const [item] = await db
     .select()
     .from(items)
@@ -104,7 +105,26 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
             requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
           );
         });
+        await page
+          .locator("img")
+          .evaluateAll((images) =>
+            images.forEach(
+              (img) => ((img as HTMLImageElement).loading = "eager"),
+            ),
+          );
+        await page.waitForFunction(
+          () =>
+            Array.from(
+              document.querySelectorAll<HTMLImageElement>(
+                'img[src^="/illustrations/"]',
+              ),
+            ).every((img) => img.complete && img.naturalWidth > 0),
+          {},
+          { timeout: 15000 },
+        );
+        console.log(`Capture ${name}/${lang}/${viewport}`);
         await page.screenshot({
+          timeout: 60000,
           path: file,
           fullPage: true,
           animations: "disabled",

@@ -1,3 +1,78 @@
+# Pass 6 — illustrated redesign and Souq Okaz atlas — 2026-10-22
+
+V1: Added local licensed illustrations, palette/radius/shadow/spacing/type tokens, Amiri headings and Plex body text, shared card/chip/badge/button/section/empty/skeleton primitives, RTL-aware scroll rails and reduced-motion-aware rise/shimmer effects. Home now has a navy/indigo illustrated hero, real database counts, live four-section bento previews, a large featured tool with a rail, event posters, a map teaser, an inline skill experiment, magazine cards, complementary-body links and a CTA.
+
+V2: Reworked Bayt al-Khalil with an illustrated header, sticky category/kind/dialect/badge chips, sort segments, search/filter controls, editor selections, varied media layouts and category tool rails. Item/model pages use deterministic letter artwork, a cinematic header, source/try actions, overview/specification/related anchors and related-item rails. Preview details work on hover/focus and via the touch disclosure.
+
+V3: Each skill has an independent live try-out using the existing REST endpoint, an Arabic example, editable text, loading/result feedback and a visible unconfigured-provider notice. First and last skills use wider layouts, with the others paired between them. API examples have curl/JavaScript/Python tabs and copy controls. The single-skill route uses the appropriate description and example.
+
+V4: Added five matched cover topics (NLP, diacritization, model selection, RTL, dialects) and completed five English translations. Listing uses a featured magazine arrangement and category filters. Readers include reading time, author/date, a cover hero, 68ch body measure and generous Arabic leading, an RTL-aware progress bar, unique heading anchors, active contents links, mobile collapse, copy-link, translation links and related covers.
+
+V5: Migration 0007 creates typed academies and optional event coordinates/academy relationships. Idempotent seed adds twelve institutions. Six operator-provided coordinate pairs are preserved exactly; the other six remain null/unverified after official/source-page review and two sequential Nominatim name searches. See [ACADEMIES.md](ACADEMIES.md) for every source, coordinate and verification method/date. No city-centre guesses or founded dates were added.
+
+Souq Okaz uses client-only Leaflet with standard OSM tiles, max zoom 19, browser-default referrer policy, no bulk/prefetch and linked attribution on every map. Tiles are rendered in grayscale to honor the no-green visual requirement. Desktop has a scrolling list/map split, list-hover pin highlighting, ornament pins and popups; mobile has Map/List toggles. Filters combine city/type/event date ranges. Near-me sorting uses haversine distance and in-memory browser geolocation; denial, unsupported browsers and timeout preserve the default view. Unverified entries have no pins. Current imported deadlines have no coordinates and remain list-only.
+
+Academy pages provide AR/EN names, place/type, deliberately factual descriptions, official/source links, optional attributed mini-maps, related events, canonical/hreflang metadata, Organization JSON-LD with verified geo and sitemap entries. Unknown slugs return 404.
+
+V6 validation:
+
+- Migrate + seed: PASS twice, with the prescribed external database environment. Subsequent integration runs also exercise idempotent seed and fresh/legacy migrations.
+- Typecheck: PASS. Tests: **53/53**, 10/10 files, including the PostgreSQL integration suite.
+- Production webpack build: PASS. Local production start: PASS with a random process-only AUTH_SECRET and trusted localhost settings.
+- Browser smoke: **68/68** with screenshots, no unexpected page errors. Includes academy filtering, geolocation denial fallback, metadata/404 and sitemap membership, plus existing route/auth/skills/moderation checks.
+- AFTER matrix: **40/40 PNGs**, desktop 1440×900 and mobile 390×844, full page, deviceScaleFactor 1, authenticated as demo. All captures verify locale routes, loaded local illustrations, demo session, no horizontal overflow and rendered brand rules. Home/events/academy wait for map tiles; attribution is visible. The operator's `before/` folder was not written.
+- Visual review covered Arabic/English home, directory, skills, reader, item, submission/deployment and academy layouts, including both map views and multiple mobile captures. Iterations addressed category hierarchy, wide/compact card variety, reduced-motion capture stability, lazy cover loading, localized home previews and skill layout gaps.
+- Assets are served from `public/illustrations`; the supplied licence is preserved there and at root `LICENSE-ASSETS.md`.
+
+Limitations: six academy locations remain unverified; provider keys are absent, so skills explicitly show not configured; imported entries describe submission deadlines rather than attendance dates. OSM tiles need network access. The production SSRF check rejects the workspace's reserved synthetic DNS proxy, so a positive live external-URL submission cannot be exercised here; smoke uses a labelled temporary fixture for downstream moderation and removes it in `finally`. No deployment provider is called. The demo hosting request is a labelled pending-manual request for the real Mishkal repository, not a live hosted service.
+
+No agent commit/push/gh, deployment, DNS, Coolify or Fly.io operations. Server is stopped and `.next`/`tsconfig.tsbuildinfo` removed after verification; node_modules is retained.
+
+AFTER paths (also in external `after/manifest.json`):
+
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/home-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/home-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/home-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/home-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/hub-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/hub-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/hub-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/hub-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/item-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/item-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/item-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/item-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/model-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/model-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/model-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/model-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/submit-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/submit-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/submit-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/submit-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/deploy-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/deploy-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/deploy-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/deploy-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/events-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/events-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/events-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/events-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/skills-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/skills-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/skills-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/skills-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/article-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/article-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/article-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/article-en-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/academy-ar-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/academy-ar-mobile.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/academy-en-desktop.png`
+- `/workspace/project-ops/shots-2026-10-22/dhad-hub/after/academy-en-mobile.png`
+
+---
+
 # Pass 5 — Souq Okaz — 2026-10-22
 
 Renamed the events section to سوق عكاظ / Souq Okaz throughout navigation, headings, home sections, footer, admin labels and localized metadata. Preserved both event subtitles and the other three section names. Moved list/detail App Router pages to `/[lang]/okaz` and `/[lang]/okaz/[id]`; updated canonical/hreflang/OG URLs, sitemap and all internal links. Both previous event route trees redirect directly with HTTP 308, preserving detail paths and queries.

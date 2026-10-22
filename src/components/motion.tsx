@@ -8,23 +8,23 @@ export function Rail({
   label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const scroll = (step: number) => {
+    const el = ref.current;
+    if (el)
+      el.scrollBy({
+        left: step * (getComputedStyle(el).direction === "rtl" ? -1 : 1),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  };
   return (
     <div className="rail-shell">
       <div className="rail-controls">
-        <button
-          aria-label={`${label} previous`}
-          onClick={() =>
-            ref.current?.scrollBy({ left: -360, behavior: "smooth" })
-          }
-        >
+        <button aria-label={`${label} previous`} onClick={() => scroll(-360)}>
           ←
         </button>
-        <button
-          aria-label={`${label} next`}
-          onClick={() =>
-            ref.current?.scrollBy({ left: 360, behavior: "smooth" })
-          }
-        >
+        <button aria-label={`${label} next`} onClick={() => scroll(360)}>
           →
         </button>
       </div>

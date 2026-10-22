@@ -70,7 +70,11 @@ export function MapExplorer({
       <div className="explorer-toolbar">
         <label>
           {ar ? "المدينة" : "City"}
-          <select value={city} onChange={(e) => setCity(e.target.value)}>
+          <select
+            aria-label={ar ? "المدينة" : "City"}
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          >
             <option value="">{ar ? "كل المدن" : "All cities"}</option>
             {[...new Set(entries.map((e) => e.city).filter(Boolean))]
               .sort()
@@ -81,7 +85,11 @@ export function MapExplorer({
         </label>
         <label>
           {ar ? "النوع" : "Type"}
-          <select value={type} onChange={(e) => setType(e.target.value)}>
+          <select
+            aria-label={ar ? "النوع" : "Type"}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
             <option value="">{ar ? "كل الأنواع" : "All types"}</option>
             {[...new Set(entries.map((e) => e.type))].map((t) => (
               <option value={t} key={t}>

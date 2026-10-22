@@ -20,6 +20,7 @@ export default function OkazMap({
       maxZoom: 19,
       scrollWheelZoom: false,
     }).setView([28, 23], 3);
+    m.attributionControl.setPrefix(false);
     map.current = m;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,

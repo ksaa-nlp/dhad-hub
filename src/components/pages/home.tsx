@@ -3,7 +3,7 @@ import { academies } from "@/db/schema";
 import { MiniMap } from "@/components/map-view";
 import { Reveal, Rail } from "@/components/motion";
 import { Playground } from "@/components/playground";
-import { dictionary } from "@/i18n";
+import { dictionary, localized } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
 import { hubSearch, publicRecords } from "@/lib/queries";
@@ -119,7 +119,11 @@ export default async function View(props: RouteProps) {
               "okaz",
               d.events,
               d.eventsSubtitle,
-              events[0] ? String(events[0].data.title) : d.empty,
+              events[0]
+                ? String(events[0].data.start).slice(0, 10) +
+                  " · " +
+                  String(localized(events[0].data as any, lang).title)
+                : d.empty,
             ],
             [
               "duali",
@@ -150,11 +154,16 @@ export default async function View(props: RouteProps) {
       </section>
       <div className="wrap section">
         {heading(d.hub, "khalil", d.hubSubtitle)}
-        <Rail label={d.hub}>
-          {trending.items.slice(0, 6).map((i) => (
-            <ItemCard key={i.id} item={i} lang={lang} />
-          ))}
-        </Rail>
+        <div className="home-featured-tools">
+          {trending.items[0] && (
+            <ItemCard item={trending.items[0]} lang={lang} />
+          )}
+          <Rail label={d.hub}>
+            {trending.items.slice(1, 7).map((i) => (
+              <ItemCard key={i.id} item={i} lang={lang} />
+            ))}
+          </Rail>
+        </div>
       </div>
       <section className="tinted">
         <div className="wrap section">
@@ -254,7 +263,10 @@ export default async function View(props: RouteProps) {
           <p>{d.skillsSubtitle}</p>
           <Link href={`/${lang}/duali`}>{d.all} ←</Link>
         </div>
-        <Playground lang={lang} />
+        <Playground
+          lang={lang}
+          configured={!!(process.env.HF_TOKEN || process.env.OPENAI_API_KEY)}
+        />
       </section>
       <div className="wrap section">
         <div className="official">

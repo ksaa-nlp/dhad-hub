@@ -13,10 +13,12 @@ export function Playground({
   lang,
   initialSkill = "summarize",
   inline = false,
+  configured = true,
 }: {
   lang: string;
   initialSkill?: string;
   inline?: boolean;
+  configured?: boolean;
 }) {
   const d = dictionary(lang);
   const [skill, setSkill] = useState(initialSkill),
@@ -70,6 +72,19 @@ export function Playground({
           )}
         </div>
       )}
+      {!configured && <p className="notice skill-unconfigured">{d.disabled}</p>}
+      <div className="chips">
+        <button
+          className="chip example-chip"
+          type="button"
+          onClick={() => {
+            setText(examples[skill]);
+            setResult("");
+          }}
+        >
+          {lang === "ar" ? "مثال عربي" : "Arabic example"} ↺
+        </button>
+      </div>
       {skill === "translate" && (
         <label>
           {d.translationDirection}

@@ -116,6 +116,11 @@ try {
   for (const route of ["/api/health", "/sitemap.xml", "/ar/muqaffa/rss.xml"]) {
     const r = await page.request.get("http://localhost:3210" + route);
     if (r.status() !== 200) throw new Error("Public endpoint failed: " + route);
+    if (
+      route === "/sitemap.xml" &&
+      !(await r.text()).includes("/en/okaz/academies/cairo")
+    )
+      throw new Error("Sitemap academy missing");
     checks++;
   }
   await page.goto(

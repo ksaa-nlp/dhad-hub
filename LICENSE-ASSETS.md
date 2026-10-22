@@ -1,0 +1,2 @@
+# Illustration assets
+All images in this folder were generated on 2026-10-22 with Grok Bot's image generation tool specifically for the Dhad Hub project (expertoapp/dhad-hub). They depict no real people, logos or buildings and contain no third-party artwork. They are original project assets, licensed for use by the project owner (عبدالرحمن الشهري / expertoapp). Served locally from /public/illustrations — never hotlinked.

@@ -2,7 +2,7 @@ import { HeaderBand } from "@/components/design";
 import { Rail } from "@/components/motion";
 import { dictionary } from "@/i18n";
 import { ItemCard } from "@/components/cards";
-import { categories } from "@/i18n";
+import { categories, label } from "@/i18n";
 import { hubSearch } from "@/lib/queries";
 import Link from "next/link";
 import { context, type RouteProps } from "./shared";
@@ -11,6 +11,12 @@ export default async function View(props: RouteProps) {
 
   const result = await hubSearch(p);
   const featured = await hubSearch({ featured: "true" });
+  const categoryRows = await Promise.all(
+    ["diacritization", "morphology"].map(async (category) => ({
+      category,
+      result: await hubSearch({ category }),
+    })),
+  );
   return (
     <div className="wrap page">
       <HeaderBand
@@ -26,12 +32,45 @@ export default async function View(props: RouteProps) {
             href={`?kind=${kind}`}
             key={kind}
           >
-            {kind || d.all}
+            {kind ? label(kind, lang) : d.all}
           </Link>
         ))}
         {categories.slice(0, 5).map((c) => (
           <Link className="chip" key={c[0]} href={`?category=${c[0]}`}>
             {c[lang === "ar" ? 1 : 2]}
+          </Link>
+        ))}
+        {[
+          ["dialect", "MSA", lang === "ar" ? "الفصحى" : "MSA"],
+          ["dialect", "Egyptian", lang === "ar" ? "المصرية" : "Egyptian"],
+          ["badge", "عربي أولًا", label("عربي أولًا", lang)],
+          ["badge", "مراجَع", label("مراجَع", lang)],
+        ].map(([key, value, title]) => (
+          <Link
+            className="chip"
+            href={`?${key}=${encodeURIComponent(value)}`}
+            key={key + value}
+          >
+            {title}
+          </Link>
+        ))}
+      </nav>
+      <nav
+        className="sort-segments"
+        aria-label={lang === "ar" ? "الترتيب" : "Sort"}
+      >
+        {[
+          ["trending", d.text17],
+          ["liked", d.ui26],
+          ["newest", d.ui27],
+          ["updated", d.ui28],
+        ].map(([value, title]) => (
+          <Link
+            className={(p.sort || "trending") === value ? "active" : ""}
+            key={value}
+            href={`?${new URLSearchParams({ ...p, sort: value } as Record<string, string>)}`}
+          >
+            {title}
           </Link>
         ))}
       </nav>
@@ -130,6 +169,26 @@ export default async function View(props: RouteProps) {
           </Rail>
         </section>
       )}
+      {!Object.values(p).some(Boolean) &&
+        categoryRows.map(
+          ({ category, result }) =>
+            result.items.length > 0 && (
+              <section className="section" key={category}>
+                <h2>
+                  {
+                    categories.find((c) => c[0] === category)?.[
+                      lang === "ar" ? 1 : 2
+                    ]
+                  }
+                </h2>
+                <Rail label={category}>
+                  {result.items.map((i) => (
+                    <ItemCard item={i} lang={lang} key={i.id} />
+                  ))}
+                </Rail>
+              </section>
+            ),
+        )}
       <div className="pagination">
         {result.page > 1 && (
           <Link

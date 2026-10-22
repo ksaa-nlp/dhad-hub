@@ -110,6 +110,27 @@ Unicode جزء من المسألة أيضًا. قد تبدو سلسلتان مت
 أضف مراجعة RTL إلى دورة التطوير نفسها: أمثلة مختلطة الاتجاه، ونصوص طويلة، وحالات فارغة وأخطاء تحميل. اختبر النسختين العربية والإنجليزية بعد تعديل المكوّن المشترك. الهدف أن تعمل الواجهة بسلاسة في الاتجاهين وأن يستطيع المستخدم إنجاز المهمة، لا أن تبدو العناصر معكوسة بشكل متناسق في لقطة واحدة.`,
   },
 ];
+articles.push({
+  slug: "اللهجات-العربية-في-تطبيقات-اللغة",
+  title: "اللهجات العربية: ابدأ من لغة جمهورك",
+  description:
+    "كيف تختار عينة اختبار تمثل الفصحى واللهجات وتنوع الكتابة في تطبيقك.",
+  category: "اللهجات",
+  body: `تختلف لغة المحادثات عن لغة الأخبار والكتب. وقد يكتب المستخدم بالفصحى أو بلهجته، أو يمزج بينهما في رسالة واحدة. لذلك يبدأ بناء تطبيق لغوي مناسب بفهم النصوص التي سيستقبلها فعلًا، بدل الاعتماد على اسم النموذج وحده.
+
+## اجمع أمثلة تمثل الاستخدام
+اختر نصوصًا تمثل مهمة التطبيق ومجاله، واحصل على الإذن اللازم لاستخدامها. لا تجمع بيانات شخصية لا تحتاجها. ضمّن الرسائل القصيرة والطويلة، والاختصارات والأخطاء الإملائية، والنصوص التي تتداخل فيها العربية والإنجليزية.
+
+## اختبر المعنى في السياق
+قد تحمل العبارة معنى مختلفًا باختلاف السياق واللهجة. اطلب من مراجعين يعرفون لغة الجمهور تحديد النتيجة المتوقعة، وسجّل الحالات التي يختلفون عليها. يساعد هذا الاختلاف على توضيح حدود المهمة بدل إخفائها في متوسط رقمي.
+
+## قارن على عينة ثابتة
+احتفظ بمجموعة اختبار منفصلة، وقارن النتائج حسب نوع النص واللهجة عندما تتوفر معلومات موثوقة. راجع أخطاء الأسماء والنفي والسخرية والتعبيرات المحلية. لا تفترض أن جودة النموذج على الفصحى تنطبق على كل لهجة.
+
+## حسّن بالتدريج
+وثّق نسخة النموذج وطريقة التطبيع ومصادر البيانات. أتح للمستخدم تصحيح النتيجة، ثم راجع أمثلة الأخطاء قبل تغيير الإعدادات. حافظ على النص الأصلي للعرض، واجعل أي تطبيع خطوة قابلة للمراجعة.`,
+});
+
 export const translations = [
   {
     index: 2,
@@ -188,3 +209,40 @@ Use a narrow viewport, increase text size and inspect menus, dialogs and buttons
 Include empty results, provider failures and long content in regular review. Changes to shared components should be checked in both directions. The goal is a clear route through the user’s task, not a mirrored screenshot. A good RTL implementation lets readers focus on content instead of spending effort interpreting the interface.`,
   },
 ];
+
+translations.push({
+  index: 1,
+  slug: "understanding-arabic-diacritization",
+  title: "Arabic diacritization: reading beyond the letters",
+  description: "Evaluate lexical vowels and grammatical endings in context.",
+  body: `Arabic diacritization proposes vowel marks for text that is usually written without them. A written word can have several readings, and its final vowel may depend on its grammatical role.
+
+## Separate the decisions
+Vowels within a word and grammatical endings are related but distinct. Ask whether an evaluation includes final vowels and how it treats punctuation, numbers and existing marks.
+
+## Evaluate your own domain
+News, historical texts and chat messages use different vocabulary. Review names and ambiguous verbs in context. Keep the original text alongside the proposed output and a human correction.
+
+## Document the limits
+Compare systems using the same test set and scoring policy. Treat output as a suggestion that needs review, especially in teaching and publishing. Record the model version and preprocessing settings.`,
+});
+translations.push({
+  index: 4,
+  slug: "arabic-dialects-in-language-applications",
+  title: "Arabic dialects: start with your audience",
+  description:
+    "Build a test sample that reflects dialects, formal Arabic and writing variation.",
+  body: `Conversation differs from news and books. People may use formal Arabic, a dialect or both in one message. Start with the text your application will actually receive.
+
+## Collect representative examples
+Use examples that represent the task and domain, with permission to use them. Avoid unnecessary personal information. Include short and long messages, spelling variation and mixed Arabic and English.
+
+## Review meaning in context
+A phrase can change meaning with its context and dialect. Ask reviewers familiar with the audience to identify expected results. Record disagreements to clarify the task's limits.
+
+## Compare on a fixed sample
+Keep a separate test set. Review names, negation, irony and local expressions. Quality on formal Arabic does not establish quality on every dialect.
+
+## Improve incrementally
+Document the model version, normalization and data sources. Let users correct results and review error examples before changing settings. Preserve original text for display.`,
+});

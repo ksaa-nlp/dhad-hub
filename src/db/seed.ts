@@ -395,7 +395,7 @@ async function seed() {
       .values(academy)
       .onConflictDoUpdate({ target: academies.slug, set: academy });
   await sql`update items set featured=true where id in ('tool:CAMeL Tools','tool:Mishkal','tool:Qutrub')`;
-  const covers = ["nlp", "diacritics", "dialects", "models", "rtl"];
+  const covers = ["nlp", "diacritics", "models", "rtl", "dialects"];
   for (const [index, topic] of covers.entries()) {
     await sql`update articles set cover_url=${"/illustrations/cover-" + topic + ".webp"} where id in ${sql(["article:" + index, "translation:" + index])}`;
   }
