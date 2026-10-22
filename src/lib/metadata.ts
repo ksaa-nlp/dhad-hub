@@ -18,14 +18,14 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
     notFound();
   const d = dictionary(lang),
     other = lang === "ar" ? "en" : "ar";
-  const canonical = `${site()}/${lang}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`;
+  const canonical = `${site()}/${lang}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "okaz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`;
   let title = (d as Record<string, string>)[path[0]] || d.name,
     description =
       (d as Record<string, string>)[`${path[0]}Subtitle`] || d.tagline,
     images: string[] = [];
   let languages: Record<string, string> = {
     [lang]: canonical,
-    [other]: `${site()}/${other}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`,
+    [other]: `${site()}/${other}${path.length ? "/" + path.map((part, i) => encodeURIComponent(i === 0 ? ({ hub: "khalil", events: "okaz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[part] || part : part)).join("/") : ""}`,
   };
   let article = false;
   if (path[0] === "articles" && path[1]) {

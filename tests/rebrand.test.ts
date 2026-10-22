@@ -2,11 +2,17 @@ import { expect, it } from "vitest";
 import config from "../next.config";
 it("permanently redirects all legacy section trees", async () => {
   const rules = await config.redirects!();
-  expect(rules).toHaveLength(4);
-  for (const [i, old] of ["hub", "events", "skills", "articles"].entries()) {
+  expect(rules).toHaveLength(5);
+  for (const [i, old] of [
+    "hub",
+    "events",
+    "skills",
+    "articles",
+    "jahiz",
+  ].entries()) {
     expect(rules[i]).toEqual({
       source: `/:lang(ar|en)/${old}/:path*`,
-      destination: `/:lang/${["khalil", "jahiz", "duali", "muqaffa"][i]}/:path*`,
+      destination: `/:lang/${["khalil", "okaz", "duali", "muqaffa", "okaz"][i]}/:path*`,
       permanent: true,
     });
   }
@@ -52,4 +58,10 @@ it("uses letters instead of star ornaments", () => {
     expect(readFileSync(file, "utf8"), file).not.toMatch(
       /[✦✧★☆✨۞]|\b(?:Sparkles|Star)\b/,
     );
+});
+
+it("rejects retired event branding throughout UI and i18n", () => {
+  for (const file of [...files("src"), ...files("public")]) {
+    expect(readFileSync(file, "utf8"), file).not.toMatch(/جاحظ|jahiz/i);
+  }
 });

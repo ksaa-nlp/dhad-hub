@@ -139,7 +139,7 @@ export default async function View(props: RouteProps) {
         </div>
       </div>
       <div className="wrap section">
-        {heading(d.events, "jahiz", d.eventsSubtitle)}
+        {heading(d.events, "okaz", d.eventsSubtitle)}
         <div className="cards">
           {events.map((e) => (
             <EventCard key={e.id} event={e} lang={lang} />

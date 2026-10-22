@@ -138,7 +138,7 @@ export default async function View(props: RouteProps) {
                     `${month}-${String(i + 1).padStart(2, "0")}`,
                 )
                 .map((e) => (
-                  <Link key={e.id} href={`/${lang}/jahiz/${e.id}`}>
+                  <Link key={e.id} href={`/${lang}/okaz/${e.id}`}>
                     {localized(e.data as any, lang).title}
                     {e.data.isExample ? ` (${d.example})` : ""}
                   </Link>

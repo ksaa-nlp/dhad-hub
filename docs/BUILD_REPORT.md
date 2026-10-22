@@ -1,6 +1,28 @@
+# Pass 5 — Souq Okaz — 2026-10-22
+
+Renamed the events section to سوق عكاظ / Souq Okaz throughout navigation, headings, home sections, footer, admin labels and localized metadata. Preserved both event subtitles and the other three section names. Moved list/detail App Router pages to `/[lang]/okaz` and `/[lang]/okaz/[id]`; updated canonical/hreflang/OG URLs, sitemap and all internal links. Both previous event route trees redirect directly with HTTP 308, preserving detail paths and queries.
+
+Regression checks reject retired event branding throughout source/public assets and rendered HTML. Redirect checks cover both languages, roots and detail paths. Screenshot filenames remain unchanged.
+
+Verification:
+
+- Migration and seed: PASS with the prescribed DB environment.
+- Typecheck: PASS. Tests: **44/44**, 8/8 files.
+- Production webpack build and start: PASS.
+- Production browser smoke: **61/61**, including 20 HTTP 308 checks for legacy roots/detail paths in both languages with query preservation.
+- Screenshots: **36/36** overwritten at the original external paths; manifest refreshed. All captures passed rendered branding, demo-session and horizontal overflow checks.
+- Visually inspected home Arabic desktop, events Arabic mobile and events English desktop: correct names/subtitles, readable layouts, no visible overflow.
+- Initial browser attempt stopped at authentication because the DB-only environment lacks an Auth.js secret. A complete rerun passed with a random process-only secret and trusted localhost; no credential printed or persisted.
+- Existing production SSRF check passed; reserved workspace proxy blocks positive external submission, so smoke uses its labelled temporary fixture for downstream moderation and cleans fixtures afterward.
+- Server stopped; `.next` and `tsconfig.tsbuildinfo` removed. Required grep matches only redirect configuration/tests and the retired-brand regression.
+- No commits, pushes, gh, deployments, hosting-provider or DNS operations.
+
+
+---
+
 # Pass 4 — rebrand and finish — 2026-10-22
 
-R1: Renamed the four sections in both languages, headings/subtitles, navigation, SEO titles/descriptions, canonicals/hreflang, sitemap, article JSON-LD URLs, RSS and admin section labels. Public routes are khalil, jahiz, duali and muqaffa; legacy trees redirect permanently with paths and queries preserved. REST `/api/v1/skills/*` is unchanged. The general tagline is localized across hero, site metadata and footer.
+R1: Renamed the four sections in both languages, headings/subtitles, navigation, SEO titles/descriptions, canonicals/hreflang, sitemap, article JSON-LD URLs, RSS and admin section labels. Public routes are khalil, okaz, duali and muqaffa; legacy trees redirect permanently with paths and queries preserved. REST `/api/v1/skills/*` is unchanged. The general tagline is localized across hero, site metadata and footer.
 
 R2: Authored UI and seeded display text use Open model / Original source. Model pages render our own bilingual summary and real source metadata, with an external source link; third-party READMEs are stored without rewriting and are not rendered inline for models. Updated the existing seeded model-selection article (including existing databases) and added an English translation about open model repositories.
 

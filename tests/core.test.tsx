@@ -120,13 +120,13 @@ describe("aggregator fixtures", () => {
   it("respects robots disallow", () => {
     expect(
       allowedByRobots(
-        "https://example.org/private/jahiz",
+        "https://example.org/private/okaz",
         "User-agent: DhadHubBot\nDisallow: /private",
       ),
     ).toBe(false);
     expect(
       allowedByRobots(
-        "https://example.org/jahiz",
+        "https://example.org/okaz",
         "User-agent: *\nDisallow: /private",
       ),
     ).toBe(true);

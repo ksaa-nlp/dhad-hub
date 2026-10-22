@@ -35,7 +35,7 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
       model: `/khalil/${encodeURIComponent(model.owner)}/${encodeURIComponent(model.slug)}`,
       submit: "/submit?tab=hosted",
       deploy: new URL(deploymentUrl).pathname.replace(/^\/(ar|en)/, ""),
-      events: "/jahiz",
+      events: "/okaz",
       skills: "/duali",
       article: `/muqaffa/${encodeURIComponent(String(article.data.slug))}`,
     };
@@ -56,7 +56,7 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
           /https?:\/\/[^\s"<>]*/g,
           "",
         );
-        if (/hugging\s*face/i.test(html))
+        if (/hugging\s*face|\u062c\u0627\u062d\u0638|ja[h]iz/i.test(html))
           throw new Error(`Source branding in rendered HTML: ${name}/${lang}`);
         if (!(await page.locator("a.login").textContent())?.includes("demo"))
           throw new Error("Screenshot session must be demo");

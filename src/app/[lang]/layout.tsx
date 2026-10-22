@@ -29,7 +29,7 @@ export default async function Layout({
             {["hub", "skills", "events", "articles"].map((k) => (
               <Link
                 key={k}
-                href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+                href={`/${lang}/${({ hub: "khalil", events: "okaz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
               >
                 {d[k as "hub"]}
               </Link>
@@ -53,7 +53,7 @@ export default async function Layout({
                   (k) => (
                     <Link
                       key={k}
-                      href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+                      href={`/${lang}/${({ hub: "khalil", events: "okaz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
                     >
                       {d[k as "hub"]}
                     </Link>
@@ -77,7 +77,7 @@ export default async function Layout({
             {["about", "privacy", "terms", "contact", "docs/api"].map((k) => (
               <Link
                 key={k}
-                href={`/${lang}/${({ hub: "khalil", events: "jahiz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
+                href={`/${lang}/${({ hub: "khalil", events: "okaz", skills: "duali", articles: "muqaffa" } as Record<string, string>)[k] || k}`}
               >
                 {k === "docs/api" ? d.docs : d[k as "about"]}
               </Link>

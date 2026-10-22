@@ -39,26 +39,30 @@ try {
   for (const lang of ["ar", "en"])
     for (const [old, next] of [
       ["hub", "khalil"],
-      ["events", "jahiz"],
+      ["events", "okaz"],
+      ["jahiz", "okaz"],
       ["skills", "duali"],
       ["articles", "muqaffa"],
-    ]) {
-      const response = await page.request.get(
-        `http://localhost:3210/${lang}/${old}/probe?x=1`,
-        { maxRedirects: 0 },
-      );
-      if (
-        response.status() !== 308 ||
-        !response.headers().location?.includes(`/${lang}/${next}/probe?x=1`)
-      )
-        throw new Error(`Legacy redirect failed: ${old}`);
-      checks++;
-    }
+    ])
+      for (const suffix of ["", "/probe"]) {
+        const response = await page.request.get(
+          `http://localhost:3210/${lang}/${old}${suffix}?x=1`,
+          { maxRedirects: 0 },
+        );
+        if (
+          response.status() !== 308 ||
+          !response
+            .headers()
+            .location?.includes(`/${lang}/${next}${suffix}?x=1`)
+        )
+          throw new Error(`Legacy redirect failed: ${old}`);
+        checks++;
+      }
   for (const route of [
     "/ar",
     "/en",
     "/ar/khalil",
-    "/ar/jahiz",
+    "/ar/okaz",
     "/ar/duali",
     "/ar/muqaffa",
     "/ar/muqaffa/مدخل-إلى-معالجة-اللغة-العربية",
@@ -76,6 +80,8 @@ try {
     });
     if (r?.status() !== (route.endsWith("/missing") ? 404 : 200))
       throw new Error(`Route status ${route}: ${r?.status()}`);
+    if (/\u062c\u0627\u062d\u0638|ja[h]iz/i.test(await page.content()))
+      throw new Error(`Retired event branding in rendered HTML: ${route}`);
     checks++;
   }
   for (const route of ["/api/health", "/sitemap.xml", "/ar/muqaffa/rss.xml"]) {
@@ -98,7 +104,7 @@ try {
     "/en",
     "/ar/khalil",
     "/ar/duali",
-    "/ar/jahiz?view=calendar",
+    "/ar/okaz?view=calendar",
   ]) {
     await page.goto("http://localhost:3210" + route, {
       waitUntil: "networkidle",
@@ -360,7 +366,7 @@ try {
   await editor.locator("button").click();
   await page.waitForTimeout(300);
   const [event] = await contentList("event", { owner: id, limit: 1 });
-  await page.goto("http://localhost:3210/ar/jahiz/" + event.id);
+  await page.goto("http://localhost:3210/ar/okaz/" + event.id);
   await page.getByText("مثال توضيحي", { exact: true }).waitFor();
   checks++;
   await page.goto("http://localhost:3210/ar/admin/deployments");

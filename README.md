@@ -103,7 +103,7 @@ Seed creates an administrator only if that email is absent; it does not reset ex
 
 The typed migration supports both an empty database and the previous MVP database. Back up before running `pnpm db:migrate`; it copies legacy rows and relationships before removing the old table. Integration tests create temporary databases to verify both paths (the test role needs CREATEDB). Translation pairs use a self foreign key and `(language, slug)` is unique. Invite codes are hashed, consumed atomically, and checked for expiry/revocation. Deployment transitions use a separate history table.
 
-Real App Router pages now cover `/[lang]`, `khalil`, `khalil/[owner]/[slug]`, `submit`, `deployments/[id]`, `u/[username]`, `org/[slug]`, `settings`, `jahiz`, `jahiz/[id]`, `duali`, `duali/[skill]`, `docs/api`, `muqaffa`, `muqaffa/[slug]`, `admin` and its dashboard/users/items/reports/deployments/invites/events/sources/articles subsections, `login`, `register`, `about`, `privacy`, `terms`, and `contact`. Each page exports metadata with canonical, language alternates, and Open Graph; unknown paths and missing records return 404. Article alternates point to actual translation slugs.
+Real App Router pages now cover `/[lang]`, `khalil`, `khalil/[owner]/[slug]`, `submit`, `deployments/[id]`, `u/[username]`, `org/[slug]`, `settings`, `okaz`, `okaz/[id]`, `duali`, `duali/[skill]`, `docs/api`, `muqaffa`, `muqaffa/[slug]`, `admin` and its dashboard/users/items/reports/deployments/invites/events/sources/articles subsections, `login`, `register`, `about`, `privacy`, `terms`, and `contact`. Each page exports metadata with canonical, language alternates, and Open Graph; unknown paths and missing records return 404. Article alternates point to actual translation slugs.
 
 Compose requires Docker Compose 2.24+ for optional `env_file: [{path: .env, required: false}]`. Coolify may provide variables directly without an on-disk `.env`; runtime environment mappings forward every supported application variable. POSTGRES_PASSWORD is still required. All variables are listed above and in `.env.example`. Docker runtime includes tsx, locked dependencies, src, drizzle and tsconfig for migrate/seed/worker, runs as UID 1001, and checks app/database/worker health. `/api/health` probes PostgreSQL; worker heartbeat tolerates up to 15 minutes for bounded aggregation runs.
 
@@ -116,7 +116,7 @@ Production browser checks in the authoring network verify rejection of the reser
 المنصة العربية لتقنيات اللغة — The Arabic platform for language technology.
 
 - بيت الخليل / Bayt al-Khalil: Arabic services, tools & models (`/[lang]/khalil`).
-- مجلس الجاحظ / Majlis al-Jahiz: Language-tech events, conferences & meetups (`/[lang]/jahiz`).
+- سوق عكاظ / Souq Okaz: Language-tech events, conferences & meetups (`/[lang]/okaz`).
 - بيت أبي الأسود الدؤلي / Bayt Abi al-Aswad al-Du'ali: No-code Arabic language skills & API (`/[lang]/duali`). REST endpoints remain `/api/v1/skills/*`.
 - دار ابن المقفع / Dar Ibn al-Muqaffa: Free articles & translations on Arabic language tech (`/[lang]/muqaffa`), RSS at `rss.xml`.
 

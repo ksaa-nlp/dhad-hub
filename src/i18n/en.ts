@@ -184,7 +184,7 @@ export const en: Dictionary = {
   intro:
     "Discover tools, models and datasets built for Arabic. Try something new, learn, and share what you build.",
   hub: "Bayt al-Khalil",
-  events: "Majlis al-Jahiz",
+  events: "Souq Okaz",
   skills: "Bayt Abi al-Aswad al-Du'ali",
   articles: "Dar Ibn al-Muqaffa",
   submit: "Add your tool",

@@ -21,7 +21,7 @@ export default async function sitemap() {
         ...[
           "",
           "/khalil",
-          "/jahiz",
+          "/okaz",
           "/duali",
           "/muqaffa",
           "/about",
@@ -35,7 +35,7 @@ export default async function sitemap() {
           url: `${site()}/${lang}/muqaffa/${encodeURIComponent(String(a.data.slug))}`,
           lastModified: a.createdAt,
         })),
-        ...events.map((e) => ({ url: `${site()}/${lang}/jahiz/${e.id}` })),
+        ...events.map((e) => ({ url: `${site()}/${lang}/okaz/${e.id}` })),
       ];
     }),
   );
