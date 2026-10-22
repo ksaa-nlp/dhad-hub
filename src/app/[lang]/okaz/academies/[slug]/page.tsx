@@ -7,6 +7,7 @@ import {
 } from "@/lib/academies";
 import { MiniMap } from "@/components/map-view";
 import { Artwork } from "@/components/design";
+import { logoFor } from "@/lib/academy-logos";
 import { EventCard } from "@/components/cards";
 import { publicRecords } from "@/lib/queries";
 import { jsonLd, site } from "@/lib/utils";
@@ -55,7 +56,9 @@ export default async function Page({ params }: Props) {
     saudi: isSaudi(a.countryEn),
     href: `/${lang}/okaz/academies/${slug}`,
     description: ar ? a.descriptionAr : a.descriptionEn,
+    logo: logoFor(slug)?.src,
   };
+  const logo = logoFor(slug);
   const type = ar
     ? {
         language_academy: "مجمع لغوي",
@@ -76,7 +79,13 @@ export default async function Page({ params }: Props) {
         {ar ? a.city : a.cityEn}
       </p>
       <section className="academy-hero">
-        <Artwork title="ع" />
+        {logo ? (
+          <div className="artwork academy-logo">
+            <img src={logo.src} alt={ar ? `شعار ${a.nameAr}` : `${a.nameEn} logo`} />
+          </div>
+        ) : (
+          <Artwork title="ع" />
+        )}
         <div>
           <span className="eyebrow">{type}</span>
           <h1>{name}</h1>
@@ -86,14 +95,14 @@ export default async function Page({ params }: Props) {
           </p>
           {!a.coordVerified && (
             <span className="chip">
-              {ar ? "الموقع غير موثّق" : "Location not verified"}
+              {ar ? "إحداثيات المقر غير موثّقة" : "HQ coordinates not verified"}
             </span>
           )}
         </div>
       </section>
       <div className="academy-body">
         <section className="panel stack">
-          <h2>{ar ? "عن الهيئة" : "About the institution"}</h2>
+          <h2>{ar ? "عن المجمع" : "About the academy"}</h2>
           <p>{ar ? a.descriptionAr : a.descriptionEn}</p>
           {a.website && (
             <a
@@ -121,7 +130,7 @@ export default async function Page({ params }: Props) {
         ) : (
           <div className="empty">
             <span className="section-letter">ع</span>
-            <h2>{ar ? "الموقع غير موثّق" : "Location not verified"}</h2>
+            <h2>{ar ? "إحداثيات المقر غير موثّقة" : "HQ coordinates not verified"}</h2>
             <p>
               {ar
                 ? "تظهر الخريطة عند توثيق إحداثيات المقر."
@@ -141,7 +150,7 @@ export default async function Page({ params }: Props) {
         ) : (
           <p className="muted">
             {ar
-              ? "لا توجد فعاليات قادمة مرتبطة بهذه الهيئة أو المدينة."
+              ? "لا توجد فعاليات قادمة مرتبطة بهذا المجمع أو المدينة."
               : "No upcoming events linked to this institution or city."}
           </p>
         )}

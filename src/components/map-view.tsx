@@ -209,12 +209,14 @@ export function MapExplorer({
               onMouseLeave={() => setActive("")}
               onFocus={() => setActive(e.id)}
             >
-              <div className="place-glyph">
+              <div className={`place-glyph ${!e.date && e.logo ? "has-logo" : ""}`}>
                 {e.date ? (
                   <>
                     <b>{e.date.slice(8, 10)}</b>
                     <small>{e.date.slice(0, 7)}</small>
                   </>
+                ) : e.logo ? (
+                  <img src={e.logo} alt="" loading="lazy" />
                 ) : (
                   "ع"
                 )}
@@ -235,7 +237,7 @@ export function MapExplorer({
                 <div className="chips">
                   {!e.verified && (
                     <span className="chip">
-                      {ar ? "الموقع غير موثّق" : "Location not verified"}
+                      {ar ? "إحداثيات المقر غير موثّقة" : "HQ coordinates not verified"}
                     </span>
                   )}
                   {e.example && (

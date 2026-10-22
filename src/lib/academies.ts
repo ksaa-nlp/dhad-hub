@@ -55,6 +55,8 @@ export type MapEntry = {
   country?: string;
   /** True when the entry is in Saudi Arabia — rendered with a distinct marker. */
   saudi?: boolean;
+  /** Local path of the institution's real logo (see src/lib/academy-logos.ts). */
+  logo?: string;
 };
 
 export const RIYADH: Position = { lat: 24.7136, lng: 46.6753 };

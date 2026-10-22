@@ -1,5 +1,6 @@
 import { db, sql } from "@/db";
 import { academies } from "@/db/schema";
+import { logoFor } from "@/lib/academy-logos";
 import { MiniMap } from "@/components/map-view";
 import { Reveal, Rail } from "@/components/motion";
 import { Playground } from "@/components/playground";
@@ -251,6 +252,7 @@ export default async function View(props: RouteProps) {
               verified: a.coordVerified,
               country: lang === "ar" ? a.country : a.countryEn,
               saudi: isSaudi(a.countryEn),
+              logo: logoFor(a.slug)?.src,
               href: `/${lang}/okaz/academies/${a.slug}`,
               description: "",
             }))}
