@@ -294,9 +294,10 @@ export default async function View(props: RouteProps) {
         </div>
       </div>
       <div className="wrap section">
-        <section className="cta">
+        <section className="cta" aria-labelledby="cta-title">
           <div className="cta-body">
-            <h2>{dictionary(lang).text14}</h2>
+            <span className="cta-kicker">{dictionary(lang).ctaKicker}</span>
+            <h2 id="cta-title">{dictionary(lang).text14}</h2>
             <p>{dictionary(lang).text15}</p>
             <div className="cta-actions">
               <Link className="button cta-primary" href={`/${lang}/submit`}>
@@ -314,6 +315,39 @@ export default async function View(props: RouteProps) {
             <span className="cta-letter">ن</span>
             <span className="cta-letter-sm cta-letter-a">ض</span>
             <span className="cta-letter-sm cta-letter-b">ع</span>
+          </div>
+          <ul className="cta-paths">
+            {(
+              [
+                ["١", "submit?tab=external", "ctaPath1Title", "ctaPath1Desc"],
+                ["٢", "submit?tab=hosted", "ctaPath2Title", "ctaPath2Desc"],
+                ["٣", "submit?tab=model", "ctaPath3Title", "ctaPath3Desc"],
+                ["٤", "docs/api", "ctaPath4Title", "ctaPath4Desc"],
+              ] as const
+            ).map(([n, href, t, desc]) => (
+              <li key={href}>
+                <Link href={`/${lang}/${href}`}>
+                  <span className="cta-path-n" aria-hidden="true">
+                    {n}
+                  </span>
+                  <strong>{dictionary(lang)[t]} ←</strong>
+                  <span>{dictionary(lang)[desc]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="cta-foot">
+            <p className="cta-flow">
+              <b>{dictionary(lang).ctaFlow}</b> {dictionary(lang).ui35}
+            </p>
+            <nav className="cta-explore" aria-label={dictionary(lang).ctaExplore}>
+              <span>{dictionary(lang).ctaExplore}</span>
+              <Link href={`/${lang}/khalil`}>{d.hub}</Link>
+              <Link href={`/${lang}/okaz`}>{d.events}</Link>
+              <Link href={`/${lang}/duali`}>{d.skills}</Link>
+              <Link href={`/${lang}/muqaffa`}>{d.articles}</Link>
+              <Link href={`/${lang}/contact`}>{dictionary(lang).contact}</Link>
+            </nav>
           </div>
         </section>
       </div>
