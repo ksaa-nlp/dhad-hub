@@ -34,6 +34,7 @@ const page = await browser.newPage({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 1,
 });
+page.setDefaultTimeout(15000);
 page.on("pageerror", (e) => errors.push(e.message));
 try {
   for (const lang of ["ar", "en"])
@@ -84,6 +85,32 @@ try {
       throw new Error(`Retired event branding in rendered HTML: ${route}`);
     checks++;
   }
+  await page.goto("http://localhost:3210/en/khalil", {
+    waitUntil: "networkidle",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const preview = page.locator(".hover-preview").first();
+  await preview
+    .locator("summary")
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await preview.locator("summary").focus();
+  await preview.locator("summary").press("Enter");
+  await preview.locator(".button").waitFor({ state: "visible" });
+  await preview.locator("summary").focus();
+  await preview.locator("summary").press("Enter");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page
+    .locator(".item-media")
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.locator(".item-media").first().hover();
+  await preview.locator(".button").waitFor({ state: "visible" });
+  await page.locator('.filter-chips a[href="?kind=model"]').click();
+  await page.waitForURL("**/khalil?kind=model");
+  await page.locator(".art-wordmark").first().waitFor();
+  if (!(await page.locator(".repo-id").first().textContent())?.includes("/"))
+    throw new Error("Model repository identity missing");
+  checks += 4;
   await page.goto("http://localhost:3210/en/okaz");
   await page.locator(".leaflet-tile-loaded").first().waitFor();
   await page

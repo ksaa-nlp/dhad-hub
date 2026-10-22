@@ -87,3 +87,21 @@ export function academyMetadata(a: AcademySeed, lang: string) {
     description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
   };
 }
+
+/** Leaflet south-west / north-east bounds from sourced, verified coordinates. */
+export function verifiedBounds(
+  entries: Pick<MapEntry, "lat" | "lng" | "verified">[],
+): [[number, number], [number, number]] | null {
+  const points = entries.filter((e) => e.verified && hasCoordinates(e));
+  if (!points.length) return null;
+  return [
+    [
+      Math.min(...points.map((p) => p.lat!)),
+      Math.min(...points.map((p) => p.lng!)),
+    ],
+    [
+      Math.max(...points.map((p) => p.lat!)),
+      Math.max(...points.map((p) => p.lng!)),
+    ],
+  ];
+}

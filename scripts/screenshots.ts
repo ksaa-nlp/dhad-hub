@@ -54,6 +54,7 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
         );
         if (response?.status() !== 200)
           throw new Error(`Screenshot ${name}/${lang}: ${response?.status()}`);
+        await page.mouse.move(0, 0);
         await page.evaluate(() => document.fonts.ready);
         if (["events", "academy", "home"].includes(name)) {
           await page
@@ -69,6 +70,30 @@ export async function captureScreenshots(page: Page, deploymentUrl: string) {
             { timeout: 30000 },
           );
           await page.locator(".osm-attribution").first().waitFor();
+          await page.waitForFunction(
+            () => {
+              const map = document.querySelector(".leaflet-map");
+              if (!map) return false;
+              const bounds = map.getBoundingClientRect();
+              const markers = Array.from(
+                map.querySelectorAll(".ornament-marker"),
+              );
+              return (
+                markers.length > 0 &&
+                markers.every((marker) => {
+                  const pin = marker.getBoundingClientRect();
+                  return (
+                    pin.left >= bounds.left &&
+                    pin.right <= bounds.right &&
+                    pin.top >= bounds.top &&
+                    pin.bottom <= bounds.bottom
+                  );
+                })
+              );
+            },
+            {},
+            { timeout: 15000 },
+          );
         }
         const html = (await page.content()).replace(
           /https?:\/\/[^\s"<>]*/g,

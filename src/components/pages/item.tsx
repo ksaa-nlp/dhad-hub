@@ -1,3 +1,4 @@
+import { modelIdentity } from "@/lib/artwork";
 import { Artwork } from "@/components/design";
 import { Rail } from "@/components/motion";
 import { ItemCard } from "@/components/cards";
@@ -38,12 +39,24 @@ export default async function View(props: RouteProps) {
         <Link href={`/${lang}/khalil`}>{d.hub}</Link> › {i.owner}
       </div>
       <header className="detail-head panel item-header">
-        <Artwork title={i.title} />
+        <Artwork
+          title={i.title}
+          category={i.category}
+          owner={i.owner}
+          model={i.kind === "model"}
+        />
         <div className="item-heading">
           <Link href={`/${lang}/u/${i.owner}`} className="muted">
             @{i.owner}
           </Link>
-          <h1 dir="auto">{i.title}</h1>
+          <h1 dir="auto">
+            {i.kind === "model" ? modelIdentity(i.title).display : i.title}
+          </h1>
+          {i.kind === "model" && (
+            <p className="repo-id" dir="ltr">
+              {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
+            </p>
+          )}
           <p>{i.description}</p>
           <div className="chips">
             <span className="chip badge">{label(i.kind, lang)}</span>

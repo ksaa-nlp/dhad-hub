@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import type { MapEntry, Position } from "@/lib/academies";
+import { verifiedBounds, type MapEntry, type Position } from "@/lib/academies";
 export default function OkazMap({
   entries,
   active,
@@ -18,6 +18,7 @@ export default function OkazMap({
     if (!root.current) return;
     const m = L.map(root.current, {
       maxZoom: 19,
+      zoomSnap: 0.25,
       scrollWheelZoom: false,
     }).setView([28, 23], 3);
     m.attributionControl.setPrefix(false);
@@ -39,12 +40,12 @@ export default function OkazMap({
     if (!m) return;
     markers.current.forEach((marker) => marker.remove());
     markers.current.clear();
-    const points: L.LatLngExpression[] = [];
+    const bounds = verifiedBounds(entries);
     entries
       .filter((e) => e.verified && e.lat !== null && e.lng !== null)
       .forEach((e) => {
         const point: [number, number] = [e.lat!, e.lng!];
-        points.push(point);
+
         const event = !!e.date;
         const marker = L.marker(point, {
           icon: L.divIcon({
@@ -65,8 +66,15 @@ export default function OkazMap({
         marker.bindPopup(popup);
         markers.current.set(e.id, marker);
       });
-    if (points.length && !position)
-      m.fitBounds(L.latLngBounds(points), { padding: [35, 35], maxZoom: 12 });
+    const fit = () => {
+      m.invalidateSize({ pan: false });
+      if (bounds && !position)
+        m.fitBounds(bounds, { padding: [35, 35], maxZoom: 12, animate: false });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    if (root.current) observer.observe(root.current);
+    return () => observer.disconnect();
   }, [entries, position]);
   useEffect(() => {
     markers.current.forEach((marker, id) =>

@@ -1,3 +1,4 @@
+import { modelIdentity } from "@/lib/artwork";
 import { readingMinutes } from "@/lib/reading";
 import { Artwork } from "./design";
 import Link from "next/link";
@@ -15,7 +16,12 @@ export function ItemCard({
   return (
     <article className="card item-media">
       <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`}>
-        <Artwork title={i.title} category={i.kind === "model" ? "◈" : "⌘"} />
+        <Artwork
+          title={i.title}
+          category={i.category}
+          owner={i.owner}
+          model={i.kind === "model"}
+        />
       </Link>
       <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`}>
         <div className="card-top">
@@ -40,7 +46,14 @@ export function ItemCard({
             )}
           </span>
           <div>
-            <h3 dir="auto">{i.title}</h3>
+            <h3 dir="auto">
+              {i.kind === "model" ? modelIdentity(i.title).display : i.title}
+            </h3>
+            {i.kind === "model" && (
+              <div className="repo-id" dir="ltr">
+                {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
+              </div>
+            )}
             <div className="owner" dir="ltr">
               {i.owner}
             </div>

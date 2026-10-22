@@ -1,3 +1,4 @@
+import { artworkFor, modelIdentity } from "@/lib/artwork";
 import Link from "next/link";
 export function SectionHeader({
   title,
@@ -47,17 +48,49 @@ export function HeaderBand({
 }
 export function Artwork({
   title,
-  category = "◈",
+  category = "models",
+  owner = "",
+  model = false,
 }: {
   title: string;
   category?: string;
+  owner?: string;
+  model?: boolean;
 }) {
-  const n = Array.from(title).reduce((a, c) => a + c.charCodeAt(0), 0);
+  const art = artworkFor(category);
   return (
-    <div className={`artwork art-${n % 4}`} aria-hidden="true">
-      <span>{title.slice(0, 1)}</span>
-      <small>{category}</small>
-      <i>ض</i>
+    <div
+      className={`artwork art-${art.palette} motif-${art.motif} ${model ? "model-art" : ""}`}
+      aria-hidden="true"
+    >
+      <div className="art-pattern">
+        {Array.from({ length: 7 }, (_, n) => (
+          <b key={n} />
+        ))}
+      </div>
+      <span className="art-letter">{art.letter}</span>
+      {model && (
+        <strong className="art-wordmark" dir="ltr">
+          {modelIdentity(title).family}
+        </strong>
+      )}
+      <small className="art-icon">
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={art.icon} />
+        </svg>
+      </small>
+      <em className="art-owner" dir="ltr">
+        {owner}
+      </em>
     </div>
   );
 }

@@ -1608,6 +1608,7 @@ button.secondary {
   display: none;
 }
 @media (hover: hover) {
+  .item-media:hover .hover-preview > div,
   .hover-preview:hover > div,
   .hover-preview:focus-within > div {
     display: block;
@@ -2357,4 +2358,146 @@ button.secondary {
   .sort-segments a {
     padding: 7px 10px;
   }
+}
+
+/* Category compositions: Arabic ornaments, technical motifs and model wordmarks. */
+.artwork .art-letter {
+  position: relative;
+  z-index: 1;
+  font:
+    112px Amiri,
+    serif;
+  text-shadow: 0 6px 35px #0f102855;
+  transform: rotate(-8deg);
+}
+.artwork .art-icon {
+  font:
+    28px Amiri,
+    serif;
+  z-index: 2;
+}
+.artwork .art-owner {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-start: 18px;
+  font: normal 11px monospace;
+  opacity: 0.8;
+  max-width: 85%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.art-pattern {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  opacity: 0.25;
+  transform: rotate(-15deg) scale(1.1);
+}
+.art-pattern b {
+  width: 12%;
+  height: 60%;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.motif-harakat .art-pattern b {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateY(-32px);
+}
+.motif-harakat .art-pattern b:nth-child(even) {
+  transform: translateY(30px);
+  width: 18px;
+  height: 4px;
+}
+.motif-waves .art-pattern b {
+  width: 5px;
+  height: 40%;
+  background: currentColor;
+  border: 0;
+}
+.motif-waves .art-pattern b:nth-child(even) {
+  height: 75%;
+}
+.motif-arrows .art-pattern {
+  flex-direction: column;
+}
+.motif-arrows .art-pattern b {
+  width: 65%;
+  height: 0;
+  border-width: 1px 0 0;
+  position: relative;
+}
+.motif-arrows .art-pattern b::after {
+  content: "›";
+  position: absolute;
+  right: 0;
+  top: -24px;
+  font-size: 40px;
+}
+.motif-dots .art-pattern {
+  background: radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 22px 22px;
+}
+.motif-dots .art-pattern b {
+  display: none;
+}
+.motif-guides .art-pattern,
+.motif-scan .art-pattern {
+  flex-direction: column;
+  transform: none;
+}
+.motif-guides .art-pattern b,
+.motif-scan .art-pattern b {
+  width: 88%;
+  height: 1px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+.motif-scan .art-pattern {
+  border: 18px solid #ffffff20;
+}
+.motif-nodes .art-pattern b {
+  width: 46px;
+  height: 46px;
+  transform: rotate(45deg);
+  box-shadow: 8px 8px 0 #ffffff20;
+}
+.artwork.model-art .art-letter {
+  position: absolute;
+  inset-inline-end: 18px;
+  opacity: 0.17;
+  font-size: 160px;
+}
+.art-wordmark {
+  position: relative;
+  z-index: 1;
+  font:
+    650 clamp(24px, 3vw, 40px) / 1.2 Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+.repo-id {
+  font: 11px / 1.7 monospace;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .item-media:hover .hover-preview::details-content,
+  .hover-preview:focus-within::details-content {
+    content-visibility: visible;
+  }
+}
+.item-header .art-wordmark {
+  font-size: 22px;
+  white-space: nowrap;
+}
+.item-header .repo-id {
+  color: #c7bfff;
 }
