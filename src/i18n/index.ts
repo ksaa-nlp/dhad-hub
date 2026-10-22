@@ -31,7 +31,9 @@ export function formatDate(
     {
       dateStyle: "medium",
       ...(time ? { timeStyle: "short" as const } : {}),
-      timeZone: "UTC",
+      // Date-only values (event days) stay in UTC so they never shift a day;
+      // timestamps are shown in the site timezone (APP_TIMEZONE, default Asia/Riyadh).
+      timeZone: time ? process.env.APP_TIMEZONE || "Asia/Riyadh" : "UTC",
     },
   ).format(date);
 }

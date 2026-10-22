@@ -34,6 +34,7 @@ x-runtime: &runtime
     OPENAI_MODEL: ${OPENAI_MODEL:-}
     RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
     EVENTS_CRON_EVERY_HOURS: ${EVENTS_CRON_EVERY_HOURS:-6}
+    APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Riyadh}
   restart: unless-stopped
 services:
   db:
