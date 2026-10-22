@@ -12,11 +12,23 @@ export default async function View(props: RouteProps) {
         authentication, 429 rate limit, 503 provider not configured.
       </p>
       <h2>curl</h2>
-      <pre>{`curl -X POST '${site()}/api/v1/skills/summarize' \\\n  -H 'Authorization: Bearer dhad_YOUR_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"text":"تعمل فرق البحث على تطوير نماذج للغة العربية."}'`}</pre>
+      <pre>{`curl -X POST '${site()}/api/v1/skills/summarize' \
+  -H 'Authorization: Bearer dhad_YOUR_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"تعمل فرق البحث على تطوير نماذج للغة العربية."}'`}</pre>
       <h2>JavaScript</h2>
-      <pre>{`const response = await fetch('${site()}/api/v1/skills/translate', {\n  method: 'POST',\n  headers: {Authorization: 'Bearer dhad_YOUR_KEY', 'Content-Type': 'application/json'},\n  body: JSON.stringify({text: 'مرحبا بالعالم', direction: 'ar-en'})\n});\nconsole.log(await response.json());`}</pre>
+      <pre>{`const response = await fetch('${site()}/api/v1/skills/translate', {
+  method: 'POST',
+  headers: {Authorization: 'Bearer dhad_YOUR_KEY', 'Content-Type': 'application/json'},
+  body: JSON.stringify({text: 'مرحبا بالعالم', direction: 'ar-en'})
+});
+console.log(await response.json());`}</pre>
       <h2>Python</h2>
-      <pre>{`import requests\nr = requests.post('${site()}/api/v1/skills/ner',\n  headers={'Authorization': 'Bearer dhad_YOUR_KEY'},\n  json={'text': 'تقع الرياض في المملكة العربية السعودية.'})\nprint(r.status_code, r.json())`}</pre>
+      <pre>{`import requests
+r = requests.post('${site()}/api/v1/skills/ner',
+  headers={'Authorization': 'Bearer dhad_YOUR_KEY'},
+  json={'text': 'تقع الرياض في المملكة العربية السعودية.'})
+print(r.status_code, r.json())`}</pre>
       <p>
         Skills: summarize, translate (ar-en / en-ar), ner, sentiment. JSON:{" "}
         {`{ "output": ... }`}. Maximum input: 12000 characters. Responses vary

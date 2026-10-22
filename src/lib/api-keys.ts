@@ -16,7 +16,9 @@ export async function rateLimit(id: string) {
   const minute = Math.floor(Date.now() / 60000);
   const expires = new Date((minute + 1) * 60000);
   const [row] =
-    await sql`insert into rate_limits (id,count,expires_at) values (${id + ":" + minute},1,${expires.toISOString()}) on conflict (id) do update set count=rate_limits.count+1 returning count`;
+    await sql`insert into rate_limits (id,count,expires_at) values (${id + ":" + minute},1,${expires.toISOString()})
+    on conflict (id) do update set count=rate_limits.count+1
+    returning count`;
   return {
     allowed: row.count <= limit,
     headers: {

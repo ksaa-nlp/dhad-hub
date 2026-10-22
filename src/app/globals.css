@@ -534,6 +534,7 @@ input[type="checkbox"] {
   gap: 20px;
 }
 .detail-grid {
+  align-items: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 25px;

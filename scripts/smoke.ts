@@ -1,5 +1,7 @@
+import { lookup } from "node:dns/promises";
+import { isPublicAddress } from "../src/lib/network";
+import { captureScreenshots } from "./screenshots";
 import { chromium } from "playwright-core";
-import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
 import { db, sql } from "../src/db";
@@ -17,7 +19,7 @@ import {
 } from "../src/db/schema";
 import { contentList } from "../src/lib/content";
 import { eq } from "drizzle-orm";
-const id = "smoke-" + randomUUID(),
+const id = "smoke-" + randomUUID().slice(0, 8),
   email = id + "@example.invalid",
   password = randomUUID() + "Aa1!";
 const browser = await chromium.launch({
@@ -28,10 +30,12 @@ const browser = await chromium.launch({
 });
 let checks = 0;
 const errors: string[] = [];
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 900 },
+  deviceScaleFactor: 1,
+});
 page.on("pageerror", (e) => errors.push(e.message));
 try {
-  await mkdir("docs/screenshots", { recursive: true });
   for (const route of [
     "/ar",
     "/en",
@@ -55,12 +59,21 @@ try {
     if (r?.status() !== (route.endsWith("/missing") ? 404 : 200))
       throw new Error(`Route status ${route}: ${r?.status()}`);
     checks++;
-    if (["/ar", "/en", "/ar/hub", "/ar/events", "/ar/articles"].includes(route))
-      await page.screenshot({
-        path: `docs/screenshots/${route.slice(1).replaceAll("/", "-")}-desktop.png`,
-        fullPage: true,
-      });
   }
+  for (const route of ["/api/health", "/sitemap.xml", "/ar/articles/rss.xml"]) {
+    const r = await page.request.get("http://localhost:3210" + route);
+    if (r.status() !== 200) throw new Error("Public endpoint failed: " + route);
+    checks++;
+  }
+  await page.goto(
+    "http://localhost:3210/ar/articles/مدخل-إلى-معالجة-اللغة-العربية",
+    { waitUntil: "networkidle" },
+  );
+  await page.locator("a.language").click();
+  await page.waitForURL("**/en/articles/**");
+  if ((await page.request.get(page.url())).status() !== 200)
+    throw new Error("Article language switch is broken");
+  checks++;
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of [
     "/ar",
@@ -79,10 +92,6 @@ try {
     checks++;
   }
   await page.goto("http://localhost:3210/ar", { waitUntil: "networkidle" });
-  await page.screenshot({
-    path: "docs/screenshots/ar-mobile.png",
-    fullPage: true,
-  });
   await db.insert(users).values({
     id,
     email,
@@ -147,6 +156,9 @@ try {
   await page.waitForURL("**/ar/deployments/**");
   await page.getByText("بانتظار نشر يدوي / pending_manual").waitFor();
   checks++;
+  const pendingDeploymentUrl = page.url();
+  if (process.argv.includes("--screenshots"))
+    await captureScreenshots(page, pendingDeploymentUrl);
   await page.goto("http://localhost:3210/ar/admin/deployments", {
     waitUntil: "networkidle",
   });
@@ -173,12 +185,47 @@ try {
     .locator("input[name=url]")
     .fill("https://github.com/linuxscout/mishkal");
   await page.locator("input[name=license]").fill("GPL-3.0");
+  const reservedProxy = (await lookup("github.com", { all: true })).some(
+    (a) => !isPublicAddress(a.address),
+  );
+  const errorCountBeforeExternal = errors.length;
   await page
     .locator("form")
     .filter({ has: page.locator("input[name=url]") })
     .locator("button")
     .click();
-  await page.waitForURL("**/ar/settings?submitted=1");
+  if (reservedProxy) {
+    await page
+      .getByRole("heading", { name: "تعذر إكمال الطلب / Request failed" })
+      .waitFor();
+    const rejected = await db
+      .select({ id: items.id })
+      .from(items)
+      .where(eq(items.owner, id + "-org"))
+      .limit(1);
+    if (rejected.length)
+      throw new Error("Reserved-proxy submission was persisted");
+    // This is the expected server-action rejection; retain all other browser errors.
+    if (errors.length > errorCountBeforeExternal + 1)
+      throw new Error("Unexpected errors during SSRF rejection");
+    errors.splice(errorCountBeforeExternal);
+    console.log(
+      "Production SSRF check PASS: reserved workspace DNS proxy rejected. Positive external-network submission unavailable; downstream review uses an explicit temporary test fixture.",
+    );
+    await db.insert(items).values({
+      id: id + "-external",
+      owner: id + "-org",
+      slug: id + "-external",
+      title: "Smoke external",
+      description: "Temporary local workflow fixture; not a public listing",
+      category: "morphology",
+      url: "https://github.com/linuxscout/mishkal",
+      license: "GPL-3.0",
+      readme: "Temporary local workflow fixture",
+      search: "smoke external",
+      metadata: { testFixture: true },
+    });
+  } else await page.waitForURL("**/ar/settings?submitted=1");
   checks++;
   const [external] = await db
     .select()
@@ -269,7 +316,7 @@ try {
   checks++;
   if (errors.length) throw new Error(errors.join("\n"));
   console.log(
-    `Browser smoke: ${checks}/${checks} checks passed; desktop and 390px screenshots saved. No browser download.`,
+    `Browser smoke: ${checks}/${checks} checks passed; no unexpected page errors. No browser download.`,
   );
 } finally {
   await browser.close();

@@ -3,7 +3,7 @@
 هذا دليل تشغيل للمشغّل، وليس تنفيذ نشر. / Operator instructions; no deployment is performed by the app build.
 
 1. Create a Coolify project and a Docker Compose resource from this repository. Use the Docker Compose build pack and `docker-compose.yml`.
-2. Configure every required variable from `.env.example`. Compose expects an `.env` file through `env_file`; in Coolify, configure a persistent environment file at the resource root or remove `env_file` and supply equivalent explicit service environment values through the platform. Never add real values to git.
+2. Use Docker Compose 2.24+ and configure variables from `.env.example`. The local `.env` is optional (`required: false`); explicit environment mappings forward platform-injected values to app, migrate and worker. POSTGRES_PASSWORD is mandatory. Set AUTH_SECRET, AUTH_URL, NEXT_PUBLIC_SITE_URL, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD before startup; do not store real values in git.
 3. Generate AUTH_SECRET; set AUTH_URL and NEXT_PUBLIC_SITE_URL to `https://dhad.opps.dev` (placeholder until the operator confirms the domain). Set POSTGRES_PASSWORD to a strong URL-safe secret, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD and SEED_ON_START=true for initialization.
 4. Route the app service's port 3000 through Coolify with HTTPS. The database has no published host port. Provision backups for postgres_data and test restore before launch.
 5. Configure optional GitHub OAuth callback as `https://YOUR_DOMAIN/api/auth/callback/github`. The callback requires both AUTH_GITHUB_ID and AUTH_GITHUB_SECRET.
@@ -16,3 +16,9 @@
 ## Validation limits
 
 Docker is unavailable in the build workspace. YAML structure is parsed automatically; a real `docker compose up --build` and cold migration run must be verified by the operator on a Docker host. No Coolify API calls are part of tests.
+
+## Typed migrations and runtime
+
+Back up the database before migration. The migrate service runs the SQL chain on both fresh and previous MVP databases; the typed backfill preserves existing articles, translations, events, source validators, memberships, invitations, reports and deployment history before dropping records. It exits before app/worker start. Repeat seed is idempotent. Runtime includes tsx, src, drizzle, tsconfig and dependencies and runs as UID 1001. App health uses `/api/health` (DB connectivity), PostgreSQL uses pg_isready, and worker health checks a heartbeat updated after each successful loop. Migrate has no healthcheck because it is a one-shot job.
+
+Routes are native App Router segments; the canonical article URL uses the language-specific slug. Confirm `/ar`, `/en`, `/ar/hub`, `/ar/events`, `/en/skills/translate`, `/en/docs/api`, and a translated article pair. Unknown paths must return 404. Screenshots live outside git at `/workspace/project-ops/shots-2026-10-22/dhad-hub/` on the authoring host.

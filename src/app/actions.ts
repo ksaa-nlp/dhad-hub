@@ -212,13 +212,11 @@ export async function submitItem(f: FormData) {
   if (deploymentRecord)
     await db.transaction(async (tx) => {
       await tx.insert(deployments).values(deploymentRecord!);
-      await tx
-        .insert(deploymentHistory)
-        .values({
-          id: randomUUID(),
-          deploymentId: id,
-          status: deploymentRecord!.status!,
-        });
+      await tx.insert(deploymentHistory).values({
+        id: randomUUID(),
+        deploymentId: id,
+        status: deploymentRecord!.status!,
+      });
     });
   redirect(
     kind === "hosted"
@@ -245,14 +243,12 @@ export async function interact(f: FormData) {
         .values({ id: lid, userId: u.id, itemId: id })
         .onConflictDoNothing();
   } else
-    await db
-      .insert(reports)
-      .values({
-        id: randomUUID(),
-        createdBy: u.id,
-        itemId: id,
-        reason: value(f, "reason"),
-      });
+    await db.insert(reports).values({
+      id: randomUUID(),
+      createdBy: u.id,
+      itemId: id,
+      reason: value(f, "reason"),
+    });
   revalidatePath("/", "layout");
 }
 export async function createApiKey(f: FormData) {
@@ -285,14 +281,12 @@ export async function createOrg(f: FormData) {
   if ((await db.select().from(users).where(eq(users.username, slug))).length)
     throw new Error("Organization slug is already a username");
   await db.transaction(async (tx) => {
-    await tx
-      .insert(organizations)
-      .values({
-        id: "org:" + slug,
-        slug,
-        name: value(f, "title"),
-        createdBy: u.id,
-      });
+    await tx.insert(organizations).values({
+      id: "org:" + slug,
+      slug,
+      name: value(f, "title"),
+      createdBy: u.id,
+    });
     await tx
       .insert(organizationMembers)
       .values({ organizationId: "org:" + slug, userId: u.id, role: "owner" });
@@ -337,14 +331,12 @@ export async function generateInvite(f: FormData) {
   const u = await currentUser();
   if (u?.role !== "admin") throw new Error("Forbidden");
   const code = randomBytes(12).toString("hex");
-  await db
-    .insert(inviteCodes)
-    .values({
-      id: randomUUID(),
-      codeHash: hashKey(code),
-      createdBy: u.id,
-      label: value(f, "label"),
-    });
+  await db.insert(inviteCodes).values({
+    id: randomUUID(),
+    codeHash: hashKey(code),
+    createdBy: u.id,
+    label: value(f, "label"),
+  });
   revalidatePath("/", "layout");
   return code;
 }

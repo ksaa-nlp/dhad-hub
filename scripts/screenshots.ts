@@ -1,0 +1,99 @@
+import type { Page } from "playwright-core";
+import { mkdir, writeFile } from "node:fs/promises";
+import { db } from "../src/db";
+import { items } from "../src/db/schema";
+import { eq, and, asc } from "drizzle-orm";
+import { publicContent } from "../src/lib/content";
+export const shotsFolder = "/workspace/project-ops/shots-2026-10-22/dhad-hub";
+export async function captureScreenshots(page: Page, deploymentUrl: string) {
+  await mkdir(shotsFolder, { recursive: true });
+  const [item] = await db
+    .select()
+    .from(items)
+    .where(eq(items.id, "tool:CAMeL Tools"))
+    .limit(1);
+  const [model] = await db
+    .select()
+    .from(items)
+    .where(and(eq(items.kind, "model"), eq(items.status, "published")))
+    .orderBy(asc(items.id))
+    .limit(1);
+  if (!item || !model)
+    throw new Error("Missing real seeded screenshot subjects");
+  const paths: string[] = [];
+  for (const lang of ["ar", "en"]) {
+    const [article] = await publicContent("article", {
+      language: lang,
+      id: lang === "ar" ? "article:0" : "translation:0",
+      limit: 1,
+    });
+    if (!article) throw new Error("Missing seeded article translation");
+    const routes = {
+      home: "",
+      hub: "/hub",
+      item: `/hub/${encodeURIComponent(item.owner)}/${encodeURIComponent(item.slug)}`,
+      model: `/hub/${encodeURIComponent(model.owner)}/${encodeURIComponent(model.slug)}`,
+      submit: "/submit?tab=hosted",
+      deploy: new URL(deploymentUrl).pathname.replace(/^\/(ar|en)/, ""),
+      events: "/events",
+      skills: "/skills",
+      article: `/articles/${encodeURIComponent(String(article.data.slug))}`,
+    };
+    for (const [viewport, size] of Object.entries({
+      desktop: { width: 1440, height: 900 },
+      mobile: { width: 390, height: 844 },
+    })) {
+      await page.setViewportSize(size);
+      for (const [name, route] of Object.entries(routes)) {
+        const response = await page.goto(
+          `http://localhost:3210/${lang}${route}`,
+          { waitUntil: "networkidle" },
+        );
+        if (response?.status() !== 200)
+          throw new Error(`Screenshot ${name}/${lang}: ${response?.status()}`);
+        await page.evaluate(() => document.fonts.ready);
+        if (
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > window.innerWidth,
+          )
+        )
+          throw new Error(`Overflow: ${name}/${lang}/${viewport}`);
+        const file = `${shotsFolder}/${name}-${lang}-${viewport}.png`;
+        // Warm offscreen paint before Chromium's full-page capture (especially
+        // mixed RTL/LTR code blocks), then return to the top for a stable frame.
+        await page.evaluate(async () => {
+          for (
+            let y = 0;
+            y < document.documentElement.scrollHeight;
+            y += window.innerHeight
+          ) {
+            window.scrollTo(0, y);
+            await new Promise<void>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+              ),
+            );
+          }
+          window.scrollTo(0, 0);
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          );
+        });
+        await page.screenshot({
+          path: file,
+          fullPage: true,
+          animations: "disabled",
+          caret: "hide",
+        });
+        paths.push(file);
+      }
+    }
+  }
+  await writeFile(
+    `${shotsFolder}/manifest.json`,
+    JSON.stringify(paths, null, 2) + "\n",
+  );
+  console.log(
+    `Screenshots: ${paths.length}/36; no overflow at desktop/mobile.`,
+  );
+}

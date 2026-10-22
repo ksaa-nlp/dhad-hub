@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import assert from "node:assert/strict";
-const compose = parse(readFileSync("docker-compose.yml", "utf8"));
+const compose = parse(readFileSync("docker-compose.yml", "utf8"), {
+  merge: true,
+});
 assert.equal(Object.keys(compose.services).length, 4);
 for (const service of ["app", "worker", "migrate"]) {
   assert.deepEqual(compose.services[service].env_file, [

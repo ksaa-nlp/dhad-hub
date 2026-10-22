@@ -1,3 +1,4 @@
+import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { SecretCreate } from "./secret-create";
 import { notFound } from "next/navigation";
@@ -50,10 +51,19 @@ export async function Admin({
       : [];
   const allItems =
     tab === "items"
-      ? await db.select().from(items).limit(24).offset(offset)
+      ? await db
+          .select()
+          .from(items)
+          .where(query.status ? eq(items.status, query.status) : undefined)
+          .orderBy(desc(items.createdAt))
+          .limit(24)
+          .offset(offset)
       : [];
-  const [counts] =
-    await sql`select (select count(*) from users)::int users,(select count(*) from items)::int items,(select count(*) from items where status='pending_review')::int pending,(select count(*) from deployments where status='pending_manual')::int manual`;
+  const [counts] = await sql`select
+      (select count(*) from users)::int users,
+      (select count(*) from items)::int items,
+      (select count(*) from items where status='pending_review')::int pending,
+      (select count(*) from deployments where status='pending_manual')::int manual`;
   const type = (
     {
       events: "event",

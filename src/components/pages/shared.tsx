@@ -19,7 +19,28 @@ export const Field = ({
 }) => (
   <label>
     {label}
-    <input name={name} type={type} required={required} defaultValue={value} />
+    <input
+      dir={
+        [
+          "repo",
+          "image",
+          "branch",
+          "port",
+          "dockerfile",
+          "invite",
+          "url",
+          "email",
+          "username",
+          "slug",
+        ].includes(name)
+          ? "ltr"
+          : "auto"
+      }
+      name={name}
+      type={type}
+      required={required}
+      defaultValue={value}
+    />
   </label>
 );
 export async function context({ params, searchParams }: RouteProps) {

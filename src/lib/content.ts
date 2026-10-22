@@ -145,7 +145,12 @@ export async function contentList(
     }));
   if (type === "org") {
     const rows =
-      await sql`select o.*, coalesce((select json_agg(u.username) from organization_members m join users u on u.id=m.user_id where m.organization_id=o.id),'[]') members from organizations o where (${p.id || ""}='' or o.id=${p.id || ""}) and (${p.member || ""}='' or exists(select 1 from organization_members m where m.organization_id=o.id and m.user_id=${p.member || ""})) order by o.slug limit ${limit} offset ${offset}`;
+      await sql`select o.*, coalesce((select json_agg(u.username) from organization_members m join users u on u.id=m.user_id where m.organization_id=o.id),'[]') members
+    from organizations o
+    where (${p.id || ""}='' or o.id=${p.id || ""})
+    and (${p.member || ""}='' or exists(select 1 from organization_members m where m.organization_id=o.id and m.user_id=${p.member || ""})) order by o.slug
+    limit ${limit}
+    offset ${offset}`;
     return rows.map((o) => ({
       id: o.id,
       type,
@@ -157,7 +162,12 @@ export async function contentList(
   }
   if (type === "deployment") {
     const rows =
-      await sql`select d.*,i.title,(select coalesce(json_agg(json_build_object('status',h.status,'at',h.created_at) order by h.created_at),'[]') from deployment_history h where h.deployment_id=d.id) timeline from deployments d join items i on i.id=d.item_id where (${p.id || ""}='' or d.id=${p.id || ""}) and (${p.owner || ""}='' or d.created_by=${p.owner || ""}) order by d.created_at desc limit ${limit} offset ${offset}`;
+      await sql`select d.*,i.title,(select coalesce(json_agg(json_build_object('status',h.status,'at',h.created_at) order by h.created_at),'[]') from deployment_history h where h.deployment_id=d.id) timeline
+    from deployments d join items i on i.id=d.item_id
+    where (${p.id || ""}='' or d.id=${p.id || ""})
+    and (${p.owner || ""}='' or d.created_by=${p.owner || ""}) order by d.created_at desc
+    limit ${limit}
+    offset ${offset}`;
     return rows.map((d) => ({
       id: d.id,
       type,
