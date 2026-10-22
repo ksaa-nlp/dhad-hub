@@ -22,6 +22,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <HeaderBand
+        lang={lang}
         title={String(
           lang === "en" ? r.data.titleEn || r.data.title : r.data.title,
         )}

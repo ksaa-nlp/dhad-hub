@@ -72,7 +72,7 @@ export default async function Page({ params }: Props) {
         <div>
           <span className="eyebrow">{type}</span>
           <h1>{name}</h1>
-          <p lang={ar ? "en" : "ar"}>{ar ? a.nameEn : a.nameAr}</p>
+          {!ar && <p lang="ar">{a.nameAr}</p>}
           <p>
             {ar ? a.city : a.cityEn} · {ar ? a.country : a.countryEn}
           </p>

@@ -17,7 +17,7 @@ export function Pagination({
     return "?" + p;
   };
   return (
-    <nav className="tabs" aria-label="Pagination">
+    <nav className="tabs" aria-label={lang === "ar" ? "التنقل بين الصفحات" : "Pagination"}>
       {page > 1 && <Link href={href(page - 1)}>{dictionary(lang).ui13}</Link>}
       {more && <Link href={href(page + 1)}>{dictionary(lang).ui14}</Link>}
     </nav>

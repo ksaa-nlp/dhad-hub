@@ -46,15 +46,15 @@ export function ItemCard({
             )}
           </span>
           <div>
-            <h3 dir="auto">
+            <h3 dir="auto" translate={i.kind === "model" ? "no" : undefined}>
               {i.kind === "model" ? modelIdentity(i.title).display : i.title}
             </h3>
             {i.kind === "model" && (
-              <div className="repo-id" dir="ltr">
+              <div className="repo-id" dir="ltr" translate="no">
                 {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
               </div>
             )}
-            <div className="owner" dir="ltr">
+            <div className="owner" dir="ltr" translate="no">
               {i.owner}
             </div>
           </div>
@@ -72,7 +72,7 @@ export function ItemCard({
               {label(b, lang)}
             </span>
           ))}
-          <span className="chip">{i.license}</span>
+          <span className="chip">{label(i.license, lang)}</span>
         </div>
       </Link>
       <details className="hover-preview">
@@ -81,13 +81,13 @@ export function ItemCard({
           <p>{i.description}</p>
           <div className="chips">
             {(i.tags || []).slice(0, 5).map((t: string) => (
-              <span className="chip" key={t}>
+              <span className="chip" key={t} translate="no">
                 {t}
               </span>
             ))}
           </div>
           <p>
-            {d.license}: {i.license}
+            {d.license}: {label(i.license, lang)}
           </p>
           <a
             className="button small"

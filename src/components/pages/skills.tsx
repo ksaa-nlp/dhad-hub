@@ -14,6 +14,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <HeaderBand
+        lang={lang}
         title={d.skills}
         subtitle={d.skillsSubtitle}
         image="duali"

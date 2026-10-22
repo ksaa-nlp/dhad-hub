@@ -16,6 +16,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page submit-page">
       <HeaderBand
+        lang={lang}
         title={d.submit}
         subtitle={dictionary(lang).ui35}
         image="khalil"

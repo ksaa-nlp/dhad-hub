@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { useParams } from "next/navigation";
 import { verifiedBounds, type MapEntry, type Position } from "@/lib/academies";
 export default function OkazMap({
   entries,
@@ -11,6 +12,7 @@ export default function OkazMap({
   active?: string;
   position?: Position;
 }) {
+  const ar = useParams()?.lang !== "en";
   const root = useRef<HTMLDivElement>(null),
     map = useRef<L.Map | null>(null),
     markers = useRef<Map<string, L.Marker>>(new Map());
@@ -20,13 +22,23 @@ export default function OkazMap({
       maxZoom: 19,
       zoomSnap: 0.25,
       scrollWheelZoom: false,
+      zoomControl: false,
     }).setView([28, 23], 3);
+    L.control
+      .zoom(
+        ar
+          ? { zoomInTitle: "تكبير", zoomOutTitle: "تصغير" }
+          : { zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out" },
+      )
+      .addTo(m);
     m.attributionControl.setPrefix(false);
     map.current = m;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+        ar
+          ? '© <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>'
+          : '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       referrerPolicy: false,
       keepBuffer: 1,
     }).addTo(m);
@@ -87,5 +99,5 @@ export default function OkazMap({
         animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
   }, [position]);
-  return <div ref={root} className="leaflet-map" aria-label="OpenStreetMap" />;
+  return <div ref={root} className="leaflet-map" aria-label={ar ? "خريطة" : "OpenStreetMap"} />;
 }

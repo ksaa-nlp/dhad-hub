@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   filterEntries,
   requestPosition,
@@ -12,7 +13,7 @@ const Map = dynamic(() => import("./okaz-map"), {
   ssr: false,
   loading: () => <div className="map-loading skeleton" />,
 });
-export function Attribution() {
+export function Attribution({ lang = "ar" }: { lang?: string }) {
   return (
     <span className="osm-attribution">
       ©{" "}
@@ -21,7 +22,7 @@ export function Attribution() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        OpenStreetMap contributors
+        {lang === "ar" ? "مساهمو OpenStreetMap" : "OpenStreetMap contributors"}
       </a>
     </span>
   );
@@ -30,7 +31,7 @@ export function MiniMap({ entries }: { entries: MapEntry[] }) {
   return (
     <div className="mini-map">
       <Map entries={entries} />
-      <Attribution />
+      <Attribution lang={useParams()?.lang === "en" ? "en" : "ar"} />
     </div>
   );
 }
@@ -236,7 +237,7 @@ export function MapExplorer({
         </div>
         <div className="map-pane">
           <Map entries={filtered} active={active} position={position} />
-          <Attribution />
+          <Attribution lang={lang} />
           <div className="map-legend">
             <span>ع {ar ? "المجامع" : "Academies"}</span>
             <span>◷ {ar ? "الفعاليات" : "Events"}</span>

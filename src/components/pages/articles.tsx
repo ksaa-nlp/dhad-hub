@@ -45,7 +45,7 @@ export default async function View(props: RouteProps) {
           {lang === "ar" ? "دقائق للقراءة" : "min read"}{" "}
           {pair && (
             <Link className="chip" href={`/${other}/muqaffa/${pair.data.slug}`}>
-              {other === "en" ? "English" : "العربية"}
+              {other === "en" ? "الإنجليزية" : "العربية"}
             </Link>
           )}
         </p>
@@ -94,6 +94,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <HeaderBand
+        lang={lang}
         title={d.articles}
         subtitle={d.articlesSubtitle}
         image="muqaffa"
