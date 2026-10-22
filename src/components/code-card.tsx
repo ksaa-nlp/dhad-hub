@@ -17,7 +17,7 @@ export function CodeCard({ lang }: { lang: string }) {
             ? "من التجربة إلى تطبيقك"
             : "From experiment to application"}
         </h2>
-        <span>API · v1</span>
+        <span>{lang === "ar" ? "الواجهة البرمجية · الإصدار 1" : "API · v1"}</span>
       </div>
       <div className="tabs" role="tablist">
         {Object.keys(code).map((t) => (
@@ -30,7 +30,9 @@ export function CodeCard({ lang }: { lang: string }) {
               setCopied(false);
             }}
           >
-            {t}
+            {lang === "ar"
+              ? ({ JavaScript: "جافاسكربت", Python: "بايثون" } as Record<string, string>)[t] || t
+              : t}
           </button>
         ))}
         <button

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { useParams } from "next/navigation";
 export function Rail({
   children,
   label,
@@ -8,6 +9,7 @@ export function Rail({
   label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const ar = useParams()?.lang !== "en";
   const scroll = (step: number) => {
     const el = ref.current;
     if (el)
@@ -21,10 +23,10 @@ export function Rail({
   return (
     <div className="rail-shell">
       <div className="rail-controls">
-        <button aria-label={`${label} previous`} onClick={() => scroll(-360)}>
+        <button aria-label={ar ? `${label}: السابق` : `${label} previous`} onClick={() => scroll(-360)}>
           ←
         </button>
-        <button aria-label={`${label} next`} onClick={() => scroll(360)}>
+        <button aria-label={ar ? `${label}: التالي` : `${label} next`} onClick={() => scroll(360)}>
           →
         </button>
       </div>

@@ -22,7 +22,7 @@ export default async function Layout({
             <span className="brand-icon">ض</span>
             <span>
               {d.name}
-              <small>DHAD HUB</small>
+              {lang === "en" && <small>DHAD HUB</small>}
             </span>
           </Link>
           <nav className="desktop">
@@ -47,7 +47,7 @@ export default async function Layout({
               ＋ {d.submit}
             </Link>
             <details className="mobile">
-              <summary aria-label="Menu">☰</summary>
+              <summary aria-label={lang === "ar" ? "القائمة" : "Menu"}>☰</summary>
               <nav>
                 {["hub", "skills", "events", "articles", "settings"].map(
                   (k) => (

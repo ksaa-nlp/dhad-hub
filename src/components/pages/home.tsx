@@ -144,7 +144,9 @@ export default async function View(props: RouteProps) {
             <Link className="bento-door" href={`/${lang}/${route}`} key={route}>
               <img src={`/illustrations/${route}.webp`} alt="" />
               <div>
-                <span className="eyebrow">{route.toUpperCase()}</span>
+                {lang === "en" && (
+                  <span className="eyebrow">{route.toUpperCase()}</span>
+                )}
                 <h2>{title}</h2>
                 <p>{subtitle}</p>
                 <small>{preview} ←</small>

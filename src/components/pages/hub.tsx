@@ -20,6 +20,7 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page">
       <HeaderBand
+        lang={lang}
         title={d.hub}
         subtitle={d.hubSubtitle}
         image="khalil"
@@ -84,7 +85,9 @@ export default async function View(props: RouteProps) {
         <select name="kind" defaultValue={p.kind}>
           <option value="">{dictionary(lang).text16}</option>
           {["service", "hosted", "model", "dataset", "tool"].map((x) => (
-            <option key={x}>{x}</option>
+            <option key={x} value={x}>
+              {label(x, lang)}
+            </option>
           ))}
         </select>
         <select name="category" defaultValue={p.category}>
@@ -106,7 +109,7 @@ export default async function View(props: RouteProps) {
             name="task"
             defaultValue={p.task}
             placeholder={dictionary(lang).ui25}
-            aria-label="Task"
+            aria-label={dictionary(lang).ui25}
           />
           <input
             name="license"
@@ -118,7 +121,9 @@ export default async function View(props: RouteProps) {
             <option value="">{dictionary(lang).ui29}</option>
             {["MSA", "Gulf", "Levantine", "Egyptian", "Maghrebi", "Iraqi"].map(
               (x) => (
-                <option key={x}>{x}</option>
+                <option key={x} value={x}>
+                  {label(x, lang)}
+                </option>
               ),
             )}
           </select>
@@ -181,7 +186,13 @@ export default async function View(props: RouteProps) {
                     ]
                   }
                 </h2>
-                <Rail label={category}>
+                <Rail
+                  label={
+                    categories.find((c) => c[0] === category)?.[
+                      lang === "ar" ? 1 : 2
+                    ] || category
+                  }
+                >
                   {result.items.map((i) => (
                     <ItemCard item={i} lang={lang} key={i.id} />
                   ))}

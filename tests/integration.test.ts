@@ -23,7 +23,10 @@ describe.skipIf(!enabled)("Postgres integration", () => {
     execFileSync("pnpm", ["db:seed"], { stdio: "pipe", timeout: 180000 });
     execFileSync("pnpm", ["db:seed"], { stdio: "pipe", timeout: 180000 });
     const result = await hubSearch({ q: "Mishkal" });
-    expect(result.items.some((i) => i.title === "Mishkal")).toBe(true);
+    // /ar shows the Arabic name; the English name stays searchable.
+    expect(
+      result.items.some((i) => i.id === "tool:Mishkal" && i.title === "مِشكال"),
+    ).toBe(true);
     const [r] =
       await sql`select count(*)::int as n from items where id='tool:Mishkal'`;
     expect(r.n).toBe(1);

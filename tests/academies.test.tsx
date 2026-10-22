@@ -131,10 +131,13 @@ it("handles denial, timeout, unsupported and success locally", async () => {
   ).resolves.toEqual({ lat: 30, lng: 31 });
 });
 it("renders visible linked OSM attribution", () => {
-  const html = renderToStaticMarkup(<Attribution />);
+  const html = renderToStaticMarkup(<Attribution lang="en" />);
   expect(html).toContain("©");
   expect(html).toContain("OpenStreetMap contributors");
   expect(html).toContain("https://www.openstreetmap.org/copyright");
+  const ar = renderToStaticMarkup(<Attribution lang="ar" />);
+  expect(ar).toContain("مساهمو OpenStreetMap");
+  expect(ar).not.toContain("contributors");
 });
 it("computes reading time and stable unique heading anchors", () => {
   expect(readingMinutes("word ".repeat(401))).toBe(3);

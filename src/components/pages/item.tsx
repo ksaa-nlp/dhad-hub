@@ -38,7 +38,15 @@ export default async function View(props: RouteProps) {
     <div className="wrap page">
       <div className="muted">
         <Link href={`/${lang}/khalil`}>{d.hub}</Link>
-        {displayOwner(i) && <> › {displayOwner(i)}</>}
+        {displayOwner(i) && (
+          <>
+            {" "}
+            ›{" "}
+            <span translate={isCuratedListing(i) ? undefined : "no"}>
+              {displayOwner(i)}
+            </span>
+          </>
+        )}
       </div>
       <header className="detail-head panel item-header">
         <Artwork
@@ -51,15 +59,19 @@ export default async function View(props: RouteProps) {
           {isCuratedListing(i) ? (
             displayOwner(i) && <span className="muted">{displayOwner(i)}</span>
           ) : (
-            <Link href={`/${lang}/u/${i.owner}`} className="muted">
+            <Link
+              href={`/${lang}/u/${i.owner}`}
+              className="muted"
+              translate="no"
+            >
               @{i.owner}
             </Link>
           )}
-          <h1 dir="auto">
+          <h1 dir="auto" translate={i.kind === "model" ? "no" : undefined}>
             {i.kind === "model" ? modelIdentity(i.title).display : i.title}
           </h1>
           {i.kind === "model" && (
-            <p className="repo-id" dir="ltr">
+            <p className="repo-id" dir="ltr" translate="no">
               {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
             </p>
           )}
@@ -119,7 +131,12 @@ export default async function View(props: RouteProps) {
               {displayOwner(i) && (
                 <>
                   <dt>{d.owner}</dt>
-                  <dd dir="auto">{displayOwner(i)}</dd>
+                  <dd
+                    dir="auto"
+                    translate={isCuratedListing(i) ? undefined : "no"}
+                  >
+                    {displayOwner(i)}
+                  </dd>
                 </>
               )}
               <dt>{d.category}</dt>
@@ -144,7 +161,7 @@ export default async function View(props: RouteProps) {
                 <h3>{d.tags}</h3>
                 <div className="chips">
                   {i.tags.map((t) => (
-                    <span className="chip" key={t}>
+                    <span className="chip" key={t} translate="no">
                       {t}
                     </span>
                   ))}
@@ -159,7 +176,9 @@ export default async function View(props: RouteProps) {
                 {i.metadata.fetched ? (
                   <dl className="metadata">
                     <dt>{d.pipeline}</dt>
-                    <dd>{String(i.metadata.pipeline_tag || "—")}</dd>
+                    <dd>
+                      {label(String(i.metadata.pipeline_tag || "—"), lang)}
+                    </dd>
                     <dt>{d.downloads}</dt>
                     <dd>
                       {Number(i.metadata.downloads || 0).toLocaleString(
@@ -197,7 +216,7 @@ export default async function View(props: RouteProps) {
       </div>
       <section className="section" id="related">
         <h2>{lang === "ar" ? "ذات صلة" : "Related"}</h2>
-        <Rail label="Related">
+        <Rail label={lang === "ar" ? "ذات صلة" : "Related"}>
           {related.items
             .filter((x) => x.id !== i.id)
             .slice(0, 5)

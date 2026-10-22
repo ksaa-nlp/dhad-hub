@@ -29,16 +29,20 @@ export function HeaderBand({
   subtitle,
   image,
   letter,
+  lang = "ar",
 }: {
   title: string;
   subtitle: string;
   image: string;
   letter: string;
+  lang?: string;
 }) {
   return (
     <section className="header-band">
       <div>
-        <span className="eyebrow">{letter} · DHAD HUB</span>
+        {lang === "en" && (
+          <span className="eyebrow">{letter} · DHAD HUB</span>
+        )}
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
@@ -70,7 +74,7 @@ export function Artwork({
       </div>
       <span className="art-letter">{art.letter}</span>
       {model && (
-        <strong className="art-wordmark" dir="ltr">
+        <strong className="art-wordmark" dir="ltr" translate="no">
           {modelIdentity(title).family}
         </strong>
       )}

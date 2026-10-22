@@ -36,7 +36,7 @@ const tools = [
     "CAMeL Tools",
     "https://github.com/CAMeL-Lab/camel_tools",
     "morphology",
-    "مجموعة أدوات مفتوحة لمعالجة اللغة العربية من CAMeL Lab.",
+    "مجموعة أدوات مفتوحة لمعالجة اللغة العربية من مختبر كامل في جامعة نيويورك أبوظبي.",
     "MIT",
   ],
   [
@@ -99,7 +99,7 @@ const tools = [
     "PyArabic",
     "https://github.com/linuxscout/pyarabic",
     "morphology",
-    "مكتبة Python للتعامل مع الحروف والنصوص العربية.",
+    "مكتبة بايثون للتعامل مع الحروف والنصوص العربية.",
     "GPL-3.0",
   ],
   [
@@ -120,17 +120,30 @@ const tools = [
     "Noto Naskh Arabic",
     "https://github.com/notofonts/arabic",
     "fonts",
-    "مستودع خطوط Noto العربية، ومنها خط النسخ.",
+    "مستودع خطوط نوتو العربية، ومنها خط النسخ.",
     "OFL-1.1",
   ],
   [
     "Quran Foundation API",
     "https://api-docs.quran.foundation/",
     "quran",
-    "توثيق واجهات Quran Foundation البرمجية؛ راجع شروط الوصول والاستخدام.",
-    "راجع شروط API",
+    "توثيق الواجهات البرمجية لمؤسسة القرآن؛ راجع شروط الوصول والاستخدام.",
+    "راجع شروط الواجهة البرمجية",
   ],
 ];
+// Arabic display names for /ar (ids and slugs still derive from the original title).
+const toolArabicTitles: Record<string, string> = {
+  "CAMeL Tools": "أدوات كامل",
+  Farasa: "فَراسة",
+  Mishkal: "مِشكال",
+  Qutrub: "قُطرب",
+  "Open Arabic LLM Leaderboard": "لوحة صدارة النماذج اللغوية العربية المفتوحة",
+  PyArabic: "باي عربي",
+  Tashaphyne: "تشافين",
+  Amiri: "خط أميري",
+  "Noto Naskh Arabic": "خط نوتو نسخ العربي",
+  "Quran Foundation API": "الواجهة البرمجية لمؤسسة القرآن",
+};
 const toolEnglish = [
   [
     "CAMeL Tools",
@@ -217,9 +230,9 @@ async function seed() {
     [originalTitle, url, category, description, license],
   ] of tools.entries()) {
     const [titleEn, descriptionEn] = toolEnglish[index];
-    const title = originalTitle.includes(" / ")
+    const title = toolArabicTitles[originalTitle] ?? (originalTitle.includes(" / ")
       ? originalTitle.split(" / ").find((t) => /[\u0600-\u06ff]/.test(t))!
-      : originalTitle;
+      : originalTitle);
     const readme = `# ${title}\n\n${description}\n\n[المصدر](${url})\n\nراجع التوثيق والترخيص في المصدر قبل الاستخدام. إدراج الأداة لا يعني وجود شراكة مع أصحابها.`;
     const readmeEn = `# ${titleEn}\n\n${descriptionEn}\n\n[Original source](${url})\n\nConsult the upstream documentation and license before use. Listing does not imply a partnership.`;
     await db
@@ -238,7 +251,7 @@ async function seed() {
         readme,
         readmeEn,
         status: "published",
-        search: normalizeArabic(title + " " + description + " " + category),
+        search: normalizeArabic(title + " " + titleEn + " " + description + " " + category),
         badges: category === "quran" ? [] : ["عربي أولًا"],
       })
       .onConflictDoUpdate({
@@ -250,6 +263,7 @@ async function seed() {
           descriptionEn,
           readme,
           readmeEn,
+          license,
           search: normalizeArabic(
             title +
               " " +
@@ -345,7 +359,8 @@ async function seed() {
   }
   for (const [n, a] of articles.entries()) {
     if (
-      n === 2 ||
+      // Articles 0 and 3 were revised to drop Latin text from the Arabic copy.
+      [0, 2, 3].includes(n) ||
       !(
         await db
           .select({ id: articleTable.id })

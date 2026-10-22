@@ -89,7 +89,12 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
     "deployments",
   ].includes(path[0]);
   return {
-    title: `${title} | Dhad Hub`,
+    title:
+      lang === "ar"
+        ? title === d.name
+          ? d.name
+          : `${title} | ${d.name}`
+        : `${title} | Dhad Hub`,
     description,
     alternates: { canonical, languages },
     robots: privatePage ? { index: false, follow: false } : undefined,

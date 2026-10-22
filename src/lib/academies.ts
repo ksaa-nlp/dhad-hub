@@ -83,7 +83,7 @@ export function requestPosition(
 }
 export function academyMetadata(a: AcademySeed, lang: string) {
   return {
-    title: `${lang === "ar" ? a.nameAr : a.nameEn} | Dhad Hub`,
+    title: `${lang === "ar" ? a.nameAr : a.nameEn} | ${lang === "ar" ? "خدمات لغة الضاد" : "Dhad Hub"}`,
     description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
   };
 }

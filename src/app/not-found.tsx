@@ -1,9 +1,12 @@
-export default function NotFound() {
+import { headers } from "next/headers";
+
+export default async function NotFound() {
+  const en = (await headers()).get("x-dhad-language") === "en";
   return (
     <main className="wrap page">
       <h1>404</h1>
-      <p>هذه الصفحة غير موجودة / This page could not be found.</p>
-      <a href="/ar">الرئيسية / Home</a>
+      <p>{en ? "This page could not be found." : "هذه الصفحة غير موجودة."}</p>
+      <a href={en ? "/en" : "/ar"}>{en ? "Home" : "الرئيسية"}</a>
     </main>
   );
 }
