@@ -1,23 +1,28 @@
 "use server";
-import { randomUUID, randomBytes } from "node:crypto";
-import { hash } from "bcryptjs";
-import { eq, and } from "drizzle-orm";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
-  users,
-  items,
-  records,
-  likes,
   apiKeys,
-  eventSources,
+  deploymentHistory,
+  deployments,
+  inviteCodes,
+  items,
+  likes,
+  organizationMembers,
+  organizations,
+  reports,
+  users,
 } from "@/db/schema";
-import { currentUser, signIn, signOut } from "@/lib/auth";
-import { normalizeArabic, slugify, newKey, hashKey } from "@/lib/utils";
-import { checkExternal, fetchHF } from "@/lib/network";
 import { categories } from "@/i18n";
+import { currentUser, signIn, signOut } from "@/lib/auth";
+import { contentList, saveContent } from "@/lib/content";
 import { deployProvider } from "@/lib/deploy/provider";
+import { checkExternal, fetchHF } from "@/lib/network";
+import { hashKey, newKey, normalizeArabic, slugify } from "@/lib/utils";
+import { hash } from "bcryptjs";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { randomBytes, randomUUID } from "node:crypto";
 const value = (f: FormData, k: string) => String(f.get(k) || "").trim();
 const formLang = (f: FormData) => (value(f, "lang") === "en" ? "en" : "ar");
 export async function login(f: FormData) {
@@ -51,8 +56,8 @@ export async function register(f: FormData) {
     (
       await db
         .select()
-        .from(records)
-        .where(eq(records.id, "org:" + username))
+        .from(organizations)
+        .where(eq(organizations.slug, username))
     ).length
   )
     throw new Error("Username is already reserved by an organization");
@@ -70,17 +75,21 @@ export async function submitItem(f: FormData) {
   const selectedOwner = value(f, "owner") || u.username;
   let owner = u.username;
   if (selectedOwner !== u.username) {
-    const [org] = await db
+    const [membership] = await db
       .select()
-      .from(records)
-      .where(eq(records.id, "org:" + selectedOwner));
-    if (
-      !org ||
-      org.type !== "org" ||
-      !Array.isArray(org.data.members) ||
-      !org.data.members.includes(u.username)
-    )
-      throw new Error("Organization membership required");
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizations.id, organizationMembers.organizationId),
+      )
+      .where(
+        and(
+          eq(organizations.slug, selectedOwner),
+          eq(organizationMembers.userId, u.id),
+        ),
+      )
+      .limit(1);
+    if (!membership) throw new Error("Organization membership required");
     owner = selectedOwner;
   }
   const kind = value(f, "kind"),
@@ -100,6 +109,7 @@ export async function submitItem(f: FormData) {
     (!value(f, "license") || value(f, "license").length > 150)
   )
     throw new Error("License required");
+  let deploymentRecord: typeof deployments.$inferInsert | undefined;
   let url = value(f, "url"),
     license = value(f, "license"),
     readme = value(f, "description"),
@@ -135,13 +145,17 @@ export async function submitItem(f: FormData) {
     )
       throw new Error("Public GitHub/GitLab HTTPS repository required");
     const [claimed] = await db
-      .update(records)
-      .set({ status: "used", owner: u.id })
+      .update(inviteCodes)
+      .set({ usedBy: u.id, usedAt: new Date() })
       .where(
         and(
-          eq(records.type, "invite"),
-          eq(records.id, hashKey(invite)),
-          eq(records.status, "unused"),
+          eq(inviteCodes.codeHash, hashKey(invite)),
+          isNull(inviteCodes.usedAt),
+          eq(inviteCodes.revoked, false),
+          or(
+            isNull(inviteCodes.expiresAt),
+            gt(inviteCodes.expiresAt, new Date()),
+          ),
         ),
       )
       .returning();
@@ -151,23 +165,26 @@ export async function submitItem(f: FormData) {
       deployment = await deployProvider().deploy(input);
     } catch {
       await db
-        .update(records)
-        .set({ status: "unused", owner: null })
-        .where(eq(records.id, claimed.id));
+        .update(inviteCodes)
+        .set({ usedBy: null, usedAt: null })
+        .where(eq(inviteCodes.id, claimed.id));
       throw new Error("Deploy request failed");
     }
-    await db.insert(records).values({
+    deploymentRecord = {
       id,
-      type: "deployment",
-      owner: u.id,
-      status: deployment.status,
-      data: {
-        ...input,
-        ...deployment,
-        title,
-        timeline: [{ status: deployment.status, at: new Date().toISOString() }],
-      },
-    });
+      itemId: id,
+      createdBy: u.id,
+      provider: deployment.uuid ? "coolify" : "manual",
+      source: input.image ? "docker" : "git",
+      repoUrl: input.repo,
+      image: input.image,
+      branch: input.branch,
+      port: input.port,
+      dockerfilePath: input.dockerfile,
+      status: deployment.status as "queued" | "pending_manual",
+      externalId: deployment.uuid,
+      liveUrl: deployment.url,
+    };
     url = deployment.url || "";
     metadata = { deploymentId: id };
   } else {
@@ -192,6 +209,17 @@ export async function submitItem(f: FormData) {
     metadata,
     dialects: f.getAll("dialects").map(String),
   });
+  if (deploymentRecord)
+    await db.transaction(async (tx) => {
+      await tx.insert(deployments).values(deploymentRecord!);
+      await tx
+        .insert(deploymentHistory)
+        .values({
+          id: randomUUID(),
+          deploymentId: id,
+          status: deploymentRecord!.status!,
+        });
+    });
   redirect(
     kind === "hosted"
       ? `/${formLang(f)}/deployments/${id}`
@@ -217,12 +245,14 @@ export async function interact(f: FormData) {
         .values({ id: lid, userId: u.id, itemId: id })
         .onConflictDoNothing();
   } else
-    await db.insert(records).values({
-      id: randomUUID(),
-      type: "report",
-      owner: u.id,
-      data: { itemId: id, reason: value(f, "reason") },
-    });
+    await db
+      .insert(reports)
+      .values({
+        id: randomUUID(),
+        createdBy: u.id,
+        itemId: id,
+        reason: value(f, "reason"),
+      });
   revalidatePath("/", "layout");
 }
 export async function createApiKey(f: FormData) {
@@ -254,12 +284,18 @@ export async function createOrg(f: FormData) {
     throw new Error("Slug required (maximum 60 characters)");
   if ((await db.select().from(users).where(eq(users.username, slug))).length)
     throw new Error("Organization slug is already a username");
-  await db.insert(records).values({
-    id: "org:" + slug,
-    type: "org",
-    owner: u.id,
-    status: "published",
-    data: { slug, title: value(f, "title"), members: [u.username] },
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(organizations)
+      .values({
+        id: "org:" + slug,
+        slug,
+        name: value(f, "title"),
+        createdBy: u.id,
+      });
+    await tx
+      .insert(organizationMembers)
+      .values({ organizationId: "org:" + slug, userId: u.id, role: "owner" });
   });
   redirect(`/${formLang(f)}/org/${slug}`);
 }
@@ -268,47 +304,47 @@ export async function manageMember(f: FormData) {
   if (!u) redirect(`/${formLang(f)}/login`);
   const [org] = await db
     .select()
-    .from(records)
-    .where(
-      and(eq(records.type, "org"), eq(records.id, "org:" + value(f, "slug"))),
-    );
-  if (!org || (org.owner !== u.id && u.role !== "admin"))
+    .from(organizations)
+    .where(eq(organizations.slug, value(f, "slug")))
+    .limit(1);
+  if (!org || (org.createdBy !== u.id && u.role !== "admin"))
     throw new Error("Forbidden");
-  const username = value(f, "username");
   const [member] = await db
     .select()
     .from(users)
-    .where(eq(users.username, username));
+    .where(eq(users.username, value(f, "username")))
+    .limit(1);
   if (!member) throw new Error("User not found");
-  const members = Array.isArray(org.data.members)
-    ? (org.data.members as string[])
-    : [];
-  if (username === u.username && value(f, "operation") === "remove")
+  if (member.id === org.createdBy && value(f, "operation") === "remove")
     throw new Error("Owner membership required");
-  await db
-    .update(records)
-    .set({
-      data: {
-        ...org.data,
-        members:
-          value(f, "operation") === "remove"
-            ? members.filter((m) => m !== username)
-            : Array.from(new Set([...members, username])),
-      },
-    })
-    .where(eq(records.id, org.id));
+  if (value(f, "operation") === "remove")
+    await db
+      .delete(organizationMembers)
+      .where(
+        and(
+          eq(organizationMembers.organizationId, org.id),
+          eq(organizationMembers.userId, member.id),
+        ),
+      );
+  else
+    await db
+      .insert(organizationMembers)
+      .values({ organizationId: org.id, userId: member.id, role: "member" })
+      .onConflictDoNothing();
   revalidatePath("/", "layout");
 }
 export async function generateInvite(f: FormData) {
   const u = await currentUser();
   if (u?.role !== "admin") throw new Error("Forbidden");
   const code = randomBytes(12).toString("hex");
-  await db.insert(records).values({
-    id: hashKey(code),
-    type: "invite",
-    status: "unused",
-    data: { label: value(f, "label") },
-  });
+  await db
+    .insert(inviteCodes)
+    .values({
+      id: randomUUID(),
+      codeHash: hashKey(code),
+      createdBy: u.id,
+      label: value(f, "label"),
+    });
   revalidatePath("/", "layout");
   return code;
 }
@@ -343,25 +379,19 @@ export async function adminAction(f: FormData) {
       throw new Error("Invalid URL");
     const [deployment] = await db
       .select()
-      .from(records)
-      .where(and(eq(records.id, id), eq(records.type, "deployment")));
+      .from(deployments)
+      .where(eq(deployments.id, id))
+      .limit(1);
     if (!deployment) throw new Error("Deployment not found");
-    await db
-      .update(records)
-      .set({
-        status: "running",
-        data: {
-          ...deployment.data,
-          url: url.href,
-          timeline: [
-            ...(Array.isArray(deployment.data.timeline)
-              ? deployment.data.timeline
-              : []),
-            { status: "running", at: new Date().toISOString() },
-          ],
-        },
-      })
-      .where(eq(records.id, id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(deployments)
+        .set({ status: "running", liveUrl: url.href, updatedAt: new Date() })
+        .where(eq(deployments.id, id));
+      await tx
+        .insert(deploymentHistory)
+        .values({ id: randomUUID(), deploymentId: id, status: "running" });
+    });
     const [item] = await db.select().from(items).where(eq(items.id, id));
     if (item)
       await db
@@ -369,14 +399,21 @@ export async function adminAction(f: FormData) {
         .set({ url: url.href, status: "published" })
         .where(eq(items.id, id));
   } else if (action === "moderate") {
-    await db
-      .update(records)
-      .set({ status: value(f, "status") })
-      .where(eq(records.id, id));
+    const type = value(f, "type");
+    if (type === "invite")
+      await db
+        .update(inviteCodes)
+        .set({ revoked: value(f, "status") === "revoked" })
+        .where(eq(inviteCodes.id, id));
+    else if (type === "report")
+      await db
+        .update(reports)
+        .set({ status: value(f, "status"), updatedAt: new Date() })
+        .where(eq(reports.id, id));
+    else throw new Error("Invalid moderation type");
   } else if (["article", "event", "event_source"].includes(action)) {
-    const table = action === "event_source" ? eventSources : records;
     const existing = id
-      ? (await db.select().from(table).where(eq(table.id, id)))[0]
+      ? (await contentList(action, { id, limit: 1 }))[0]
       : null;
     const data: Record<string, unknown> = { ...existing?.data };
     for (const key of [
@@ -407,19 +444,6 @@ export async function adminAction(f: FormData) {
       )
         throw new Error("Article title, slug, body and language required");
       data.slug = slugify(value(f, "slug"));
-      const duplicates = await db
-        .select()
-        .from(records)
-        .where(eq(records.type, "article"));
-      if (
-        duplicates.some(
-          (r) =>
-            r.id !== id &&
-            r.data.slug === data.slug &&
-            r.data.language === data.language,
-        )
-      )
-        throw new Error("Article slug already exists");
     }
     if (action === "event") {
       if (!Number.isFinite(Date.parse(String(data.start))))
@@ -442,19 +466,13 @@ export async function adminAction(f: FormData) {
       data.enabled = f.has("enabled");
       data.trusted = f.has("trusted");
     }
-    await db
-      .insert(table)
-      .values({
-        id: id || randomUUID(),
-        type: action,
-        owner: u.id,
-        status: value(f, "status") || "draft",
-        data,
-      })
-      .onConflictDoUpdate({
-        target: table.id,
-        set: { data, status: value(f, "status") || "draft" },
-      });
+    await saveContent(
+      action,
+      id || randomUUID(),
+      data,
+      value(f, "status") || "draft",
+      u.id,
+    );
   }
   revalidatePath("/", "layout");
 }

@@ -1,7 +1,14 @@
+import { saveContent } from "../lib/content";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
 import { db, sql } from "./index";
-import { users, items, records, eventSources } from "./schema";
+import {
+  users,
+  items,
+  articles as articleTable,
+  events,
+  eventSources,
+} from "./schema";
 import { normalizeArabic, slugify, hashKey } from "../lib/utils";
 import { fetchHF } from "../lib/network";
 import { articles, translations } from "./articles";
@@ -222,57 +229,79 @@ async function seed() {
       }),
     );
   }
-  for (const [n, a] of articles.entries())
-    await db
-      .insert(records)
-      .values({
-        id: "article:" + n,
-        type: "article",
-        status: "published",
-        data: { ...a, language: "ar", author: "فريق خدمات لغة الضاد" },
-      })
-      .onConflictDoNothing();
-  for (const a of translations)
-    await db
-      .insert(records)
-      .values({
-        id: "translation:" + a.index,
-        type: "article",
-        status: "published",
-        data: {
+  for (const [n, a] of articles.entries()) {
+    if (
+      !(
+        await db
+          .select({ id: articleTable.id })
+          .from(articleTable)
+          .where(
+            (await import("drizzle-orm")).eq(articleTable.id, "article:" + n),
+          )
+      ).length
+    )
+      await saveContent(
+        "article",
+        "article:" + n,
+        { ...a, language: "ar", author: "فريق خدمات لغة الضاد" },
+        "published",
+      );
+  }
+  for (const a of translations) {
+    if (
+      !(
+        await db
+          .select({ id: articleTable.id })
+          .from(articleTable)
+          .where(
+            (await import("drizzle-orm")).eq(
+              articleTable.id,
+              "translation:" + a.index,
+            ),
+          )
+      ).length
+    )
+      await saveContent(
+        "article",
+        "translation:" + a.index,
+        {
           ...a,
           language: "en",
           category: "Guides",
           author: "فريق خدمات لغة الضاد",
           translationOf: "article:" + a.index,
         },
-      })
-      .onConflictDoNothing();
+        "published",
+      );
+  }
   for (const s of sources)
     await db
       .insert(eventSources)
-      .values({ id: s.id, type: "event_source", status: "draft", data: s })
+      .values({
+        id: s.id,
+        name: s.id,
+        kind: s.format as "ical" | "jsonld",
+        url: s.url,
+        enabled: s.enabled,
+        trusted: s.trusted,
+        note: s.note,
+      })
       .onConflictDoNothing();
   await db
-    .insert(records)
+    .insert(events)
     .values({
       id: "example-event",
-      type: "event",
+      dedupeHash: "example-event",
+      title: "مثال توضيحي: ورشة أدوات اللغة العربية / Example workshop",
+      description:
+        "هذا مثال لعرض واجهة الفعاليات، وليس إعلانًا عن لقاء حقيقي. This is a UI example, not a real event or registration invitation.",
+      startsAt: new Date("2026-11-12T15:00:00Z"),
+      endsAt: new Date("2026-11-12T16:00:00Z"),
+      url: "https://example.com",
+      online: true,
+      type: "workshop",
+      isExample: true,
       status: "published",
-      data: {
-        title: "مثال توضيحي: ورشة أدوات اللغة العربية / Example workshop",
-        description:
-          "هذا مثال لعرض واجهة الفعاليات، وليس إعلانًا عن لقاء حقيقي. This is a UI example, not a real event or registration invitation.",
-        start: "2026-11-12T15:00:00Z",
-        end: "2026-11-12T16:00:00Z",
-        url: "https://example.com",
-        city: "",
-        country: "",
-        online: true,
-        eventType: "workshop",
-        isExample: true,
-        imported: false,
-      },
     })
     .onConflictDoNothing();
   console.log(

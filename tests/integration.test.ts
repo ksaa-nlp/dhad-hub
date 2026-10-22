@@ -5,6 +5,7 @@ import { db, sql } from "../src/db";
 import { users, apiKeys } from "../src/db/schema";
 import { hashKey, newKey } from "../src/lib/utils";
 import { authenticateKey, rateLimit } from "../src/lib/api-keys";
+import { publicContent } from "../src/lib/content";
 import { hubSearch } from "../src/lib/queries";
 import { eq } from "drizzle-orm";
 const enabled = Boolean(process.env.DATABASE_URL);
@@ -27,6 +28,23 @@ describe.skipIf(!enabled)("Postgres integration", () => {
       await sql`select count(*)::int as n from items where id='tool:Mishkal'`;
     expect(r.n).toBe(1);
   }, 360000);
+  it("filters and paginates typed articles and events in SQL", async () => {
+    const ar = await publicContent("article", { language: "ar", limit: 1 });
+    const next = await publicContent("article", {
+      language: "ar",
+      limit: 1,
+      offset: 1,
+    });
+    expect(ar).toHaveLength(1);
+    expect(ar[0].data.language).toBe("ar");
+    expect(next[0].id).not.toBe(ar[0].id);
+    expect(await publicContent("event", { from: "2099-01-01" })).toHaveLength(
+      0,
+    );
+    expect(
+      (await publicContent("event", { id: "example-event" }))[0].data.isExample,
+    ).toBe(true);
+  });
   it("authenticates hash and rejects wrong/revoked keys", async () => {
     await db.insert(users).values({
       id: uid,
@@ -56,6 +74,22 @@ describe.skipIf(!enabled)("Postgres integration", () => {
       results.find((x) => !x.allowed)?.headers["X-RateLimit-Remaining"],
     ).toBe("0");
     vi.unstubAllEnvs();
+  });
+  it("real article routes expose translated canonical and hreflang metadata", async () => {
+    const { routeMetadata: generateMetadata } =
+      await import("../src/lib/metadata");
+    const meta = await generateMetadata({
+      params: Promise.resolve({
+        lang: "ar",
+        path: ["articles", "مدخل-إلى-معالجة-اللغة-العربية"],
+      }),
+      searchParams: Promise.resolve({}),
+    });
+    expect(String(meta.alternates?.canonical)).toContain(
+      encodeURIComponent("مدخل-إلى-معالجة-اللغة-العربية"),
+    );
+    expect(String(meta.alternates?.languages?.en)).toContain("/en/articles/");
+    expect(meta.openGraph).toHaveProperty("type", "article");
   });
   it("sitemap contains only public URLs", async () => {
     const { default: sitemap } = await import("../src/app/sitemap");

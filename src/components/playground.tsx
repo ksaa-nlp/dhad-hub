@@ -1,7 +1,13 @@
 "use client";
 import { useState } from "react";
-export function Playground({ lang }: { lang: string }) {
-  const [skill, setSkill] = useState("summarize"),
+export function Playground({
+  lang,
+  initialSkill = "summarize",
+}: {
+  lang: string;
+  initialSkill?: string;
+}) {
+  const [skill, setSkill] = useState(initialSkill),
     [text, setText] = useState(
       "تتيح الأدوات المفتوحة للباحثين والمطورين التعاون في بناء تقنيات تخدم اللغة العربية وتنوع لهجاتها.",
     ),

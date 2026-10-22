@@ -3,7 +3,19 @@ import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
 import { db, sql } from "../src/db";
-import { users, items, records, apiKeys, likes } from "../src/db/schema";
+import {
+  users,
+  items,
+  events,
+  deployments,
+  organizations,
+  inviteCodes,
+  articles,
+  reports,
+  apiKeys,
+  likes,
+} from "../src/db/schema";
+import { contentList } from "../src/lib/content";
 import { eq } from "drizzle-orm";
 const id = "smoke-" + randomUUID(),
   email = id + "@example.invalid",
@@ -31,6 +43,11 @@ try {
     "/en/docs/api",
     "/ar/privacy",
     "/ar/org/missing",
+    "/en/skills/translate",
+    "/en/skills/missing",
+    "/ar/hub/missing",
+    "/ar/docs/missing",
+    "/ar/admin/missing",
   ]) {
     const r = await page.goto("http://localhost:3210" + route, {
       waitUntil: "networkidle",
@@ -221,11 +238,7 @@ try {
   await editor.locator("select[name=status]").selectOption("published");
   await editor.locator("button").click();
   await page.waitForTimeout(300);
-  const [event] = await db
-    .select()
-    .from(records)
-    .where(eq(records.owner, id))
-    .then((rows) => rows.filter((r) => r.type === "event"));
+  const [event] = await contentList("event", { owner: id, limit: 1 });
   await page.goto("http://localhost:3210/ar/events/" + event.id);
   await page.getByText("مثال توضيحي / Example", { exact: true }).waitFor();
   checks++;
@@ -237,11 +250,7 @@ try {
   await deployment.locator("input[name=url]").fill("https://example.com");
   await deployment.locator("button").click();
   await page.waitForTimeout(300);
-  const [dep] = await db
-    .select()
-    .from(records)
-    .where(eq(records.owner, id))
-    .then((rows) => rows.filter((r) => r.type === "deployment"));
+  const [dep] = await contentList("deployment", { owner: id, limit: 1 });
   if (dep.status !== "running" || dep.data.url !== "https://example.com/")
     throw new Error("Manual deployment update failed");
   checks++;
@@ -268,7 +277,12 @@ try {
   await db.delete(apiKeys).where(eq(apiKeys.userId, id));
   await db.delete(items).where(eq(items.owner, id + "-org"));
   await db.delete(items).where(eq(items.owner, id));
-  await db.delete(records).where(eq(records.owner, id));
+  await db.delete(reports).where(eq(reports.createdBy, id));
+  await db.delete(events).where(eq(events.createdBy, id));
+  await db.delete(articles).where(eq(articles.createdBy, id));
+  await db.delete(deployments).where(eq(deployments.createdBy, id));
+  await db.delete(organizations).where(eq(organizations.createdBy, id));
+  await db.delete(inviteCodes).where(eq(inviteCodes.createdBy, id));
   await db.delete(users).where(eq(users.id, id));
   await sql.end();
 }

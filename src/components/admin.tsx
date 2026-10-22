@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { SecretCreate } from "./secret-create";
-import { db } from "@/db";
-import { users, items, records, eventSources } from "@/db/schema";
+import { notFound } from "next/navigation";
+import { contentList, offsetFor } from "@/lib/content";
+import { db, sql } from "@/db";
+import { users, items } from "@/db/schema";
 import { adminAction } from "@/app/actions";
 const Input = ({
   name,
@@ -27,12 +29,31 @@ export async function Admin({
   tab: string;
   query: Record<string, string | undefined>;
 }) {
-  const allUsers = await db.select().from(users),
-    allItems = await db.select().from(items),
-    all = [
-      ...(await db.select().from(records)),
-      ...(await db.select().from(eventSources)),
-    ];
+  if (
+    ![
+      "dashboard",
+      "users",
+      "items",
+      "reports",
+      "deployments",
+      "invites",
+      "events",
+      "sources",
+      "articles",
+    ].includes(tab)
+  )
+    notFound();
+  const offset = offsetFor(query.page);
+  const allUsers =
+    tab === "users"
+      ? await db.select().from(users).limit(24).offset(offset)
+      : [];
+  const allItems =
+    tab === "items"
+      ? await db.select().from(items).limit(24).offset(offset)
+      : [];
+  const [counts] =
+    await sql`select (select count(*) from users)::int users,(select count(*) from items)::int items,(select count(*) from items where status='pending_review')::int pending,(select count(*) from deployments where status='pending_manual')::int manual`;
   const type = (
     {
       events: "event",
@@ -43,7 +64,10 @@ export async function Admin({
       invites: "invite",
     } as Record<string, string>
   )[tab];
-  const list = all.filter((x) => x.type === type);
+  const list = await contentList(type, { page: query.page });
+  const articleOptions = ["articles", "events", "sources"].includes(tab)
+    ? await contentList("article", { limit: 1000 })
+    : [];
   return (
     <div className="wrap page">
       <h1>الإدارة / Admin</h1>
@@ -67,18 +91,10 @@ export async function Admin({
       {tab === "dashboard" && (
         <div className="stat-grid">
           {[
-            ["Users", allUsers.length],
-            ["Items", allItems.length],
-            [
-              "Pending review",
-              allItems.filter((i) => i.status === "pending_review").length,
-            ],
-            [
-              "Manual deployments",
-              all.filter(
-                (r) => r.type === "deployment" && r.status === "pending_manual",
-              ).length,
-            ],
+            ["Users", counts.users],
+            ["Items", counts.items],
+            ["Pending review", counts.pending],
+            ["Manual deployments", counts.manual],
           ].map(([label, n]) => (
             <div className="panel" key={label}>
               <strong>{n}</strong>
@@ -163,11 +179,7 @@ export async function Admin({
         ))}
       {tab === "invites" && <SecretCreate invite />}
       {["articles", "events", "sources"].includes(tab) && (
-        <Editor
-          type={type}
-          lang={lang}
-          articles={all.filter((r) => r.type === "article")}
-        />
+        <Editor type={type} lang={lang} articles={articleOptions} />
       )}{" "}
       {list.map((r) => (
         <details className="panel admin-row" key={r.id}>
@@ -180,7 +192,7 @@ export async function Admin({
               type={r.type}
               lang={lang}
               record={r}
-              articles={all.filter((r) => r.type === "article")}
+              articles={articleOptions}
             />
           ) : (
             <>
@@ -196,6 +208,7 @@ export async function Admin({
                 <form className="stack" action={adminAction}>
                   <input name="action" type="hidden" value="moderate" />
                   <input name="id" type="hidden" value={r.id} />
+                  <input name="type" type="hidden" value={r.type} />
                   <select name="status" defaultValue={r.status}>
                     {[
                       "pending",
@@ -215,6 +228,12 @@ export async function Admin({
           )}
         </details>
       ))}
+      <nav className="tabs">
+        <Link href={`?page=${Math.max(1, Number(query.page || 1) - 1)}`}>
+          Previous / السابق
+        </Link>
+        <Link href={`?page=${Number(query.page || 1) + 1}`}>Next / التالي</Link>
+      </nav>
     </div>
   );
 }

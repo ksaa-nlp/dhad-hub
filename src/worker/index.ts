@@ -1,6 +1,14 @@
+import { writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { db, sql } from "../db";
-import { records, eventSources } from "../db/schema";
-import { eq, and } from "drizzle-orm";
+import {
+  events,
+  eventSources,
+  deployments,
+  deploymentHistory,
+  items,
+} from "../db/schema";
+import { eq, or, inArray, asc } from "drizzle-orm";
 import {
   politeFetch,
   parseRSS,
@@ -11,74 +19,87 @@ import {
 } from "./aggregator";
 import { deployProvider } from "../lib/deploy/provider";
 export async function aggregate() {
-  const sources = await db.select().from(eventSources);
-  for (const s of sources.filter((s) => s.data.enabled).slice(0, 20)) {
+  const sources = await db
+    .select()
+    .from(eventSources)
+    .where(eq(eventSources.enabled, true))
+    .orderBy(asc(eventSources.lastRunAt))
+    .limit(20);
+  for (const s of sources) {
     try {
       const headers: Record<string, string> = {};
-      if (s.data.etag) headers["If-None-Match"] = String(s.data.etag);
-      if (s.data.modified)
-        headers["If-Modified-Since"] = String(s.data.modified);
-      const r = await politeFetch(String(s.data.url), headers);
-      if (r.status === 304) continue;
+      if (s.etag) headers["If-None-Match"] = s.etag;
+      if (s.lastModified) headers["If-Modified-Since"] = s.lastModified;
+      const r = await politeFetch(s.url, headers);
+      if (r.status === 304) {
+        await db
+          .update(eventSources)
+          .set({ lastRunAt: new Date(), lastStatus: "304" })
+          .where(eq(eventSources.id, s.id));
+        continue;
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const body = (await r.text()).slice(0, 2000000);
-      const events = (
-        s.data.format === "rss"
+      const parsed = (
+        s.kind === "rss"
           ? parseRSS
-          : s.data.format === "ical"
+          : s.kind === "ical"
             ? parseICal
             : parseJSONLD
-      )(body).filter(relevant);
-      for (const event of events.slice(0, 100)) {
-        if (!Number.isFinite(Date.parse(event.start))) continue;
-        const id = dedupe(event);
-        const existing = await db
-          .select()
-          .from(records)
-          .where(eq(records.type, "event"));
-        if (
-          existing.some(
-            (x) => x.id === id || (event.url && x.data.url === event.url),
+      )(body)
+        .filter(relevant)
+        .slice(0, 100);
+      for (const e of parsed) {
+        if (!Number.isFinite(Date.parse(e.start))) continue;
+        const hash = dedupe(e);
+        const [existing] = await db
+          .select({ id: events.id })
+          .from(events)
+          .where(
+            or(
+              eq(events.dedupeHash, hash),
+              ...(e.url ? [eq(events.url, e.url)] : []),
+            ),
           )
-        )
-          continue;
+          .limit(1);
+        if (existing) continue;
         await db
-          .insert(records)
+          .insert(events)
           .values({
-            id,
-            type: "event",
-            status: s.data.trusted ? "published" : "pending",
-            data: {
-              ...event,
-              url: event.url || String(s.data.url),
-              sourceUrl: String(s.data.url),
-              imported: true,
-              isExample: false,
-              sourceId: s.id,
-            },
+            id: hash,
+            dedupeHash: hash,
+            title: e.title,
+            description: e.description,
+            type: e.type || "conference",
+            startsAt: new Date(e.start),
+            endsAt: e.end ? new Date(e.end) : null,
+            url: e.url || s.url,
+            city: e.city,
+            country: e.country || "",
+            online: e.online || false,
+            sourceId: s.id,
+            sourceUrl: s.url,
+            imported: true,
+            status: s.trusted ? "published" : "pending",
           })
           .onConflictDoNothing();
       }
       await db
         .update(eventSources)
         .set({
-          data: {
-            ...s.data,
-            etag: r.headers.get("etag"),
-            modified: r.headers.get("last-modified"),
-            lastChecked: new Date().toISOString(),
-            error: null,
-          },
+          etag: r.headers.get("etag"),
+          lastModified: r.headers.get("last-modified"),
+          lastRunAt: new Date(),
+          lastStatus: "200",
+          updatedAt: new Date(),
         })
         .where(eq(eventSources.id, s.id));
     } catch (e) {
       await db
         .update(eventSources)
         .set({
-          data: {
-            ...s.data,
-            error: e instanceof Error ? e.message : "Fetch failed",
-          },
+          lastRunAt: new Date(),
+          lastStatus: e instanceof Error ? e.message : "Fetch failed",
         })
         .where(eq(eventSources.id, s.id));
     }
@@ -87,34 +108,29 @@ export async function aggregate() {
 async function poll() {
   const rows = await db
     .select()
-    .from(records)
-    .where(eq(records.type, "deployment"));
-  for (const row of rows.filter((r) =>
-    ["queued", "building"].includes(r.status),
-  )) {
+    .from(deployments)
+    .where(inArray(deployments.status, ["queued", "building"]))
+    .limit(100);
+  for (const row of rows) {
     try {
-      const status = await deployProvider().status(String(row.data.uuid));
+      const status = (await deployProvider().status(
+        row.externalId || "",
+      )) as typeof row.status;
       if (status !== row.status)
-        await db
-          .update(records)
-          .set({
-            status,
-            data: {
-              ...row.data,
-              timeline: [
-                ...(Array.isArray(row.data.timeline) ? row.data.timeline : []),
-                { status, at: new Date().toISOString() },
-              ],
-            },
-          })
-          .where(eq(records.id, row.id));
-      if (status === "running" && row.data.url) {
-        const { items } = await import("../db/schema");
+        await db.transaction(async (tx) => {
+          await tx
+            .update(deployments)
+            .set({ status, updatedAt: new Date() })
+            .where(eq(deployments.id, row.id));
+          await tx
+            .insert(deploymentHistory)
+            .values({ id: randomUUID(), deploymentId: row.id, status });
+        });
+      if (status === "running" && row.liveUrl)
         await db
           .update(items)
-          .set({ url: String(row.data.url) })
-          .where(eq(items.id, row.id));
-      }
+          .set({ url: row.liveUrl })
+          .where(eq(items.id, row.itemId));
     } catch {}
   }
 }
@@ -128,6 +144,7 @@ async function main() {
         (Number(process.env.EVENTS_CRON_EVERY_HOURS) || 6) * 3600000;
     }
     await poll();
+    await writeFile("/tmp/dhad-worker-health", String(Date.now()));
     await sql`delete from rate_limits where expires_at < now()`;
     if (process.argv.includes("--once")) break;
     await new Promise((r) => setTimeout(r, 60000));

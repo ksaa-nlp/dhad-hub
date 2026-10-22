@@ -12,7 +12,10 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "worker": "tsx src/worker/index.ts",
-    "aggregate:once": "tsx src/worker/index.ts --once"
+    "aggregate:once": "tsx src/worker/index.ts --once",
+    "format": "prettier --write src tests scripts",
+    "format:check": "prettier --check src tests scripts",
+    "ops:validate": "tsx scripts/validate-compose.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.2.7",
