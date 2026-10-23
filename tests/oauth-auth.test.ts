@@ -226,6 +226,17 @@ it("configures Apple with state and nonce checks and form_post, and Google with 
     "nonce",
   ]);
 });
+it("verifies Google's token-endpoint response through [customFetch]", () => {
+  const google = (
+    config().providers as unknown as {
+      id: string;
+      options?: Record<symbol, unknown>;
+    }[]
+  ).find((p) => p.id === "google")!;
+  expect(typeof google.options?.[Symbol.for("auth.js.custom-fetch")]).toBe(
+    "function",
+  );
+});
 it("deletes the link cookie only after a successful confirmation", async () => {
   const authorize = (
     config().providers as unknown as {

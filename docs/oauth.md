@@ -24,7 +24,7 @@ Create a Sign in with Apple key, recording its key ID and team ID and securely s
 
 ## Security model
 
-Google uses PKCE, state, and nonce. Apple uses its supported state and nonce checks and `response_mode=form_post`. On HTTPS, only the three Auth.js check cookies use SameSite=None and Secure; session cookie defaults remain intact. The language cookie also survives Apple's cross-site callback. Pending confirmation tokens are random, HttpOnly cookies; only their SHA-256 hashes are stored, for ten minutes.
+Google uses PKCE, state, and nonce. Apple uses its supported state and nonce checks and `response_mode=form_post`. On HTTPS, only the three Auth.js check cookies and the `callback-url` cookie use SameSite=None and Secure (so a sign-in started from `/en` returns to `/en`); session cookie defaults remain intact. The language cookie also survives Apple's cross-site callback. Apple does not document PKCE, so it is not required for Apple: its nonce, id_token signature (Apple JWKS, `iss`/`aud`/`exp`) and state are all verified, the id_token in the `signIn` callback. Pending confirmation tokens are random, HttpOnly cookies; only their SHA-256 hashes are stored, for ten minutes.
 
 The installed Auth.js beta.30 calls oauth4webapi's `processAuthorizationCodeResponse` and `getValidatedIdTokenClaims`, checking issuer, audience, timestamps, and expected nonce. This installed path does **not** explicitly call oauth4webapi's application-level signature validator. Our provider fetch wrapper therefore also verifies the ID token's RS256 signature against the provider's HTTPS JWKS, issuer, audience, and expiry using `jose`, before Auth.js handles the claims. No decoded-but-unverified token reaches account resolution.
 
