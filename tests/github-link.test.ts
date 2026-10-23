@@ -13,6 +13,8 @@ import {
   verifiedGithubEmail,
 } from "../src/lib/github-link";
 
+// Pre-auth browser nonce (set by githubLogin before the redirect to GitHub).
+const preauth = randomBytes(32).toString("hex");
 const email = (address: string, verified = true, primary = true) => ({
   email: address,
   verified,
@@ -92,7 +94,12 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       email("new@example.invalid"),
       email(user.email.toLowerCase(), true, false),
     ]);
-    const result = await beginGithubLink(prefix + "pending", "oauth-token");
+    const result = await beginGithubLink(
+      prefix + "pending",
+      "oauth-token",
+      undefined,
+      preauth,
+    );
     expect(result.kind).toBe("pending");
     expect(result).not.toHaveProperty("user");
     expect(
@@ -138,10 +145,46 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       await confirmGithubLink(result.token, result.binding, password),
     ).toBeNull();
   });
+  it("binds the link to the pre-auth browser nonce of the browser that started the flow", async () => {
+    const user = await local();
+    mockEmails([email(user.email)]);
+    for (const binding of [undefined, "", "not-hex", preauth.slice(1)])
+      expect(
+        (await beginGithubLink(prefix + "nonce", "token", undefined, binding))
+          .kind,
+      ).toBe("reject");
+    expect(
+      await db
+        .select()
+        .from(githubLinks)
+        .where(eq(githubLinks.userId, user.id)),
+    ).toHaveLength(0);
+    const result = await beginGithubLink(
+      prefix + "nonce",
+      "token",
+      undefined,
+      preauth,
+    );
+    if (result.kind !== "pending") throw new Error("Expected pending");
+    expect(result.binding).toBe(preauth);
+    const otherBrowser = randomBytes(32).toString("hex");
+    expect(
+      await confirmGithubLink(result.token, otherBrowser, password),
+    ).toBeNull();
+    expect(await confirmGithubLink(result.token, "", password)).toBeNull();
+    expect((await confirmGithubLink(result.token, preauth, password))?.id).toBe(
+      user.id,
+    );
+  });
   it("rejects expired tokens", async () => {
     const user = await local();
     mockEmails([email(user.email)]);
-    const result = await beginGithubLink(prefix + "expired", "token");
+    const result = await beginGithubLink(
+      prefix + "expired",
+      "token",
+      undefined,
+      preauth,
+    );
     if (result.kind !== "pending") throw new Error("Expected pending");
     await db
       .update(githubLinks)
@@ -155,7 +198,12 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
     vi.stubEnv("RATE_LIMIT_PER_MINUTE", "1");
     const user = await local();
     mockEmails([email(user.email)]);
-    const result = await beginGithubLink(prefix + "limited", "token");
+    const result = await beginGithubLink(
+      prefix + "limited",
+      "token",
+      undefined,
+      preauth,
+    );
     if (result.kind !== "pending") throw new Error("Expected pending");
     expect(
       await confirmGithubLink(result.token, result.binding, "wrong"),
@@ -167,12 +215,26 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
   it("never links or creates with unverified email", async () => {
     const user = await local();
     mockEmails([email(user.email, false)]);
-    expect((await beginGithubLink(prefix + "unverified", "token")).kind).toBe(
-      "reject",
-    );
+    expect(
+      (
+        await beginGithubLink(
+          prefix + "unverified",
+          "token",
+          undefined,
+          preauth,
+        )
+      ).kind,
+    ).toBe("reject");
     mockEmails([email(prefix + "new@example.invalid", false)]);
     expect(
-      (await beginGithubLink(prefix + "unverified-new", "token")).kind,
+      (
+        await beginGithubLink(
+          prefix + "unverified-new",
+          "token",
+          undefined,
+          preauth,
+        )
+      ).kind,
     ).toBe("reject");
     expect(
       await db
@@ -205,6 +267,7 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       prefix + "created",
       "token",
       "New user",
+      preauth,
     );
     expect(result.kind).toBe("signin");
     if (result.kind !== "signin") throw new Error("Expected sign-in");
@@ -215,21 +278,28 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
   it("rejects disabled and already linked email matches", async () => {
     const user = await local({ disabled: true });
     mockEmails([email(user.email)]);
-    expect((await beginGithubLink(prefix + "disabled", "token")).kind).toBe(
-      "reject",
-    );
+    expect(
+      (await beginGithubLink(prefix + "disabled", "token", undefined, preauth))
+        .kind,
+    ).toBe("reject");
     await db
       .update(users)
       .set({ disabled: false, githubId: prefix + "other" })
       .where(eq(users.id, user.id));
-    expect((await beginGithubLink(prefix + "different", "token")).kind).toBe(
-      "reject",
-    );
+    expect(
+      (await beginGithubLink(prefix + "different", "token", undefined, preauth))
+        .kind,
+    ).toBe("reject");
   });
   it("consumes a pending token only once under concurrent confirmations", async () => {
     const user = await local();
     mockEmails([email(user.email)]);
-    const result = await beginGithubLink(prefix + "concurrent", "token");
+    const result = await beginGithubLink(
+      prefix + "concurrent",
+      "token",
+      undefined,
+      preauth,
+    );
     if (result.kind !== "pending") throw new Error("Expected pending");
     const results = await Promise.all([
       confirmGithubLink(result.token, result.binding, password),
@@ -240,7 +310,12 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
   async function pendingFor(suffix: string) {
     const user = await local();
     mockEmails([email(user.email)]);
-    const result = await beginGithubLink(prefix + suffix, "token");
+    const result = await beginGithubLink(
+      prefix + suffix,
+      "token",
+      undefined,
+      preauth,
+    );
     if (result.kind !== "pending") throw new Error("Expected pending");
     const [row] = await db
       .select()
@@ -293,7 +368,12 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       email(prefix + "attacker@example.invalid"),
       email(user.email, false, false),
     ]);
-    const result = await beginGithubLink(prefix + "unverified-secondary", "t");
+    const result = await beginGithubLink(
+      prefix + "unverified-secondary",
+      "t",
+      undefined,
+      preauth,
+    );
     expect(result.kind).toBe("signin");
     if (result.kind !== "signin") throw new Error("Expected sign-in");
     ids.push(result.user.id);
@@ -407,7 +487,9 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         return { ok: true, json: async () => [email(created)] };
       }),
     );
-    expect((await beginGithubLink(githubId, "token")).kind).toBe("reject");
+    expect(
+      (await beginGithubLink(githubId, "token", undefined, preauth)).kind,
+    ).toBe("reject");
     expect(
       await db.select().from(users).where(eq(users.email, created)),
     ).toHaveLength(0);
@@ -450,7 +532,12 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         email(prefix + "other@example.invalid", true, false),
         email(user.email.toUpperCase()),
       ]);
-      const result = await beginGithubLink(prefix + "legacy", "token");
+      const result = await beginGithubLink(
+        prefix + "legacy",
+        "token",
+        undefined,
+        preauth,
+      );
       expect(result.kind).toBe("signin");
       expect(result.kind === "signin" && result.user.id).toBe(user.id);
       expect(
@@ -465,9 +552,16 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       ).toHaveLength(0);
       // One-time: a different GitHub account with the same email cannot take it over.
       mockEmails([email(user.email)]);
-      expect((await beginGithubLink(prefix + "legacy-2", "token")).kind).toBe(
-        "reject",
-      );
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-2",
+            "token",
+            undefined,
+            preauth,
+          )
+        ).kind,
+      ).toBe("reject");
       // The linked GitHub id keeps signing in by id.
       expect((await beginGithubLink(prefix + "legacy")).kind).toBe("signin");
     });
@@ -477,9 +571,16 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         email(prefix + "primary@example.invalid"),
         email(user.email, true, false),
       ]);
-      expect((await beginGithubLink(prefix + "legacy-sec", "token")).kind).toBe(
-        "pending",
-      );
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-sec",
+            "token",
+            undefined,
+            preauth,
+          )
+        ).kind,
+      ).toBe("pending");
       expect(
         (await db.select().from(users).where(eq(users.id, user.id)))[0]
           .githubId,
@@ -488,9 +589,16 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
     it("never links when the primary email is unverified", async () => {
       const user = await legacy();
       mockEmails([email(user.email, false, true)]);
-      expect((await beginGithubLink(prefix + "legacy-unv", "token")).kind).toBe(
-        "reject",
-      );
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-unv",
+            "token",
+            undefined,
+            preauth,
+          )
+        ).kind,
+      ).toBe("reject");
       expect(
         (await db.select().from(users).where(eq(users.id, user.id)))[0]
           .githubId,
@@ -508,9 +616,10 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       mockEmails([
         email(prefix + "reg-" + id.slice(0, 8) + "@example.invalid"),
       ]);
-      expect((await beginGithubLink(prefix + "reg", "token")).kind).toBe(
-        "pending",
-      );
+      expect(
+        (await beginGithubLink(prefix + "reg", "token", undefined, preauth))
+          .kind,
+      ).toBe("pending");
     });
     it("does not trust an unverified primary even if the address is listed again as verified", async () => {
       const user = await legacy();
@@ -518,9 +627,16 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         email(user.email, false, true),
         email(user.email, true, false),
       ]);
-      expect((await beginGithubLink(prefix + "legacy-dup", "token")).kind).toBe(
-        "pending",
-      );
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-dup",
+            "token",
+            undefined,
+            preauth,
+          )
+        ).kind,
+      ).toBe("pending");
       expect(
         (await db.select().from(users).where(eq(users.id, user.id)))[0]
           .githubId,
@@ -554,8 +670,14 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         }) as unknown as typeof db.update);
         try {
           expect(
-            (await beginGithubLink(prefix + "legacy-race-" + label, "token"))
-              .kind,
+            (
+              await beginGithubLink(
+                prefix + "legacy-race-" + label,
+                "token",
+                undefined,
+                preauth,
+              )
+            ).kind,
           ).toBe("reject");
         } finally {
           spy.mockRestore();
@@ -569,9 +691,16 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
     it("rejects disabled legacy accounts", async () => {
       const user = await legacy({ disabled: true });
       mockEmails([email(user.email)]);
-      expect((await beginGithubLink(prefix + "legacy-off", "token")).kind).toBe(
-        "reject",
-      );
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-off",
+            "token",
+            undefined,
+            preauth,
+          )
+        ).kind,
+      ).toBe("reject");
       expect(
         (await db.select().from(users).where(eq(users.id, user.id)))[0]
           .githubId,
