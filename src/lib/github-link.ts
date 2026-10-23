@@ -7,8 +7,28 @@ import { rateLimit } from "./api-keys";
 import { slugify } from "./utils";
 
 export const githubLinkCookie = "dhad-github-link";
-const tokenHash = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
+// Second HttpOnly cookie set in the same OAuth callback response. The stored
+// hash covers both values, so the link cookie alone is useless in another
+// browser: it only works next to the pre-auth binding nonce it was issued with.
+export const githubLinkBindingCookie = "dhad-github-link-bind";
+export const githubLinkTtlMs = 600000;
+const opaque = /^[a-f0-9]{64}$/;
+const tokenHash = (token: string, binding: string) =>
+  createHash("sha256").update(`${token}.${binding}`).digest("hex");
+// Accounts created by the pre-provider-id GitHub flow (before github_id
+// existed) got `slug + "-" + id.slice(0, 6)` as an immutable username, a
+// random UUIDv4 id and a random password nobody knows. Registration chooses the
+// username before the server generates the id, so a self-registered account
+// matches this only by chance (1 in 16^6) and cannot choose to.
+const uuidV4 =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+export function createdByLegacyGithub(user: { id: string; username: string }) {
+  return (
+    uuidV4.test(user.id) &&
+    user.username.length > 7 &&
+    user.username.endsWith("-" + user.id.slice(0, 6))
+  );
+}
 type GithubEmail = { email: string; verified: boolean; primary: boolean };
 export function verifiedGithubEmail(emails: GithubEmail[]) {
   const verified = emails.filter(
@@ -71,14 +91,44 @@ export async function beginGithubLink(
     .where(sql`lower(${users.email}) in ${verified}`);
   if (githubDecision(false, true, Boolean(local)) === "pending") {
     if (local.disabled || local.githubId) return { kind: "reject" } as const;
+    const primary = emails.find(
+      (e: GithubEmail) =>
+        e.primary === true &&
+        e.verified === true &&
+        typeof e.email === "string",
+    );
+    if (
+      primary &&
+      primary.email.toLowerCase() === local.email.toLowerCase() &&
+      createdByLegacyGithub(local)
+    ) {
+      // One-time upgrade of an account the old GitHub flow created: it has no
+      // usable password, so a password prompt would lock it out. Requires the
+      // GitHub *primary* email to be verified and equal to the account email.
+      const [linked] = await db
+        .update(users)
+        .set({ githubId })
+        .where(
+          and(
+            eq(users.id, local.id),
+            isNull(users.githubId),
+            eq(users.disabled, false),
+          ),
+        )
+        .returning();
+      return linked
+        ? ({ kind: "signin", user: linked } as const)
+        : ({ kind: "reject" } as const);
+    }
     const token = randomBytes(32).toString("hex");
+    const binding = randomBytes(32).toString("hex");
     await db.insert(githubLinks).values({
-      tokenHash: tokenHash(token),
+      tokenHash: tokenHash(token, binding),
       userId: local.id,
       githubId,
-      expiresAt: new Date(Date.now() + 600000),
+      expiresAt: new Date(Date.now() + githubLinkTtlMs),
     });
-    return { kind: "pending", token } as const;
+    return { kind: "pending", token, binding } as const;
   }
   const id = randomUUID();
   const [created] = await db
@@ -98,10 +148,18 @@ export async function beginGithubLink(
     ? ({ kind: "signin", user: created } as const)
     : ({ kind: "reject" } as const);
 }
-export async function confirmGithubLink(token: string, password: string) {
-  if (!/^[a-f0-9]{64}$/.test(token) || Buffer.byteLength(password, "utf8") > 72)
+export async function confirmGithubLink(
+  token: string,
+  binding: string,
+  password: string,
+) {
+  if (
+    !opaque.test(token) ||
+    !opaque.test(binding) ||
+    Buffer.byteLength(password, "utf8") > 72
+  )
     return null;
-  const digest = tokenHash(token);
+  const digest = tokenHash(token, binding);
   const [pending] = await db
     .select()
     .from(githubLinks)

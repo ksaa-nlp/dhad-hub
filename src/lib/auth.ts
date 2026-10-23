@@ -6,7 +6,9 @@ import { cookies, headers } from "next/headers";
 import {
   beginGithubLink,
   confirmGithubLink,
+  githubLinkBindingCookie,
   githubLinkCookie,
+  githubLinkTtlMs,
 } from "./github-link";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
@@ -39,10 +41,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => ({
         try {
           const user = await confirmGithubLink(
             jar.get(githubLinkCookie)?.value || "",
+            jar.get(githubLinkBindingCookie)?.value || "",
             String(c.password || ""),
           );
           if (!user) return null;
           jar.delete(githubLinkCookie);
+          jar.delete(githubLinkBindingCookie);
           return { id: user.id, email: user.email, name: user.username };
         } catch {
           return null;
@@ -70,10 +74,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => ({
           if (result.kind === "pending") {
             const jar = await cookies();
             const h = await headers();
-            jar.set(githubLinkCookie, result.token, {
+            const options = {
               httpOnly: true,
               sameSite: "lax",
-              maxAge: 600,
+              maxAge: githubLinkTtlMs / 1000,
               path: "/",
               secure:
                 request?.url.startsWith("https:") ||
@@ -83,7 +87,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => ({
                   process.env.NEXTAUTH_URL ||
                   ""
                 ).startsWith("https:"),
-            });
+            } as const;
+            jar.set(githubLinkCookie, result.token, options);
+            jar.set(githubLinkBindingCookie, result.binding, options);
             return `/${jar.get("dhad-github-lang")?.value === "en" ? "en" : "ar"}/login/link`;
           }
           user.id = result.user.id;
