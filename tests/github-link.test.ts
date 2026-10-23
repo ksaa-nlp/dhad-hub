@@ -512,6 +512,60 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
         "pending",
       );
     });
+    it("does not trust an unverified primary even if the address is listed again as verified", async () => {
+      const user = await legacy();
+      mockEmails([
+        email(user.email, false, true),
+        email(user.email, true, false),
+      ]);
+      expect((await beginGithubLink(prefix + "legacy-dup", "token")).kind).toBe(
+        "pending",
+      );
+      expect(
+        (await db.select().from(users).where(eq(users.id, user.id)))[0]
+          .githubId,
+      ).toBeNull();
+    });
+    it("rejects when the account is disabled or linked between the check and the one-time update", async () => {
+      for (const [label, change] of [
+        ["disabled", { disabled: true }],
+        ["linked", { githubId: prefix + "someone-else" }],
+      ] as const) {
+        const user = await legacy();
+        mockEmails([email(user.email)]);
+        const update = db.update.bind(db);
+        const spy = vi.spyOn(db, "update").mockImplementationOnce(((
+          table: typeof users,
+        ) => {
+          const builder = update(table);
+          const set = builder.set.bind(builder);
+          builder.set = ((values: Parameters<typeof set>[0]) => {
+            const query = set(values);
+            const then = query.then.bind(query);
+            query.then = ((ok, fail) =>
+              db
+                .update(users)
+                .set(change)
+                .where(eq(users.id, user.id))
+                .then(() => then(ok, fail))) as typeof query.then;
+            return query;
+          }) as typeof builder.set;
+          return builder;
+        }) as unknown as typeof db.update);
+        try {
+          expect(
+            (await beginGithubLink(prefix + "legacy-race-" + label, "token"))
+              .kind,
+          ).toBe("reject");
+        } finally {
+          spy.mockRestore();
+        }
+        expect(
+          (await db.select().from(users).where(eq(users.id, user.id)))[0]
+            .githubId,
+        ).toBe(label === "linked" ? prefix + "someone-else" : null);
+      }
+    });
     it("rejects disabled legacy accounts", async () => {
       const user = await legacy({ disabled: true });
       mockEmails([email(user.email)]);
