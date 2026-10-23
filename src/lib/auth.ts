@@ -20,6 +20,7 @@ import {
 import {
   resolveSocialIdentity,
   confirmSocialLink,
+  socialLinkBindingCookie,
   socialLinkCookie,
   socialLinkTtlMs,
 } from "./oauth-identities";
@@ -83,12 +84,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => {
         credentials: { token: {}, password: {} },
         async authorize(c) {
           try {
+            const jar = await cookies();
             const u = await confirmSocialLink(
               String(c.token || ""),
+              // Only the browser that started the sign-in holds this nonce.
+              jar.get(socialLinkBindingCookie)?.value || "",
               String(c.password || ""),
             );
             if (!u) return null;
-            (await cookies()).delete(socialLinkCookie);
+            jar.delete(socialLinkCookie);
+            jar.delete(socialLinkBindingCookie);
             return { id: u.id, email: u.email, name: u.username };
           } catch {
             return null;
@@ -164,6 +169,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => {
           const result = await resolveSocialIdentity(
             account.provider,
             profile || {},
+            jar.get(socialLinkBindingCookie)?.value,
           );
           if (!result) return false;
           if ("pending" in result) {

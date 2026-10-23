@@ -499,12 +499,22 @@ export async function socialLogin(f: FormData) {
   )
     throw new Error("OAuth unavailable");
   const { cookies } = await import("next/headers");
-  (await cookies()).set("oauth-lang", formLang(f), {
+  const { newSocialBinding, socialBindingTtlMs, socialLinkBindingCookie } =
+    await import("@/lib/oauth-identities");
+  const jar = await cookies();
+  // SameSite=None on HTTPS: Apple's form_post callback is a cross-site POST.
+  const options = {
     httpOnly: true,
     secure: process.env.AUTH_URL?.startsWith("https://") || false,
     sameSite: process.env.AUTH_URL?.startsWith("https://") ? "none" : "lax",
     path: "/",
     maxAge: 900,
+  } as const;
+  jar.set("oauth-lang", formLang(f), options);
+  // Pre-auth browser nonce, set before the redirect to the provider.
+  jar.set(socialLinkBindingCookie, newSocialBinding(), {
+    ...options,
+    maxAge: socialBindingTtlMs / 1000,
   });
   await signIn(provider, { redirectTo: `/${formLang(f)}/settings` });
 }

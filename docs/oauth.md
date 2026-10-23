@@ -24,7 +24,21 @@ Create a Sign in with Apple key, recording its key ID and team ID and securely s
 
 ## Security model
 
-Google uses PKCE, state, and nonce. Apple uses its supported state and nonce checks and `response_mode=form_post`. On HTTPS, only the three Auth.js check cookies and the `callback-url` cookie use SameSite=None and Secure (so a sign-in started from `/en` returns to `/en`); session cookie defaults remain intact. The language cookie also survives Apple's cross-site callback. Apple does not document PKCE, so it is not required for Apple: its nonce, id_token signature (Apple JWKS, `iss`/`aud`/`exp`) and state are all verified, the id_token in the `signIn` callback. Pending confirmation tokens are random, HttpOnly cookies; only their SHA-256 hashes are stored, for ten minutes.
+Google uses PKCE, state, and nonce. Apple uses its supported state and nonce checks and `response_mode=form_post`. On HTTPS, only the three Auth.js check cookies and the `callback-url` cookie use SameSite=None and Secure (so a sign-in started from `/en` returns to `/en`); session cookie defaults remain intact. The language cookie also survives Apple's cross-site callback. Pending confirmation tokens are random, HttpOnly cookies; only SHA-256 hashes of the token bound to the browser nonce (below) are stored, for ten minutes.
+
+### Apple: PKCE is not required
+
+Apple's Sign in with Apple documentation does not specify PKCE for the web flow, so Apple is configured with `checks: ["state", "nonce"]` and PKCE is deliberately **not** required. Its protections are all verified instead:
+
+- **nonce**: Auth.js stores the nonce in its sealed, HttpOnly check cookie and the `signIn` callback rejects an id_token whose `nonce` claim does not equal it;
+- **signature**: the id_token is verified against Apple's JWKS (`https://appleid.apple.com/auth/keys`) with `jose`, including `iss`, `aud` and `exp`, before any account lookup;
+- **state**: Auth.js checks the state cookie on the `form_post` callback.
+
+Google keeps PKCE in addition to state and nonce.
+
+### Browser binding of pending links
+
+Before redirecting to Google or Apple, `socialLogin` sets a random 64-hex `oauth-link-bind` cookie (HttpOnly, 15 minutes; SameSite=None and Secure on HTTPS so Apple's cross-site `form_post` callback carries it, Lax on plain HTTP). A pending link is only created when this cookie is present, and its stored hash is `sha256(token + "." + nonce)`. The confirmation provider reads the nonce from the browser's cookie, never from the form, so a link token copied or planted into another browser cannot be confirmed there, even with the right password. Both cookies are deleted after a successful confirmation. This mirrors the GitHub linking flow.
 
 The installed Auth.js beta.30 calls oauth4webapi's `processAuthorizationCodeResponse` and `getValidatedIdTokenClaims`, checking issuer, audience, timestamps, and expected nonce. This installed path does **not** explicitly call oauth4webapi's application-level signature validator. Our provider fetch wrapper therefore also verifies the ID token's RS256 signature against the provider's HTTPS JWKS, issuer, audience, and expiry using `jose`, before Auth.js handles the claims. No decoded-but-unverified token reaches account resolution.
 

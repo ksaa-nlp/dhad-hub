@@ -5,10 +5,16 @@ import { eq, like } from "drizzle-orm";
 import { db, sql } from "../src/db";
 import { users, pendingAuthLinks, authIdentities } from "../src/db/schema";
 import {
-  resolveSocialIdentity,
+  resolveSocialIdentity as resolveWithBinding,
   confirmSocialLink,
   tokenHash,
 } from "../src/lib/oauth-identities";
+// Pre-auth browser nonce of the browser that started the sign-in.
+const bind = "b".repeat(64);
+const resolveSocialIdentity = (
+  provider: "google" | "apple",
+  profile: Record<string, unknown>,
+) => resolveWithBinding(provider, profile, bind);
 const prefix = `oauth-${randomUUID()}`;
 describe.skipIf(!process.env.DATABASE_URL)(
   "OAuth identity transactions",
@@ -20,14 +26,12 @@ describe.skipIf(!process.env.DATABASE_URL)(
     it("protects local accounts with password confirmation, expiry, and single-use consumption", async () => {
       const email = `${prefix}@example.com`;
       const id = randomUUID();
-      await db
-        .insert(users)
-        .values({
-          id,
-          email,
-          username: prefix,
-          password: await hash("correct-password", 4),
-        });
+      await db.insert(users).values({
+        id,
+        email,
+        username: prefix,
+        password: await hash("correct-password", 4),
+      });
       expect(
         await resolveSocialIdentity("google", {
           sub: prefix,
@@ -48,19 +52,25 @@ describe.skipIf(!process.env.DATABASE_URL)(
           .where(eq(authIdentities.userId, id)),
       ).toHaveLength(0);
       const token = result!.pending!;
-      expect(await confirmSocialLink(token, "wrong")).toBeNull();
+      expect(await confirmSocialLink(token, bind, "wrong")).toBeNull();
       await db
         .update(pendingAuthLinks)
         .set({ expiresAt: new Date(0) })
-        .where(eq(pendingAuthLinks.tokenHash, tokenHash(token)));
-      expect(await confirmSocialLink(token, "correct-password")).toBeNull();
+        .where(eq(pendingAuthLinks.tokenHash, tokenHash(token, bind)));
+      expect(
+        await confirmSocialLink(token, bind, "correct-password"),
+      ).toBeNull();
       const fresh = (await resolveSocialIdentity("google", {
         sub: prefix,
         email,
         email_verified: true,
       }))!.pending!;
-      expect((await confirmSocialLink(fresh, "correct-password"))?.id).toBe(id);
-      expect(await confirmSocialLink(fresh, "correct-password")).toBeNull();
+      expect(
+        (await confirmSocialLink(fresh, bind, "correct-password"))?.id,
+      ).toBe(id);
+      expect(
+        await confirmSocialLink(fresh, bind, "correct-password"),
+      ).toBeNull();
       expect(
         (
           await resolveSocialIdentity("google", {

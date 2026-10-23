@@ -30,6 +30,7 @@ vi.mock("../src/lib/oauth-identities", () => ({
   resolveSocialIdentity: mocks.resolve,
   confirmSocialLink: mocks.confirm,
   socialLinkCookie: "oauth-link",
+  socialLinkBindingCookie: "oauth-link-bind",
   socialLinkTtlMs: 600000,
 }));
 vi.mock("../src/db", () => ({ db: {} }));
@@ -118,10 +119,11 @@ it("accepts an Apple id_token only after verifying it against Apple's JWKS", asy
     user: { id: "u1", email: "a@example.com", username: "a" },
   });
   expect(await appleSignIn(await idToken())).toBe(true);
-  expect(mocks.resolve).toHaveBeenCalledWith("apple", {
-    sub: "apple-sub",
-    email: "a@example.com",
-  });
+  expect(mocks.resolve).toHaveBeenCalledWith(
+    "apple",
+    { sub: "apple-sub", email: "a@example.com" },
+    undefined,
+  );
   expect(String(fetchMock.mock.calls[0][0])).toBe(
     "https://appleid.apple.com/auth/keys",
   );
@@ -188,7 +190,9 @@ it("sends a pending link to the confirmation page in an HttpOnly, short-lived co
       ? { value: "en" }
       : name === "__Secure-authjs.nonce"
         ? { value: sealed }
-        : undefined,
+        : name === "oauth-link-bind"
+          ? { value: "n".repeat(64) }
+          : undefined,
   );
   expect(
     await config().callbacks!.signIn!({
@@ -202,6 +206,12 @@ it("sends a pending link to the confirmation page in an HttpOnly, short-lived co
       profile: { sub: "apple-sub" },
     }),
   ).toBe("/en/login/link");
+  // The pending link is bound to this browser's pre-auth nonce cookie.
+  expect(mocks.resolve).toHaveBeenCalledWith(
+    "apple",
+    { sub: "apple-sub" },
+    "n".repeat(64),
+  );
   expect(mocks.set).toHaveBeenCalledWith("oauth-link", "t".repeat(43), {
     httpOnly: true,
     sameSite: "lax",
@@ -247,8 +257,13 @@ it("deletes the link cookie only after a successful confirmation", async () => {
       };
     }[]
   ).find((p) => p.options?.id === "oauth-link")!.options!.authorize!;
+  mocks.get.mockImplementation((name: string) =>
+    name === "oauth-link-bind" ? { value: "n".repeat(64) } : undefined,
+  );
   mocks.confirm.mockResolvedValueOnce(null);
   expect(await authorize({ token: "t", password: "p" })).toBeNull();
+  // Confirmation uses the binding cookie of this browser, never a form field.
+  expect(mocks.confirm).toHaveBeenCalledWith("t", "n".repeat(64), "p");
   expect(mocks.remove).not.toHaveBeenCalled();
   mocks.confirm.mockResolvedValueOnce({
     id: "u1",
@@ -261,4 +276,9 @@ it("deletes the link cookie only after a successful confirmation", async () => {
     name: "a",
   });
   expect(mocks.remove).toHaveBeenCalledWith("oauth-link");
+  expect(mocks.remove).toHaveBeenCalledWith("oauth-link-bind");
+  mocks.get.mockReset();
+  mocks.confirm.mockResolvedValueOnce(null);
+  await authorize({ token: "t", password: "p", binding: "n".repeat(64) });
+  expect(mocks.confirm).toHaveBeenLastCalledWith("t", "", "p");
 });

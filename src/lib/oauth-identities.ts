@@ -13,8 +13,16 @@ import { rateLimit } from "./api-keys";
 import type { SocialProvider } from "./oauth-config";
 export const socialLinkCookie = "oauth-link";
 export const socialLinkTtlMs = 600000;
-export const tokenHash = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
+// Pre-auth browser nonce, as in #10's GitHub flow: a random HttpOnly cookie
+// set by socialLogin *before* the redirect to Google/Apple. The pending link's
+// stored hash covers token + this nonce, so the link only works in the browser
+// that started the sign-in, never from a cookie jar holding just the token.
+export const socialLinkBindingCookie = "oauth-link-bind";
+export const socialBindingTtlMs = 900000;
+export const newSocialBinding = () => randomBytes(32).toString("hex");
+const opaqueBinding = /^[a-f0-9]{64}$/;
+export const tokenHash = (token: string, binding: string) =>
+  createHash("sha256").update(`${token}.${binding}`).digest("hex");
 export function socialClaims(
   provider: SocialProvider,
   profile: Record<string, unknown>,
@@ -46,6 +54,7 @@ export function socialClaims(
 export async function resolveSocialIdentity(
   provider: SocialProvider,
   profile: Record<string, unknown>,
+  binding?: string,
 ) {
   const claims = socialClaims(provider, profile);
   if (!claims.subject) return null;
@@ -76,9 +85,11 @@ export async function resolveSocialIdentity(
       .where(eq(users.email, claims.email));
     if (local) {
       if (local.disabled) return null;
+      // No pre-auth nonce from the browser that started the flow: no link.
+      if (!binding || !opaqueBinding.test(binding)) return null;
       const token = randomBytes(32).toString("base64url");
       await tx.insert(pendingAuthLinks).values({
-        tokenHash: tokenHash(token),
+        tokenHash: tokenHash(token, binding),
         provider,
         subject: claims.subject,
         email: claims.email,
@@ -86,7 +97,7 @@ export async function resolveSocialIdentity(
         userId: local.id,
         expiresAt: new Date(Date.now() + socialLinkTtlMs),
       });
-      return { pending: token };
+      return { pending: token, binding };
     }
     const id = randomUUID();
     const base = (
@@ -132,10 +143,18 @@ export async function resolveSocialIdentity(
     return { user };
   });
 }
-export async function confirmSocialLink(token: string, password: string) {
-  if (!/^[\w-]{43}$/.test(token) || Buffer.byteLength(password) > 72)
+export async function confirmSocialLink(
+  token: string,
+  binding: string,
+  password: string,
+) {
+  if (
+    !/^[\w-]{43}$/.test(token) ||
+    !opaqueBinding.test(binding) ||
+    Buffer.byteLength(password) > 72
+  )
     return null;
-  const digest = tokenHash(token);
+  const digest = tokenHash(token, binding);
   const [pending] = await db
     .select()
     .from(pendingAuthLinks)
