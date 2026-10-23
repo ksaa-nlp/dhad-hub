@@ -95,7 +95,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => ({
           user.id = result.user.id;
           user.email = result.user.email;
           user.name = result.user.username;
-        } catch {
+        } catch (error) {
+          // A rejection is a normal outcome; only unexpected failures are logged
+          // (error class only, never tokens or emails).
+          console.error(
+            "github sign-in failed:",
+            error instanceof Error ? error.name : "unknown",
+          );
           return false;
         }
       }

@@ -41,8 +41,10 @@ vi.mock("../src/db", () => ({
 import { PgDialect } from "drizzle-orm/pg-core";
 import { currentUser } from "../src/lib/auth";
 
+const error = vi.spyOn(console, "error");
 beforeEach(() => {
   vi.resetAllMocks();
+  error.mockImplementation(() => {});
 });
 const config = () =>
   mocks.configure({
@@ -161,6 +163,12 @@ it("does not continue a rejected GitHub sign-in or assign any identity", async (
     email: "profile@example.invalid",
   });
   expect(mocks.set).not.toHaveBeenCalled();
+  expect(error).not.toHaveBeenCalled();
+});
+it("treats unexpected GitHub verification failures as a logged reject", async () => {
+  mocks.begin.mockRejectedValue(new TypeError("boom"));
+  expect(await config().callbacks!.signIn!(attempt())).toBe(false);
+  expect(error).toHaveBeenCalledWith("github sign-in failed:", "TypeError");
 });
 const rendered = () =>
   new PgDialect({ casing: "snake_case" }).sqlToQuery(
