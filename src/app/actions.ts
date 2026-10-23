@@ -468,3 +468,37 @@ export async function adminAction(f: FormData) {
   }
   revalidatePath("/", "layout");
 }
+
+export async function socialLogin(f: FormData) {
+  const provider = value(f, "provider");
+  const { providerEnabled } = await import("@/lib/oauth-config");
+  if (
+    (provider !== "google" && provider !== "apple") ||
+    !providerEnabled(provider)
+  )
+    throw new Error("OAuth unavailable");
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("oauth-lang", formLang(f), {
+    httpOnly: true,
+    secure: process.env.AUTH_URL?.startsWith("https://") || false,
+    sameSite: process.env.AUTH_URL?.startsWith("https://") ? "none" : "lax",
+    path: "/",
+    maxAge: 900,
+  });
+  await signIn(provider, { redirectTo: `/${formLang(f)}/settings` });
+}
+export async function confirmOAuthLink(f: FormData) {
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get("oauth-link")?.value || "";
+  try {
+    await signIn("oauth-link", {
+      token,
+      password: String(f.get("password") || ""),
+      redirectTo: `/${formLang(f)}/settings`,
+    });
+  } catch (error) {
+    const { AuthError } = await import("next-auth");
+    if (!(error instanceof AuthError)) throw error;
+    redirect(`/${formLang(f)}/login/link?error=1`);
+  }
+}
