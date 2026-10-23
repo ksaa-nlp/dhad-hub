@@ -66,7 +66,9 @@ it("redirects an email match to confirmation with a secure HttpOnly token, witho
     token: "random-token",
     binding: "random-binding",
   });
-  mocks.get.mockReturnValue({ value: "en" });
+  mocks.get.mockImplementation((name: string) => ({
+    value: name === "dhad-github-link-bind" ? "preauth-nonce" : "en",
+  }));
   const params = attempt();
   expect(await config().callbacks!.signIn!(params)).toBe("/en/login/link");
   expect(params.user.id).toBe("github-profile");
@@ -88,7 +90,12 @@ it("redirects an email match to confirmation with a secure HttpOnly token, witho
     "random-binding",
     options,
   );
-  expect(mocks.begin).toHaveBeenCalledWith("123", "oauth-token", undefined);
+  expect(mocks.begin).toHaveBeenCalledWith(
+    "123",
+    "oauth-token",
+    undefined,
+    "preauth-nonce",
+  );
 });
 it("assigns only the resolved local user identity for successful GitHub sign-in", async () => {
   mocks.begin.mockResolvedValue({

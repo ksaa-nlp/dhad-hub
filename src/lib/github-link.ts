@@ -7,10 +7,13 @@ import { rateLimit } from "./api-keys";
 import { slugify } from "./utils";
 
 export const githubLinkCookie = "dhad-github-link";
-// Second HttpOnly cookie set in the same OAuth callback response. The stored
-// hash covers both values, so the link cookie alone is useless in another
-// browser: it only works next to the pre-auth binding nonce it was issued with.
+// Pre-auth browser nonce: a random HttpOnly cookie set by githubLogin *before*
+// the redirect to GitHub. The pending link's stored hash covers token + this
+// nonce, so a link (or a forwarded callback) only works in the browser that
+// started the sign-in, and never without it.
 export const githubLinkBindingCookie = "dhad-github-link-bind";
+export const githubBindingTtlMs = 900000;
+export const newGithubBinding = () => randomBytes(32).toString("hex");
 export const githubLinkTtlMs = 600000;
 const opaque = /^[a-f0-9]{64}$/;
 const tokenHash = (token: string, binding: string) =>
@@ -55,6 +58,7 @@ export async function beginGithubLink(
   githubId: string,
   accessToken?: string,
   name?: string | null,
+  binding?: string,
 ) {
   if (!githubId) return { kind: "reject" } as const;
   const [known] = await db
@@ -120,15 +124,16 @@ export async function beginGithubLink(
         ? ({ kind: "signin", user: linked } as const)
         : ({ kind: "reject" } as const);
     }
+    // No pre-auth nonce from the browser that started the flow: no link.
+    if (!binding || !opaque.test(binding)) return { kind: "reject" } as const;
     const token = randomBytes(32).toString("hex");
-    const binding = randomBytes(32).toString("hex");
     await db.insert(githubLinks).values({
       tokenHash: tokenHash(token, binding),
       userId: local.id,
       githubId,
       expiresAt: new Date(Date.now() + githubLinkTtlMs),
     });
-    return { kind: "pending", token, binding } as const;
+    return { kind: "pending", token, binding } as const; // binding = pre-auth nonce
   }
   const id = randomUUID();
   const [created] = await db

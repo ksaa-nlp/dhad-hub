@@ -185,6 +185,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth((request) => {
               account.providerAccountId,
               account.access_token,
               user.name,
+              (await cookies()).get(githubLinkBindingCookie)?.value,
             );
             if (result.kind === "reject") return false;
             if (result.kind === "pending") {
