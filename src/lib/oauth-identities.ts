@@ -11,6 +11,8 @@ import {
 import { slugify } from "./utils";
 import { rateLimit } from "./api-keys";
 import type { SocialProvider } from "./oauth-config";
+export const socialLinkCookie = "oauth-link";
+export const socialLinkTtlMs = 600000;
 export const tokenHash = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 export function socialClaims(
@@ -75,17 +77,15 @@ export async function resolveSocialIdentity(
     if (local) {
       if (local.disabled) return null;
       const token = randomBytes(32).toString("base64url");
-      await tx
-        .insert(pendingAuthLinks)
-        .values({
-          tokenHash: tokenHash(token),
-          provider,
-          subject: claims.subject,
-          email: claims.email,
-          isPrivateRelay: claims.isPrivateRelay,
-          userId: local.id,
-          expiresAt: new Date(Date.now() + 600000),
-        });
+      await tx.insert(pendingAuthLinks).values({
+        tokenHash: tokenHash(token),
+        provider,
+        subject: claims.subject,
+        email: claims.email,
+        isPrivateRelay: claims.isPrivateRelay,
+        userId: local.id,
+        expiresAt: new Date(Date.now() + socialLinkTtlMs),
+      });
       return { pending: token };
     }
     const id = randomUUID();
@@ -120,17 +120,15 @@ export async function resolveSocialIdentity(
         password: await hash(randomBytes(48).toString("hex"), 12),
       })
       .returning();
-    await tx
-      .insert(authIdentities)
-      .values({
-        id: randomUUID(),
-        provider,
-        subject: claims.subject,
-        userId: id,
-        email: claims.email,
-        emailVerified: true,
-        isPrivateRelay: claims.isPrivateRelay,
-      });
+    await tx.insert(authIdentities).values({
+      id: randomUUID(),
+      provider,
+      subject: claims.subject,
+      userId: id,
+      email: claims.email,
+      emailVerified: true,
+      isPrivateRelay: claims.isPrivateRelay,
+    });
     return { user };
   });
 }

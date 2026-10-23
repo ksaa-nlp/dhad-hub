@@ -7,6 +7,7 @@ import {
   checkCookies,
   providerEnabled,
   disabledOAuthPath,
+  nonceCookieName,
 } from "../src/lib/oauth-config";
 import { socialClaims } from "../src/lib/oauth-identities";
 
@@ -48,7 +49,15 @@ describe("OAuth configuration and claims", () => {
       "pkceCodeVerifier",
       "state",
       "nonce",
+      "callbackUrl",
     ]);
+    // Apple's form_post is cross-site: the callback-url cookie must be
+    // SameSite=None or a sign-in started from /en returns to /ar.
+    expect(checkCookies(true).callbackUrl.name).toBe(
+      "__Secure-authjs.callback-url",
+    );
+    expect(checkCookies(true).nonce.name).toBe(nonceCookieName(true));
+    expect(nonceCookieName(false)).toBe("authjs.nonce");
     for (const cookie of Object.values(checkCookies(true)))
       expect(cookie.options).toMatchObject({
         sameSite: "none",
@@ -183,6 +192,52 @@ it("verifies provider ID-token signatures, issuer, audience and expiry against J
     );
     await expect(
       verifyProviderToken("google", parts.join(".")),
+    ).rejects.toThrow();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+it("verifiedFetch rejects a badly signed id_token in the Google token response", async () => {
+  const { SignJWT, exportJWK } = await import("jose");
+  vi.resetModules(); // fresh JWKS cache for this key
+  const { verifiedFetch } = await import("../src/lib/oauth-config");
+  const good = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const bad = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const jwk = {
+    ...(await exportJWK(good.publicKey)),
+    kid: "fetch-test",
+    alg: "RS256",
+  };
+  vi.stubEnv("AUTH_GOOGLE_ID", "test-client");
+  const sign = (key: typeof good.privateKey) =>
+    new SignJWT({ nonce: "n" })
+      .setProtectedHeader({ alg: "RS256", kid: "fetch-test" })
+      .setIssuer("https://accounts.google.com")
+      .setAudience("test-client")
+      .setSubject("s")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+  let idToken = "";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes("/certs")
+        ? Response.json({ keys: [jwk] })
+        : Response.json({ id_token: idToken, access_token: "a" }),
+    ),
+  );
+  try {
+    const fetch = verifiedFetch("google");
+    idToken = await sign(good.privateKey);
+    expect((await fetch("https://oauth2.googleapis.com/token")).status).toBe(
+      200,
+    );
+    idToken = await sign(bad.privateKey);
+    await expect(
+      fetch("https://oauth2.googleapis.com/token"),
     ).rejects.toThrow();
   } finally {
     vi.unstubAllGlobals();

@@ -1,10 +1,11 @@
 import { socialLogin } from "@/app/actions";
-import { providerEnabled } from "@/lib/oauth-config";
+import { oauthAvailability } from "@/lib/oauth-config";
 export function OAuthButtons({ lang }: { lang: string }) {
+  const available = oauthAvailability();
   return (
     <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
       {(["google", "apple"] as const)
-        .filter((provider) => providerEnabled(provider))
+        .filter((provider) => available[provider])
         .map((provider) => (
           <form action={socialLogin} key={provider}>
             <input type="hidden" name="lang" value={lang} />
@@ -21,7 +22,7 @@ export function OAuthButtons({ lang }: { lang: string }) {
                 color: provider === "google" ? "#1f1f1f" : "#fff",
                 border:
                   provider === "google"
-                    ? "1px solid #747775"
+                    ? "1px solid #757575"
                     : "1px solid #000",
                 borderRadius: 4,
                 fontFamily: "Arial, sans-serif",

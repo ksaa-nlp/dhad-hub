@@ -14,6 +14,7 @@ import {
 export const users = pgTable("users", {
   id: text().primaryKey(),
   email: text().notNull().unique(),
+  githubId: text().unique(),
   username: text().notNull().unique(),
   password: text().notNull(),
   role: text().notNull().default("user"),
@@ -21,6 +22,14 @@ export const users = pgTable("users", {
   bio: text().notNull().default(""),
   avatarUrl: text(),
   disabled: boolean().notNull().default(false),
+});
+export const githubLinks = pgTable("github_links", {
+  tokenHash: text().primaryKey(),
+  userId: text()
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  githubId: text().notNull(),
+  expiresAt: timestamp().notNull(),
 });
 export const items = pgTable(
   "items",

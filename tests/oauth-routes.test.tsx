@@ -10,6 +10,7 @@ vi.mock("../src/lib/auth", () => ({
 }));
 vi.mock("../src/app/actions", () => ({ socialLogin: async () => {} }));
 import { GET, POST } from "../src/app/api/auth/[...nextauth]/route";
+import { GET as availability } from "../src/app/api/oauth/providers/route";
 import { OAuthButtons } from "../src/components/oauth-buttons";
 afterEach(() => vi.unstubAllEnvs());
 it("renders no disabled buttons and returns 404 for GET and POST signin/callback requests", async () => {
@@ -53,4 +54,25 @@ it("renders both localized labels when enabled", () => {
         `${lang === "en" ? "Continue with " : "المتابعة بـ "}${provider}`,
       );
   }
+});
+it("hides the Auth.js providers listing and serves booleans only", async () => {
+  for (const path of ["/api/auth/providers", "/api/auth/providers/"])
+    expect(
+      (await GET(new NextRequest(`https://dhad.opps.dev${path}`))).status,
+    ).toBe(404);
+  for (const name of ["AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"])
+    vi.stubEnv(name, "dummy");
+  for (const name of ["AUTH_APPLE_ID", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET"])
+    vi.stubEnv(name, "");
+  const response = availability();
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toStrictEqual({
+    google: true,
+    apple: false,
+    github: false,
+  });
+  expect(
+    (await GET(new NextRequest("https://dhad.opps.dev/api/auth/session")))
+      .status,
+  ).toBe(200);
 });

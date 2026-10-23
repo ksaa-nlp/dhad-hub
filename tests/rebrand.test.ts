@@ -40,17 +40,21 @@ it("rejects green palette values and utility classes", () => {
   for (const file of [...files("src"), ...files("public")].filter((f) =>
     /\.(css|tsx|svg)$/.test(f),
   )) {
-    const text = readFileSync(file, "utf8");
+    let text = readFileSync(file, "utf8");
+    if (file === "src/components/oauth-buttons.tsx") {
+      // Sole exception: Google's required four-colour "G" logo. #34A853 is
+      // allowed only inside that one SVG; everything else follows the palette.
+      const logo = /<svg[^>]*viewBox="0 0 48 48"[^>]*>[\s\S]*?<\/svg>/.exec(
+        text,
+      );
+      expect(logo, "Google logo SVG").not.toBeNull();
+      expect(
+        [...logo![0].matchAll(/#[\da-f]{6}\b/gi)].map((m) => m[0]).sort(),
+      ).toEqual(["#34A853", "#4285F4", "#EA4335", "#FBBC05"]);
+      text = text.replace(logo![0], "");
+    }
     expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green/);
     for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
-      // Required Google branding is the sole exception to the site palette.
-      if (
-        file === "src/components/oauth-buttons.tsx" &&
-        ["#747775", "#EA4335", "#4285F4", "#FBBC05", "#34A853"].includes(
-          match[0],
-        )
-      )
-        continue;
       const [r, g, b] = [0, 2, 4].map((i) =>
         parseInt(match[1].slice(i, i + 2), 16),
       );

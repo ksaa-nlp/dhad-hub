@@ -1,4 +1,5 @@
 import { OAuthButtons } from "@/components/oauth-buttons";
+import { oauthAvailability } from "@/lib/oauth-config";
 import { dictionary } from "@/i18n";
 import { githubLogin, login, register } from "@/app/actions";
 import Link from "next/link";
@@ -33,7 +34,7 @@ export default async function View(props: RouteProps) {
         </Link>
       </form>
       <OAuthButtons lang={lang} />
-      {process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET && (
+      {oauthAvailability().github && (
         <form action={githubLogin}>
           <input type="hidden" name="lang" value={lang} />
           <button>GitHub</button>
