@@ -33,13 +33,28 @@ export function createdByLegacyGithub(user: { id: string; username: string }) {
   );
 }
 type GithubEmail = { email: string; verified: boolean; primary: boolean };
+// Comparison key for an email address: ASCII-only case folding, and only for
+// printable-ASCII addresses. String#toLowerCase (and NFKC) fold look-alikes
+// such as U+212A KELVIN SIGN into "k", so a GitHub address "\u212Aim@x" would
+// otherwise match the local account "kim@x". Non-ASCII addresses never match
+// or create a local account (null key).
+export function emailKey(address: unknown) {
+  if (
+    typeof address !== "string" ||
+    !/^[\x21-\x7e]+@[\x21-\x7e]+$/.test(address)
+  )
+    return null;
+  return address.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
 export function verifiedGithubEmail(emails: GithubEmail[]) {
   const verified = emails.filter(
-    (e) => e.verified === true && typeof e.email === "string" && e.email,
+    (e) => e.verified === true && emailKey(e.email) !== null,
   );
   return (
-    verified.find((e) => e.primary === true) || verified[0]
-  )?.email.toLowerCase();
+    emailKey(
+      (verified.find((e) => e.primary === true) || verified[0])?.email,
+    ) ?? undefined
+  );
 }
 export function githubDecision(
   known: boolean,
@@ -59,6 +74,7 @@ export async function beginGithubLink(
   accessToken?: string,
   name?: string | null,
   binding?: string,
+  profileEmail?: string | null,
 ) {
   if (!githubId) return { kind: "reject" } as const;
   const [known] = await db
@@ -84,31 +100,43 @@ export async function beginGithubLink(
   const email = verifiedGithubEmail(emails);
   if (!email) return { kind: "reject" } as const;
   // Match any verified address, even when it is not the primary address.
-  const verified = emails
-    .filter(
-      (e: GithubEmail) => e.verified === true && typeof e.email === "string",
-    )
-    .map((e: GithubEmail) => e.email.toLowerCase());
-  const [local] = await db
-    .select()
-    .from(users)
-    .where(sql`lower(${users.email}) in ${verified}`);
-  if (githubDecision(false, true, Boolean(local)) === "pending") {
+  const verified = [
+    ...new Set(
+      emails
+        .filter((e: GithubEmail) => e.verified === true)
+        .map((e: GithubEmail) => emailKey(e.email))
+        .filter((key): key is string => key !== null),
+    ),
+  ];
+  // SQL lower() narrows the candidates; the exact ASCII key decides.
+  const local = (
+    await db
+      .select()
+      .from(users)
+      .where(sql`lower(${users.email}) in ${verified}`)
+  ).find((u) => verified.includes(emailKey(u.email) ?? ""));
+  if (githubDecision(false, true, Boolean(local)) === "pending" && local) {
     if (local.disabled || local.githubId) return { kind: "reject" } as const;
+    // The address the old flow created the account from: Auth.js's GitHub
+    // profile email, i.e. the *public* profile email first, else the primary
+    // address from /user/emails. It must equal the account email, which only
+    // matched because it is verified in /user/emails.
     const primary = emails.find(
-      (e: GithubEmail) =>
-        e.primary === true &&
-        e.verified === true &&
-        typeof e.email === "string",
+      (e: GithubEmail) => e.primary === true && e.verified === true,
     );
+    const legacyEmail = profileEmail
+      ? emailKey(profileEmail)
+      : emailKey(primary?.email);
     if (
-      primary &&
-      primary.email.toLowerCase() === local.email.toLowerCase() &&
+      legacyEmail &&
+      // local.email is one of the verified keys, so this also verifies it.
+      emailKey(local.email) === legacyEmail &&
       createdByLegacyGithub(local)
     ) {
       // One-time upgrade of an account the old GitHub flow created: it has no
       // usable password, so a password prompt would lock it out. Requires the
-      // GitHub *primary* email to be verified and equal to the account email.
+      // address that flow used (public, else primary) to be verified and equal
+      // to the account email. Never an email backfill for other accounts.
       const [linked] = await db
         .update(users)
         .set({ githubId })

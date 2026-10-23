@@ -9,6 +9,7 @@ import {
   beginGithubLink,
   confirmGithubLink,
   createdByLegacyGithub,
+  emailKey,
   githubDecision,
   verifiedGithubEmail,
 } from "../src/lib/github-link";
@@ -38,17 +39,17 @@ describe("GitHub decisions", () => {
   it("prefers primary verified email and falls back to the first verified email", () => {
     expect(
       verifiedGithubEmail([
-        email("unverified", false),
-        email("First", true, false),
-        email("Primary"),
+        email("unverified@x.invalid", false),
+        email("First@x.invalid", true, false),
+        email("Primary@x.invalid"),
       ]),
-    ).toBe("primary");
+    ).toBe("primary@x.invalid");
     expect(
       verifiedGithubEmail([
-        email("unverified", false),
-        email("First", true, false),
+        email("unverified@x.invalid", false),
+        email("First@x.invalid", true, false),
       ]),
-    ).toBe("first");
+    ).toBe("first@x.invalid");
   });
   it("signs in only known provider IDs and creates for new verified email", () => {
     expect(githubDecision(true, false, false)).toBe("signin");
@@ -494,6 +495,115 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
       await db.select().from(users).where(eq(users.email, created)),
     ).toHaveLength(0);
   });
+  it("rejects instead of signing in by email when a concurrent insert takes the email", async () => {
+    const githubId = prefix + "email-race";
+    const address = prefix + "email-race@example.invalid";
+    const racer = randomUUID();
+    ids.push(racer);
+    mockEmails([email(address)]);
+    const insert = db.insert.bind(db);
+    // Between the email lookup (no local account) and our insert, another
+    // request creates an account with the same email but no GitHub id.
+    const spy = vi.spyOn(db, "insert").mockImplementationOnce(((
+      table: typeof users,
+    ) => {
+      const builder = insert(table);
+      const values = builder.values.bind(builder);
+      builder.values = ((row: Parameters<typeof values>[0]) => {
+        const query = values(row);
+        const then = query.then.bind(query);
+        query.then = ((ok, fail) =>
+          insert(users)
+            .values({
+              id: racer,
+              email: address,
+              username: "racer-" + racer.slice(0, 8),
+              password: "unused",
+            })
+            .then(() => then(ok, fail))) as typeof query.then;
+        return query;
+      }) as typeof builder.values;
+      return builder;
+    }) as unknown as typeof db.insert);
+    try {
+      const result = await beginGithubLink(
+        githubId,
+        "token",
+        undefined,
+        preauth,
+      );
+      expect(result.kind).toBe("reject");
+      expect(result.kind === "signin" && result.user.id).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+    const rows = await db.select().from(users).where(eq(users.email, address));
+    expect(rows.map((u) => [u.id, u.githubId])).toEqual([[racer, null]]);
+    expect(
+      await db.select().from(githubLinks).where(eq(githubLinks.userId, racer)),
+    ).toHaveLength(0);
+  });
+  it("compares emails with ASCII-only case folding (no Kelvin sign look-alikes)", async () => {
+    expect(emailKey("Ali@Example.INVALID")).toBe("ali@example.invalid");
+    expect(emailKey("\u212Aim@example.invalid")).toBeNull();
+    expect(emailKey("ｋim@example.invalid")).toBeNull();
+    expect(emailKey("no-at-sign")).toBeNull();
+    expect(emailKey(undefined)).toBeNull();
+    expect(verifiedGithubEmail([email("\u212Aim@example.invalid")])).toBe(
+      undefined,
+    );
+    const id = randomUUID();
+    ids.push(id);
+    const local = "kim-" + id.slice(0, 8) + "@example.invalid";
+    // A legacy-shaped account, so a look-alike match would even skip the password.
+    await db.insert(users).values({
+      id,
+      email: local,
+      username: "kim-" + id.slice(0, 6),
+      password: await hash(randomBytes(32).toString("hex"), 4),
+    });
+    mockEmails([email("\u212A" + local.slice(1))]);
+    const result = await beginGithubLink(
+      prefix + "kelvin",
+      "token",
+      undefined,
+      preauth,
+      "\u212A" + local.slice(1),
+    );
+    expect(result.kind).toBe("reject");
+    expect(
+      (await db.select().from(users).where(eq(users.id, id)))[0].githubId,
+    ).toBeNull();
+    expect(
+      await db.select().from(githubLinks).where(eq(githubLinks.userId, id)),
+    ).toHaveLength(0);
+  });
+  it("never matches a stored look-alike address that SQL lower() folds", async () => {
+    const id = randomUUID();
+    ids.push(id);
+    const tail = "im-" + id.slice(0, 8) + "@example.invalid";
+    await db.insert(users).values({
+      id,
+      email: "\u212A" + tail,
+      username: "kim-" + id.slice(0, 6),
+      password: await hash(randomBytes(32).toString("hex"), 4),
+    });
+    mockEmails([email("k" + tail)]);
+    const result = await beginGithubLink(
+      prefix + "kelvin-stored",
+      "token",
+      undefined,
+      preauth,
+      "k" + tail,
+    );
+    // Not even a password prompt for the look-alike account: a new account.
+    expect(result.kind).toBe("signin");
+    expect(result.kind === "signin" && result.user.id).not.toBe(id);
+    if (result.kind === "signin") ids.push(result.user.id);
+    expect(
+      (await db.select().from(users).where(eq(users.id, id)))[0].githubId,
+    ).toBeNull();
+  });
   describe("accounts created by the old GitHub flow", () => {
     async function legacy(extra: Partial<typeof users.$inferInsert> = {}) {
       const id = randomUUID();
@@ -581,6 +691,72 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
           )
         ).kind,
       ).toBe("pending");
+      expect(
+        (await db.select().from(users).where(eq(users.id, user.id)))[0]
+          .githubId,
+      ).toBeNull();
+    });
+    it("links once when the account came from the public (non-primary) profile email", async () => {
+      const user = await legacy();
+      mockEmails([
+        email(prefix + "primary@example.invalid"),
+        email(user.email, true, false),
+      ]);
+      const result = await beginGithubLink(
+        prefix + "legacy-public",
+        "token",
+        undefined,
+        preauth,
+        user.email.toUpperCase(),
+      );
+      expect(result.kind).toBe("signin");
+      expect(result.kind === "signin" && result.user.id).toBe(user.id);
+      expect(
+        (await db.select().from(users).where(eq(users.id, user.id)))[0]
+          .githubId,
+      ).toBe(prefix + "legacy-public");
+    });
+    it("asks for the password when the public profile email is not the account email", async () => {
+      const user = await legacy();
+      mockEmails([
+        email(prefix + "public@example.invalid", true, false),
+        email(user.email),
+      ]);
+      expect(
+        (
+          await beginGithubLink(
+            prefix + "legacy-other-public",
+            "token",
+            undefined,
+            preauth,
+            prefix + "public@example.invalid",
+          )
+        ).kind,
+      ).toBe("pending");
+      expect(
+        (await db.select().from(users).where(eq(users.id, user.id)))[0]
+          .githubId,
+      ).toBeNull();
+    });
+    it("never links from a public profile email that /user/emails does not verify", async () => {
+      const user = await legacy();
+      mockEmails([
+        email(prefix + "primary@example.invalid"),
+        email(user.email, false, false),
+      ]);
+      const result = await beginGithubLink(
+        prefix + "legacy-public-unv",
+        "token",
+        undefined,
+        preauth,
+        user.email,
+      );
+      // Not matched to the legacy account; a new account is made from the
+      // verified primary address instead.
+      expect(result.kind === "signin" && result.user.email).toBe(
+        prefix + "primary@example.invalid",
+      );
+      if (result.kind === "signin") ids.push(result.user.id);
       expect(
         (await db.select().from(users).where(eq(users.id, user.id)))[0]
           .githubId,
