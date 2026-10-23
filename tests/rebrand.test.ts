@@ -43,6 +43,14 @@ it("rejects green palette values and utility classes", () => {
     const text = readFileSync(file, "utf8");
     expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green/);
     for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
+      // Required Google branding is the sole exception to the site palette.
+      if (
+        file === "src/components/oauth-buttons.tsx" &&
+        ["#747775", "#EA4335", "#4285F4", "#FBBC05", "#34A853"].includes(
+          match[0],
+        )
+      )
+        continue;
       const [r, g, b] = [0, 2, 4].map((i) =>
         parseInt(match[1].slice(i, i + 2), 16),
       );
@@ -54,7 +62,9 @@ it("rejects green palette values and utility classes", () => {
   }
 });
 it("uses letters instead of star ornaments", () => {
-  for (const file of [...files("src/components"), ...files("public")].filter(f => /\.(tsx?|css|svg|md)$/.test(f)))
+  for (const file of [...files("src/components"), ...files("public")].filter(
+    (f) => /\.(tsx?|css|svg|md)$/.test(f),
+  ))
     expect(readFileSync(file, "utf8"), file).not.toMatch(
       /[✦✧★☆✨۞]|\b(?:Sparkles|Star)\b/,
     );
