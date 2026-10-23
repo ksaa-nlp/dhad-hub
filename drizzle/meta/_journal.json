@@ -64,6 +64,13 @@
       "when": 1792699482363,
       "tag": "0008_classy_joshua_kane",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792785064458,
+      "tag": "0009_little_golden_guardian",
+      "breakpoints": true
     }
   ]
 }
