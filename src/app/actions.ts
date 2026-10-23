@@ -22,6 +22,7 @@ import { hash } from "bcryptjs";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { randomBytes, randomUUID } from "node:crypto";
 const value = (f: FormData, k: string) => String(f.get(k) || "").trim();
 const formLang = (f: FormData) => (value(f, "lang") === "en" ? "en" : "ar");
@@ -35,6 +36,12 @@ export async function login(f: FormData) {
 export async function githubLogin(f: FormData) {
   if (!process.env.AUTH_GITHUB_ID || !process.env.AUTH_GITHUB_SECRET)
     throw new Error("OAuth unavailable");
+  (await cookies()).set("dhad-github-lang", formLang(f), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 600,
+    path: "/",
+  });
   await signIn("github", { redirectTo: `/${formLang(f)}/settings` });
 }
 export async function logout(f: FormData) {
