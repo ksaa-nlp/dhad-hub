@@ -95,6 +95,7 @@ it("redirects an email match to confirmation with a secure HttpOnly token, witho
     "oauth-token",
     undefined,
     "preauth-nonce",
+    "profile@example.invalid",
   );
 });
 it("assigns only the resolved local user identity for successful GitHub sign-in", async () => {
