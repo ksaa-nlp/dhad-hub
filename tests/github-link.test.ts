@@ -716,6 +716,29 @@ describe.skipIf(!process.env.DATABASE_URL)("GitHub linking Postgres", () => {
           .githubId,
       ).toBe(prefix + "legacy-public");
     });
+    it("never treats a non-ASCII look-alike public email as the legacy address (V10)", async () => {
+      // U+212A KELVIN SIGN lowercases to "k" with String#toLowerCase, so a
+      // Unicode fold of the public profile email would equal the account email.
+      // emailKey() returns null for it, so this must not auto-link.
+      const address = "k" + prefix + "-v10@example.invalid";
+      const user = await legacy({ email: address });
+      mockEmails([
+        email(prefix + "primary-v10@example.invalid"),
+        email(address, true, false),
+      ]);
+      const result = await beginGithubLink(
+        prefix + "legacy-kelvin-public",
+        "token",
+        undefined,
+        preauth,
+        "\u212A" + address.slice(1),
+      );
+      expect(result.kind).toBe("pending");
+      expect(
+        (await db.select().from(users).where(eq(users.id, user.id)))[0]
+          .githubId,
+      ).toBeNull();
+    });
     it("asks for the password when the public profile email is not the account email", async () => {
       const user = await legacy();
       mockEmails([
