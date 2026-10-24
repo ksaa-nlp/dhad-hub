@@ -14,6 +14,11 @@ import {
 } from "@/db/schema";
 import { categories } from "@/i18n";
 import { currentUser, signIn, signOut } from "@/lib/auth";
+import {
+  githubBindingTtlMs,
+  githubLinkBindingCookie,
+  newGithubBinding,
+} from "@/lib/github-link";
 import { contentList, saveContent } from "@/lib/content";
 import { deployProvider } from "@/lib/deploy/provider";
 import { checkExternal, fetchHF } from "@/lib/network";
@@ -22,6 +27,7 @@ import { hash } from "bcryptjs";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { randomBytes, randomUUID } from "node:crypto";
 const value = (f: FormData, k: string) => String(f.get(k) || "").trim();
 const formLang = (f: FormData) => (value(f, "lang") === "en" ? "en" : "ar");
@@ -35,6 +41,21 @@ export async function login(f: FormData) {
 export async function githubLogin(f: FormData) {
   if (!process.env.AUTH_GITHUB_ID || !process.env.AUTH_GITHUB_SECRET)
     throw new Error("OAuth unavailable");
+  const jar = await cookies();
+  jar.set("dhad-github-lang", formLang(f), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 600,
+    path: "/",
+  });
+  // Pre-auth browser nonce the pending GitHub link is bound to.
+  jar.set(githubLinkBindingCookie, newGithubBinding(), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: githubBindingTtlMs / 1000,
+    path: "/",
+    secure: (process.env.AUTH_URL || "").startsWith("https:"),
+  });
   await signIn("github", { redirectTo: `/${formLang(f)}/settings` });
 }
 export async function logout(f: FormData) {
@@ -467,4 +488,48 @@ export async function adminAction(f: FormData) {
     );
   }
   revalidatePath("/", "layout");
+}
+
+export async function socialLogin(f: FormData) {
+  const provider = value(f, "provider");
+  const { providerEnabled } = await import("@/lib/oauth-config");
+  if (
+    (provider !== "google" && provider !== "apple") ||
+    !providerEnabled(provider)
+  )
+    throw new Error("OAuth unavailable");
+  const { cookies } = await import("next/headers");
+  const { newSocialBinding, socialBindingTtlMs, socialLinkBindingCookie } =
+    await import("@/lib/oauth-identities");
+  const jar = await cookies();
+  // SameSite=None on HTTPS: Apple's form_post callback is a cross-site POST.
+  const options = {
+    httpOnly: true,
+    secure: process.env.AUTH_URL?.startsWith("https://") || false,
+    sameSite: process.env.AUTH_URL?.startsWith("https://") ? "none" : "lax",
+    path: "/",
+    maxAge: 900,
+  } as const;
+  jar.set("oauth-lang", formLang(f), options);
+  // Pre-auth browser nonce, set before the redirect to the provider.
+  jar.set(socialLinkBindingCookie, newSocialBinding(), {
+    ...options,
+    maxAge: socialBindingTtlMs / 1000,
+  });
+  await signIn(provider, { redirectTo: `/${formLang(f)}/settings` });
+}
+export async function confirmOAuthLink(f: FormData) {
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get("oauth-link")?.value || "";
+  try {
+    await signIn("oauth-link", {
+      token,
+      password: String(f.get("password") || ""),
+      redirectTo: `/${formLang(f)}/settings`,
+    });
+  } catch (error) {
+    const { AuthError } = await import("next-auth");
+    if (!(error instanceof AuthError)) throw error;
+    redirect(`/${formLang(f)}/login/link?error=1`);
+  }
 }

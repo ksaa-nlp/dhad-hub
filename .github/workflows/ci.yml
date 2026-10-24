@@ -1,0 +1,71 @@
+name: CI
+
+# Required check for merges into main and feat/mvp: typecheck, tests against a
+# real Postgres, and a production build. Self-hosted runners only (free plan,
+# no GitHub-hosted minutes).
+
+on:
+  pull_request:
+  push:
+    branches: [main, feat/mvp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: tsc + vitest (Postgres) + build
+    # Self-hosted ONLY. Needs a Linux runner registered for this repo (or the
+    # org) with Docker available to the runner user (for the Postgres service).
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dhad
+          # Throwaway credential for a CI-only container, not a real secret.
+          POSTGRES_PASSWORD: dhad-ci
+          POSTGRES_DB: dhad_ci
+        # Random host port so parallel jobs / other services on the runner
+        # host never collide on 5432.
+        ports:
+          - 5432
+        options: >-
+          --health-cmd "pg_isready -U dhad -d dhad_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=2304
+      # Build/test placeholder only, not a real secret.
+      AUTH_SECRET: ci-placeholder-not-a-secret
+    steps:
+      # The `job` context (service port) is not available in job-level env,
+      # so export DATABASE_URL from a step for all later steps.
+      - name: Set DATABASE_URL
+        env:
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: echo "DATABASE_URL=postgres://dhad:dhad-ci@127.0.0.1:${PG_PORT}/dhad_ci" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pnpm
+        run: corepack enable && corepack prepare pnpm@10.34.6 --activate
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Migrate test database
+        run: pnpm db:migrate
+      - name: Test (with Postgres)
+        run: pnpm test
+      - name: Build
+        run: pnpm build
