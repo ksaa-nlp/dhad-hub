@@ -40,7 +40,19 @@ it("rejects green palette values and utility classes", () => {
   for (const file of [...files("src"), ...files("public")].filter((f) =>
     /\.(css|tsx|svg)$/.test(f),
   )) {
-    const text = readFileSync(file, "utf8");
+    let text = readFileSync(file, "utf8");
+    if (file === "src/components/oauth-buttons.tsx") {
+      // Sole exception: Google's required four-colour "G" logo. #34A853 is
+      // allowed only inside that one SVG; everything else follows the palette.
+      const logo = /<svg[^>]*viewBox="0 0 48 48"[^>]*>[\s\S]*?<\/svg>/.exec(
+        text,
+      );
+      expect(logo, "Google logo SVG").not.toBeNull();
+      expect(
+        [...logo![0].matchAll(/#[\da-f]{6}\b/gi)].map((m) => m[0]).sort(),
+      ).toEqual(["#34A853", "#4285F4", "#EA4335", "#FBBC05"]);
+      text = text.replace(logo![0], "");
+    }
     expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green/);
     for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
       const [r, g, b] = [0, 2, 4].map((i) =>
@@ -54,7 +66,9 @@ it("rejects green palette values and utility classes", () => {
   }
 });
 it("uses letters instead of star ornaments", () => {
-  for (const file of [...files("src/components"), ...files("public")].filter(f => /\.(tsx?|css|svg|md)$/.test(f)))
+  for (const file of [...files("src/components"), ...files("public")].filter(
+    (f) => /\.(tsx?|css|svg|md)$/.test(f),
+  ))
     expect(readFileSync(file, "utf8"), file).not.toMatch(
       /[✦✧★☆✨۞]|\b(?:Sparkles|Star)\b/,
     );
