@@ -46,8 +46,13 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=2304
       # Build/test placeholder only, not a real secret.
       AUTH_SECRET: ci-placeholder-not-a-secret
-      DATABASE_URL: postgres://dhad:dhad-ci@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/dhad_ci
     steps:
+      # The `job` context (service port) is not available in job-level env,
+      # so export DATABASE_URL from a step for all later steps.
+      - name: Set DATABASE_URL
+        env:
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: echo "DATABASE_URL=postgres://dhad:dhad-ci@127.0.0.1:${PG_PORT}/dhad_ci" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
