@@ -10,6 +10,7 @@ import {
 } from "../db/schema";
 import { slugify } from "./utils";
 import { rateLimit } from "./api-keys";
+import { emailKey } from "./github-link";
 import type { SocialProvider } from "./oauth-config";
 export const socialLinkCookie = "oauth-link";
 export const socialLinkTtlMs = 600000;
@@ -82,7 +83,14 @@ export async function resolveSocialIdentity(
         .where(eq(authIdentities.id, existing.identity.id));
       return { user: existing.user };
     }
-    if (!claims.verified || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(claims.email))
+    // Same ASCII-only rule as emailKey (github-link.ts): a non-ASCII address
+    // (e.g. U+212A KELVIN SIGN, Cyrillic look-alikes) never links to or creates
+    // a local account. Rejected like an unverified email (sign-in denied).
+    if (
+      !claims.verified ||
+      emailKey(claims.email) === null ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(claims.email)
+    )
       return null;
     const [local] = await tx
       .select()

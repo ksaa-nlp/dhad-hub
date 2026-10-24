@@ -89,6 +89,59 @@ describe.skipIf(!process.env.DATABASE_URL)(
         }),
       ).toBeNull();
     });
+    it("never links or creates an account from a non-ASCII (look-alike) email", async () => {
+      const local = `${prefix}-kim@example.com`;
+      const id = randomUUID();
+      await db.insert(users).values({
+        id,
+        email: local,
+        username: prefix + "-kim",
+        password: await hash("correct-password", 4),
+      });
+      const lookalikes = [
+        // U+212A KELVIN SIGN for "k"
+        `${prefix}-\u212Aim@example.com`,
+        // Cyrillic U+0430 for "a" in the domain
+        `${prefix}-kim@ex\u0430mple.com`,
+        // Turkish U+0130 dotted capital I
+        `${prefix}-k\u0130m@example.com`,
+      ];
+      for (const [i, email] of lookalikes.entries()) {
+        for (const provider of ["google", "apple"] as const) {
+          const sub = `${prefix}-lookalike-${provider}-${i}`;
+          expect(
+            await resolveSocialIdentity(provider, {
+              sub,
+              email,
+              email_verified: true,
+            }),
+          ).toBeNull();
+          expect(
+            await db
+              .select()
+              .from(authIdentities)
+              .where(eq(authIdentities.subject, sub)),
+          ).toHaveLength(0);
+        }
+        expect(
+          await db.select().from(users).where(eq(users.email, email)),
+        ).toHaveLength(0);
+      }
+      expect(
+        await db
+          .select()
+          .from(pendingAuthLinks)
+          .where(eq(pendingAuthLinks.userId, id)),
+      ).toHaveLength(0);
+      // ASCII control: the same address in ASCII still reaches the account
+      // (password-confirmed pending link, never a silent sign-in).
+      const control = await resolveSocialIdentity("google", {
+        sub: `${prefix}-lookalike-control`,
+        email: local.toUpperCase(),
+        email_verified: true,
+      });
+      expect(control && "pending" in control).toBe(true);
+    });
     it("creates verified users and keeps Apple relay identities independent of other addresses", async () => {
       const email = `${prefix}-relay@privaterelay.appleid.com`;
       const result = await resolveSocialIdentity("apple", {
