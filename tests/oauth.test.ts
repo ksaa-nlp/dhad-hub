@@ -90,6 +90,19 @@ describe("OAuth configuration and claims", () => {
       email: "a@privaterelay.appleid.com",
     });
   });
+  it("folds only ASCII letters in the provider email (no Unicode look-alike folding)", () => {
+    expect(socialClaims("google", { email: "Kim@Example.COM" }).email).toBe(
+      "kim@example.com",
+    );
+    // U+212A KELVIN SIGN would become "k" with String#toLowerCase.
+    expect(
+      socialClaims("google", { email: "\u212Aim@Example.COM" }).email,
+    ).toBe("\u212Aim@example.com");
+    // Turkish dotted capital I (U+0130) stays as-is; ASCII letters still fold.
+    expect(
+      socialClaims("apple", { email: "\u0130STANBUL@Example.com" }).email,
+    ).toBe("\u0130stanbul@example.com");
+  });
   it("mints a short-lived ES256 Apple secret with escaped PEM and refreshes on expiry", () => {
     const { privateKey, publicKey } = generateKeyPairSync("ec", {
       namedCurve: "P-256",

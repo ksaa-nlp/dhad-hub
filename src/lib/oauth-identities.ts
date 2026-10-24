@@ -28,8 +28,13 @@ export function socialClaims(
   profile: Record<string, unknown>,
 ) {
   const subject = typeof profile.sub === "string" ? profile.sub : "";
+  // ASCII-only case folding, like emailKey in github-link.ts: String#toLowerCase
+  // folds look-alikes such as U+212A KELVIN SIGN into "k" (and Turkish U+0130
+  // into "i" + combining dot), which could match a different local account.
   const email =
-    typeof profile.email === "string" ? profile.email.toLowerCase() : "";
+    typeof profile.email === "string"
+      ? profile.email.replace(/[A-Z]/g, (c) => c.toLowerCase())
+      : "";
   const verified =
     profile.email_verified === true ||
     (provider === "apple" && profile.email_verified === "true");
