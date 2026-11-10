@@ -14,6 +14,11 @@ import {
 } from "@/db/schema";
 import { categories } from "@/i18n";
 import { currentUser, signIn, signOut } from "@/lib/auth";
+import {
+  githubBindingTtlMs,
+  githubLinkBindingCookie,
+  newGithubBinding,
+} from "@/lib/github-link";
 import { contentList, saveContent } from "@/lib/content";
 import { deployProvider } from "@/lib/deploy/provider";
 import { checkExternal, fetchHF } from "@/lib/network";
@@ -22,6 +27,7 @@ import { hash } from "bcryptjs";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { randomBytes, randomUUID } from "node:crypto";
 const value = (f: FormData, k: string) => String(f.get(k) || "").trim();
 const formLang = (f: FormData) => (value(f, "lang") === "en" ? "en" : "ar");
@@ -35,6 +41,21 @@ export async function login(f: FormData) {
 export async function githubLogin(f: FormData) {
   if (!process.env.AUTH_GITHUB_ID || !process.env.AUTH_GITHUB_SECRET)
     throw new Error("OAuth unavailable");
+  const jar = await cookies();
+  jar.set("dhad-github-lang", formLang(f), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 600,
+    path: "/",
+  });
+  // Pre-auth browser nonce the pending GitHub link is bound to.
+  jar.set(githubLinkBindingCookie, newGithubBinding(), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: githubBindingTtlMs / 1000,
+    path: "/",
+    secure: (process.env.AUTH_URL || "").startsWith("https:"),
+  });
   await signIn("github", { redirectTo: `/${formLang(f)}/settings` });
 }
 export async function logout(f: FormData) {

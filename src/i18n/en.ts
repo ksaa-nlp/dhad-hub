@@ -1,5 +1,10 @@
 import type { Dictionary } from "./ar";
 export const en: Dictionary = {
+  githubLinkTitle: "Link GitHub",
+  githubLinkDescription: "Enter your existing account password to link GitHub.",
+  githubLinkButton: "Link GitHub",
+  githubLinkError:
+    "Unable to link GitHub. Check your password or start GitHub sign-in again.",
   ui1: "Summarize",
   ui2: "Translate",
   ui3: "Named entities",

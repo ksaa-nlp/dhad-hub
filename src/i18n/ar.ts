@@ -1,4 +1,9 @@
 export const ar = {
+  githubLinkTitle: "ربط GitHub",
+  githubLinkDescription: "أدخل كلمة مرور حسابك الحالي لربط GitHub.",
+  githubLinkButton: "ربط GitHub",
+  githubLinkError:
+    "تعذر ربط GitHub. تحقق من كلمة المرور أو ابدأ تسجيل الدخول عبر GitHub مجددًا.",
   ui1: "تلخيص",
   ui2: "ترجمة",
   ui3: "كيانات",
