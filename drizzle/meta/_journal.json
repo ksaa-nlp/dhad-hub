@@ -71,6 +71,13 @@
       "when": 1792786400813,
       "tag": "0009_needy_changeling",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792791364743,
+      "tag": "0010_social_identities",
+      "breakpoints": true
     }
   ]
 }

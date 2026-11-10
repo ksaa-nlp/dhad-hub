@@ -314,3 +314,34 @@ export const inviteCodes = pgTable("invite_codes", {
   revoked: boolean().notNull().default(false),
   createdAt: timestamp().defaultNow().notNull(),
 });
+
+export const authIdentities = pgTable(
+  "auth_identities",
+  {
+    id: text().primaryKey(),
+    provider: text().notNull(),
+    subject: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    email: text().notNull(),
+    emailVerified: boolean().notNull(),
+    isPrivateRelay: boolean().notNull().default(false),
+    createdAt: timestamp().notNull().defaultNow(),
+    lastLoginAt: timestamp().notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("auth_identity_provider_subject").on(t.provider, t.subject),
+  ],
+);
+export const pendingAuthLinks = pgTable("pending_auth_links", {
+  tokenHash: text().primaryKey(),
+  provider: text().notNull(),
+  subject: text().notNull(),
+  email: text().notNull(),
+  isPrivateRelay: boolean().notNull(),
+  userId: text()
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp().notNull(),
+});

@@ -5,6 +5,12 @@ export const en: Dictionary = {
   githubLinkButton: "Link GitHub",
   githubLinkError:
     "Unable to link GitHub. Check your password or start GitHub sign-in again.",
+  oauthLinkTitle: "Confirm your account",
+  oauthLinkDescription:
+    "An account with this email already exists. Enter its password to connect your sign-in. This request expires in 10 minutes.",
+  oauthLinkButton: "Confirm and continue",
+  oauthLinkError:
+    "Unable to confirm. Check your password or start sign-in again.",
   ui1: "Summarize",
   ui2: "Translate",
   ui3: "Named entities",

@@ -489,3 +489,47 @@ export async function adminAction(f: FormData) {
   }
   revalidatePath("/", "layout");
 }
+
+export async function socialLogin(f: FormData) {
+  const provider = value(f, "provider");
+  const { providerEnabled } = await import("@/lib/oauth-config");
+  if (
+    (provider !== "google" && provider !== "apple") ||
+    !providerEnabled(provider)
+  )
+    throw new Error("OAuth unavailable");
+  const { cookies } = await import("next/headers");
+  const { newSocialBinding, socialBindingTtlMs, socialLinkBindingCookie } =
+    await import("@/lib/oauth-identities");
+  const jar = await cookies();
+  // SameSite=None on HTTPS: Apple's form_post callback is a cross-site POST.
+  const options = {
+    httpOnly: true,
+    secure: process.env.AUTH_URL?.startsWith("https://") || false,
+    sameSite: process.env.AUTH_URL?.startsWith("https://") ? "none" : "lax",
+    path: "/",
+    maxAge: 900,
+  } as const;
+  jar.set("oauth-lang", formLang(f), options);
+  // Pre-auth browser nonce, set before the redirect to the provider.
+  jar.set(socialLinkBindingCookie, newSocialBinding(), {
+    ...options,
+    maxAge: socialBindingTtlMs / 1000,
+  });
+  await signIn(provider, { redirectTo: `/${formLang(f)}/settings` });
+}
+export async function confirmOAuthLink(f: FormData) {
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get("oauth-link")?.value || "";
+  try {
+    await signIn("oauth-link", {
+      token,
+      password: String(f.get("password") || ""),
+      redirectTo: `/${formLang(f)}/settings`,
+    });
+  } catch (error) {
+    const { AuthError } = await import("next-auth");
+    if (!(error instanceof AuthError)) throw error;
+    redirect(`/${formLang(f)}/login/link?error=1`);
+  }
+}
