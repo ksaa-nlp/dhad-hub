@@ -7,6 +7,7 @@
  * where the owner is stated by an official source (cited per entry). Tools
  * without a confirmed owner show no owner at all.
  */
+import { directorySeed } from "../db/directory.seed";
 export const CURATOR_ACCOUNT = "dhad-team";
 
 export const UPSTREAM_OWNERS: Record<string, string> = {
@@ -26,6 +27,12 @@ export const UPSTREAM_OWNERS: Record<string, string> = {
   "tool:BALSAM / بلسم": "مجمع الملك سلمان العالمي للغة العربية",
   // AUTHORS.txt: Khaled Hosny — https://github.com/aliftype/amiri
   "tool:Amiri": "خالد حسني",
+  // Curated directory: maker stated on each entry's official page.
+  ...Object.fromEntries(
+    directorySeed
+      .filter((e) => e.maker)
+      .map((e) => ["tool:" + e.name, e.maker!]),
+  ),
 };
 
 type OwnedItem = { id?: string | null; owner?: string | null };

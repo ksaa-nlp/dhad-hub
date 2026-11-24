@@ -16,6 +16,7 @@ import { normalizeArabic, slugify, hashKey } from "../lib/utils";
 import { fetchHF } from "../lib/network";
 import { articles, translations } from "./articles";
 import { sources } from "../worker/sources.seed";
+import { directorySeed, hfDirectory } from "./directory.seed";
 export const hfIds = [
   "aubmindlab/bert-base-arabertv02",
   "CAMeL-Lab/bert-base-arabic-camelbert-mix",
@@ -265,9 +266,57 @@ async function seed() {
         },
       });
   }
-  for (let n = 0; n < hfIds.length; n += 3) {
+  // Curated directory (src/db/directory.seed.ts): insert new rows, refresh
+  // only the curator's own text; never touches user submissions.
+  for (const e of directorySeed) {
+    const id = "tool:" + e.name;
+    const slug = slugify(e.name);
+    const taken =
+      await sql`select id from items where slug=${slug} and id<>${id}`;
+    if (taken.length) continue;
+    const readme = `# ${e.title}\n\n${e.description}\n\n[المصدر](${e.url})\n\nراجع التوثيق والترخيص في المصدر قبل الاستخدام. إدراج الأداة لا يعني وجود شراكة مع أصحابها.`;
+    const readmeEn = `# ${e.titleEn}\n\n${e.descriptionEn}\n\n[Original source](${e.url})\n\nConsult the upstream documentation and license before use. Listing does not imply a partnership.`;
+    const search = normalizeArabic(
+      [
+        e.title,
+        e.titleEn,
+        e.description,
+        e.descriptionEn,
+        e.category,
+        e.maker || "",
+        ...e.tags,
+      ].join(" "),
+    );
+    const text = {
+      title: e.title,
+      titleEn: e.titleEn,
+      description: e.description,
+      descriptionEn: e.descriptionEn,
+      url: e.url,
+      license: e.license,
+      tags: e.tags,
+      readme,
+      readmeEn,
+      search,
+    };
+    await db
+      .insert(items)
+      .values({
+        id,
+        owner: "dhad-team",
+        slug,
+        kind: e.kind,
+        category: e.category,
+        status: "published",
+        badges: ["عربي أولًا"],
+        ...text,
+      })
+      .onConflictDoUpdate({ target: items.id, set: text });
+  }
+  const allHf = [...hfIds, ...Object.keys(hfDirectory)];
+  for (let n = 0; n < allHf.length; n += 3) {
     await Promise.all(
-      hfIds.slice(n, n + 3).map(async (id) => {
+      allHf.slice(n, n + 3).map(async (id) => {
         const hf = await fetchHF(id);
         const task =
           "pipeline_tag" in hf.metadata
@@ -285,6 +334,8 @@ async function seed() {
           "text2text-generation": "توليد النص من نص",
           translation: "الترجمة",
           "feature-extraction": "استخراج السمات",
+          "automatic-speech-recognition": "التعرّف على الكلام",
+          "image-text-to-text": "قراءة النص من الصور",
         };
         const description = hf.metadata.fetched
           ? `نموذج من ${author}${task ? ` لمهمة ${taskAr[task] || task}` : ""}. راجع بطاقة النموذج للغات المدعومة والقيود والترخيص.`
@@ -304,7 +355,7 @@ async function seed() {
             descriptionEn,
             readmeEn: hf.readme,
             url: `https://huggingface.co/${id}`,
-            category: "models",
+            category: hfDirectory[id] || "models",
             kind: "model",
             license:
               "license" in hf.metadata
@@ -450,7 +501,12 @@ async function seed() {
           "This is a UI example, not a real event or registration invitation.",
       },
     });
-  for (const { coordSource: _coordSource, startsAt, endsAt, ...e } of eventSeed) {
+  for (const {
+    coordSource: _coordSource,
+    startsAt,
+    endsAt,
+    ...e
+  } of eventSeed) {
     const row = {
       ...e,
       startsAt: new Date(startsAt),
