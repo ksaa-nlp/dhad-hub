@@ -45,6 +45,13 @@ export type PromoSlide = {
   markAltEn: string;
   creditAr: string;
   creditEn: string;
+  /** Optional product screenshot shown in a device frame. */
+  previewWebp?: string;
+  previewAvif?: string;
+  previewWidth?: number;
+  previewHeight?: number;
+  previewAltAr?: string;
+  previewAltEn?: string;
   /** Maintainer note: where the copy came from. Not shown on the slide. */
   sourceNote: string;
 };
@@ -82,6 +89,14 @@ export const heroSlides: HeroSlide[] = [
     markSrc: "/promos/maqra-mark.svg",
     markAltAr: "شعار مَقرأ",
     markAltEn: "Maqra mark",
+    previewWebp: "/promos/maqra-preview.webp",
+    previewAvif: "/promos/maqra-preview.avif",
+    previewWidth: 898,
+    previewHeight: 784,
+    previewAltAr:
+      "صفحة قراءة تفاعلية في مَقرأ للوحدة 02 «التعلّم المخصص والتعلم الآلي»، مع بطاقات مصطلحات وملخص بالذكاء الاصطناعي وأسئلة تختبر الفهم.",
+    previewAltEn:
+      "An interactive Maqra reading page for unit 02, Personalized Learning and Machine Learning, with glossary cards, an AI summary, and a comprehension quiz.",
     creditAr: "من مجمع الملك سلمان العالمي للغة العربية",
     creditEn: "From the King Salman Global Academy for Arabic Language",
     sourceNote:

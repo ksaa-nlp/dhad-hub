@@ -10,6 +10,14 @@ export function HeroPromoSlide({
   const title = lang === "ar" ? slide.titleAr : slide.titleEn;
   const em = lang === "ar" ? slide.titleEmAr : slide.titleEmEn;
   const highlights = lang === "ar" ? slide.highlightsAr : slide.highlightsEn;
+  const preview = slide.previewWebp;
+  const previewHost = (() => {
+    try {
+      return new URL(slide.href).host;
+    } catch {
+      return "";
+    }
+  })();
   return (
     <div className="wrap">
       <div className="hero-layout">
@@ -46,21 +54,62 @@ export function HeroPromoSlide({
             </a>
           </div>
         </div>
-        <div className="hero-promo-visual">
-          <img
-            className="hero-promo-mark"
-            src={slide.markSrc}
-            alt={lang === "ar" ? slide.markAltAr : slide.markAltEn}
-            width={96}
-            height={96}
-          />
-          <strong className="hero-promo-name" aria-hidden="true">
-            {lang === "ar" ? slide.eyebrowAr : slide.eyebrowEn}
-          </strong>
-          <span className="hero-promo-credit">
-            {lang === "ar" ? slide.creditAr : slide.creditEn}
-          </span>
-        </div>
+        {preview ? (
+          <div className="hero-promo-shot">
+            <div className="hero-promo-frame">
+              <div className="hero-promo-chrome" aria-hidden="true">
+                <span className="hero-promo-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="hero-promo-chrome-url">{previewHost}</span>
+                <img
+                  className="hero-promo-badge"
+                  src={slide.markSrc}
+                  alt=""
+                  width={32}
+                  height={32}
+                />
+              </div>
+              <picture>
+                {slide.previewAvif ? (
+                  <source srcSet={slide.previewAvif} type="image/avif" />
+                ) : null}
+                <source srcSet={preview} type="image/webp" />
+                <img
+                  src={preview}
+                  alt={
+                    lang === "ar"
+                      ? slide.previewAltAr || ""
+                      : slide.previewAltEn || ""
+                  }
+                  width={slide.previewWidth || 898}
+                  height={slide.previewHeight || 784}
+                />
+              </picture>
+            </div>
+            <span className="hero-promo-credit">
+              {lang === "ar" ? slide.creditAr : slide.creditEn}
+            </span>
+          </div>
+        ) : (
+          <div className="hero-promo-visual">
+            <img
+              className="hero-promo-mark"
+              src={slide.markSrc}
+              alt={lang === "ar" ? slide.markAltAr : slide.markAltEn}
+              width={96}
+              height={96}
+            />
+            <strong className="hero-promo-name" aria-hidden="true">
+              {lang === "ar" ? slide.eyebrowAr : slide.eyebrowEn}
+            </strong>
+            <span className="hero-promo-credit">
+              {lang === "ar" ? slide.creditAr : slide.creditEn}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

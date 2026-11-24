@@ -12,9 +12,12 @@ everything after that is a marketing slide (`kind: "promo"`).
 3. Fill in Arabic and English fields. Use only claims the tool's own site
    makes. If the site has no English text, write a faithful translation and
    record that in `sourceNote`.
-4. If you include a logo, add the file under `/public/promos` and credit the
-   official source in `/public/promos/CREDITS.md`. Prefer the tool's official
-   mark. Do not invent a logo, and do not hotlink it.
+4. If you include a logo or a product screenshot, add the file under
+   `/public/promos` and credit the official source in
+   `/public/promos/CREDITS.md`. Prefer the tool's official mark or a real
+   screenshot of the product. Do not invent a logo, and do not hotlink it.
+   Optional `previewWebp` / `previewAvif` fields show the screenshot in a
+   device frame, with the official mark kept as a small badge.
 5. Set `href` to the official URL. No other code change is required; the home
    page renders every promo slide from this list.
 

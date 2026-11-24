@@ -28,6 +28,10 @@ describe("hero slide data", () => {
     ]);
     expect(maqra?.creditAr).toContain("مجمع الملك سلمان العالمي للغة العربية");
     expect(maqra?.markSrc).toBe("/promos/maqra-mark.svg");
+    expect(maqra?.previewWebp).toBe("/promos/maqra-preview.webp");
+    expect(maqra?.previewAvif).toBe("/promos/maqra-preview.avif");
+    expect(maqra?.previewAltAr).toContain("التعلّم المخصص والتعلم الآلي");
+    expect(maqra?.previewAltEn).toContain("Personalized Learning");
     expect(maqra?.sourceNote).toContain("https://maqra.arai.center");
   });
 
