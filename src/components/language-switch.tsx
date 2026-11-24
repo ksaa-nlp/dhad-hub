@@ -1,5 +1,6 @@
 "use client";
 import { dictionary } from "@/i18n";
+import { LANGUAGE_COOKIE } from "@/lib/language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,6 +31,9 @@ export function LanguageSwitch({ lang }: { lang: string }) {
     <Link
       className="language"
       href={translated?.path === path ? translated.href : fallback}
+      onClick={() => {
+        document.cookie = `${LANGUAGE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
+      }}
     >
       {dictionary(lang).text5}
     </Link>
