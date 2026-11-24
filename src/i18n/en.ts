@@ -187,7 +187,7 @@ export const en: Dictionary = {
   requestFailed: "Request failed",
   checkInput: "Check your input and try again.",
   retry: "Try again",
-  name: "Dhad Hub",
+  name: "Dhad Language Services",
   hubSubtitle: "Arabic services, tools & models",
   eventsSubtitle: "Language-tech events, conferences & meetups",
   skillsSubtitle: "No-code Arabic language skills & API",

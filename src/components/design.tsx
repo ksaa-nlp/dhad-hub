@@ -38,7 +38,7 @@ export function HeaderBand({
   return (
     <section className="header-band">
       <div>
-        <span className="eyebrow">{letter} · DHAD HUB</span>
+        <span className="eyebrow">{letter}</span>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>

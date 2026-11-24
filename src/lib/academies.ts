@@ -1,3 +1,4 @@
+import { dictionary } from "@/i18n";
 import type { academies } from "../db/schema";
 export type Academy = typeof academies.$inferSelect;
 export type AcademySeed = typeof academies.$inferInsert;
@@ -117,7 +118,7 @@ export function requestPosition(
 }
 export function academyMetadata(a: AcademySeed, lang: string) {
   return {
-    title: `${lang === "ar" ? a.nameAr : a.nameEn} | Dhad Hub`,
+    title: `${lang === "ar" ? a.nameAr : a.nameEn} | ${dictionary(lang).name}`,
     description: lang === "ar" ? a.descriptionAr : a.descriptionEn,
   };
 }
