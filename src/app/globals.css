@@ -1199,10 +1199,11 @@ button.secondary {
   inset-inline-end: 0;
   top: 0;
   opacity: 0.9;
-  mask-image: linear-gradient(to left, #000 45%, transparent);
+  /* Opaque at the card's outer edge, fading toward the text (inline-start). */
+  mask-image: linear-gradient(to right, #000 45%, transparent);
 }
 [dir="ltr"] .bento-door img {
-  mask-image: linear-gradient(to right, #000 45%, transparent);
+  mask-image: linear-gradient(to left, #000 45%, transparent);
 }
 .bento-door > div {
   position: relative;
@@ -1220,6 +1221,27 @@ button.secondary {
   max-width: 36ch;
   border-top: 1px solid #0f102820;
   padding-top: 14px;
+}
+/* Narrow cards (phones and tablets): the side illustration cannot fit next to
+   the text, so it becomes a banner above the text instead of sitting under it. */
+@media (max-width: 900px) {
+  .bento-door {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .bento-door img,
+  [dir="ltr"] .bento-door img {
+    position: relative;
+    inset: auto;
+    width: calc(100% + 64px);
+    height: 170px;
+    margin: -32px -32px 8px;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .bento-door > div {
+    width: auto;
+  }
 }
 .eyebrow {
   letter-spacing: 1px;
@@ -1502,11 +1524,13 @@ button.secondary {
     grid-template-columns: 1fr;
   }
   .bento-door {
-    min-height: 280px;
     padding: 24px;
   }
-  .bento-door > div {
-    width: 73%;
+  .bento-door img,
+  [dir="ltr"] .bento-door img {
+    width: calc(100% + 48px);
+    height: 150px;
+    margin: -24px -24px 8px;
   }
   .section {
     padding-block: 36px;
@@ -2077,7 +2101,9 @@ button.secondary {
 .ksa-marker > span {
   background: var(--indigo);
   border-color: #d9a441;
-  box-shadow: 0 0 0 3px #d9a44155, 0 4px 10px #0f102840;
+  box-shadow:
+    0 0 0 3px #d9a44155,
+    0 4px 10px #0f102840;
 }
 .ksa-marker.event-marker > span {
   background: var(--indigo);
