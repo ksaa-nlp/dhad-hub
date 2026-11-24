@@ -51,19 +51,29 @@ export function HeroPromoSlide({
           <div className="hero-promo-shot">
             <picture>
               {slide.previewAvif ? (
-                <source srcSet={slide.previewAvif} type="image/avif" />
+                <source
+                  srcSet={`${slide.previewAvif} ${slide.previewWidth || 1915}w`}
+                  type="image/avif"
+                  sizes="(max-width: 700px) 100vw, 638px"
+                />
               ) : null}
-              <source srcSet={preview} type="image/webp" />
+              <source
+                srcSet={`${preview} ${slide.previewWidth || 1915}w`}
+                type="image/webp"
+                sizes="(max-width: 700px) 100vw, 638px"
+              />
               <img
                 className="hero-promo-shot-image"
-                src={preview}
+                src={slide.previewPng || preview}
                 alt={
                   lang === "ar"
                     ? slide.previewAltAr || ""
                     : slide.previewAltEn || ""
                 }
-                width={slide.previewWidth || 472}
-                height={slide.previewHeight || 417}
+                width={slide.previewWidth || 1915}
+                height={slide.previewHeight || 1533}
+                sizes="(max-width: 700px) 100vw, 638px"
+                decoding="async"
               />
             </picture>
             <div className="hero-promo-shot-meta">

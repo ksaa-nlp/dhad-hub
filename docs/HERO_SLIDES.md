@@ -16,9 +16,12 @@ everything after that is a marketing slide (`kind: "promo"`).
    `/public/promos` and credit the official source in
    `/public/promos/CREDITS.md`. Prefer the tool's official mark or a real
    screenshot of the product. Do not invent a logo, and do not hotlink it.
-   Optional `previewWebp` / `previewAvif` fields show a product screenshot
-   or promo card as-is (no extra frame if the asset is already composed),
-   with the official mark kept as a small badge beside the credit.
+   Optional `previewWebp` / `previewPng` (and `previewAvif` if it is
+   lossless or q≥90 and smaller than the WebP) fields show a product
+   screenshot or promo card as-is (no extra frame if the asset is already
+   composed), with the official mark kept as a small badge beside the
+   credit. Capture or export assets large enough for retina (at least 2×
+   the CSS display size) and avoid stretching them past native size.
 5. Set `href` to the official URL. No other code change is required; the home
    page renders every promo slide from this list.
 

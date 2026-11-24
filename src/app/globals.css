@@ -2835,7 +2835,6 @@ button.secondary {
 }
 .hero-track {
   display: flex;
-  will-change: transform;
 }
 .hero-slide {
   box-sizing: border-box;
@@ -2981,9 +2980,12 @@ button.secondary {
 .hero-promo-shot-image {
   display: block;
   width: 100%;
-  max-width: 520px;
+  max-width: 638px;
   height: auto;
   margin-inline: auto;
+  filter: none;
+  opacity: 1;
+  transform: none;
 }
 .hero-promo-shot-meta {
   display: flex;

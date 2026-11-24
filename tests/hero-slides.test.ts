@@ -29,10 +29,30 @@ describe("hero slide data", () => {
     expect(maqra?.creditAr).toContain("مجمع الملك سلمان العالمي للغة العربية");
     expect(maqra?.markSrc).toBe("/promos/maqra-mark.svg");
     expect(maqra?.previewWebp).toBe("/promos/maqra-card.webp");
-    expect(maqra?.previewAvif).toBe("/promos/maqra-card.avif");
+    expect(maqra?.previewPng).toBe("/promos/maqra-card.png");
+    expect(maqra?.previewAvif).toBeUndefined();
+    expect(maqra?.previewWidth).toBe(1915);
+    expect(maqra?.previewHeight).toBe(1533);
     expect(maqra?.previewAltAr).toContain("لماذا نقرأ ببطء؟");
     expect(maqra?.previewAltEn).toContain("Why do we read slowly?");
     expect(maqra?.sourceNote).toContain("https://maqra.arai.center");
+    expect(maqra?.sourceNote).toContain("deviceScaleFactor-3");
+  });
+
+  it("ships a high-resolution Maqra card that will not be upscaled at DPR 2", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const path = require("node:path") as typeof import("node:path");
+    const pngPath = path.join(process.cwd(), "public/promos/maqra-card.png");
+    const webpPath = path.join(process.cwd(), "public/promos/maqra-card.webp");
+    expect(fs.existsSync(pngPath)).toBe(true);
+    expect(fs.existsSync(webpPath)).toBe(true);
+    expect(fs.statSync(pngPath).size).toBeGreaterThan(200_000);
+    expect(fs.statSync(webpPath).size).toBeGreaterThan(100_000);
+    const header = fs.readFileSync(pngPath).subarray(16, 24);
+    const width = header.readUInt32BE(0);
+    const height = header.readUInt32BE(4);
+    expect(width).toBe(1915);
+    expect(height).toBe(1533);
   });
 
   it("gives every promo bilingual copy, a link and a source note", () => {
