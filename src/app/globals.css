@@ -1,4 +1,5 @@
 @import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
 @import "tailwindcss";
 @import "@fontsource/amiri/arabic-400.css";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
@@ -2121,6 +2122,44 @@ button.secondary {
 }
 .place-row.ksa-row {
   border-inline-start: 4px solid var(--indigo);
+}
+/* Cluster badge: several places share this area; shows how many. */
+.cluster-marker > span {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transform: none;
+  box-shadow:
+    0 0 0 5px #6c4cf133,
+    0 4px 10px #0f102840;
+  cursor: pointer;
+}
+.cluster-marker > span > b {
+  font:
+    700 18px/1 "IBM Plex Sans Arabic",
+    sans-serif;
+}
+.cluster-marker > span > i {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -8px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d9a441;
+  color: var(--indigo);
+  border: 2px solid white;
+  font:
+    normal 14px/1 Amiri,
+    serif;
+}
+.cluster-marker.ksa-marker > span {
+  box-shadow:
+    0 0 0 5px #d9a44166,
+    0 4px 10px #0f102840;
 }
 .ornament-marker.highlighted {
   z-index: 1000 !important;
