@@ -22,6 +22,8 @@ export type DirectoryEntry = {
   description: string;
   descriptionEn: string;
   tags: string[];
+  /** false for general/multilingual resources: no «عربي أولًا» badge. */
+  arabicFirst?: false;
 };
 
 const OPEN = "مفتوح المصدر";
@@ -60,6 +62,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "LanguageTool",
+    arabicFirst: false,
     title: "LanguageTool",
     titleEn: "LanguageTool",
     url: "https://languagetool.org/",
@@ -90,6 +93,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Hunspell",
+    arabicFirst: false,
     title: "Hunspell",
     titleEn: "Hunspell",
     url: "https://github.com/hunspell/hunspell",
@@ -234,6 +238,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Stanza",
+    arabicFirst: false,
     title: "Stanza",
     titleEn: "Stanza",
     url: "https://stanfordnlp.github.io/stanza/",
@@ -279,6 +284,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── OCR عربي ──
   {
     name: "Tesseract OCR",
+    arabicFirst: false,
     title: "Tesseract",
     titleEn: "Tesseract OCR",
     url: "https://github.com/tesseract-ocr/tesseract",
@@ -293,6 +299,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Tesseract tessdata_best",
+    arabicFirst: false,
     title: "نماذج Tesseract الدقيقة (tessdata_best)",
     titleEn: "Tesseract tessdata_best",
     url: "https://github.com/tesseract-ocr/tessdata_best",
@@ -307,6 +314,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Kraken",
+    arabicFirst: false,
     title: "Kraken",
     titleEn: "Kraken",
     url: "https://kraken.re/",
@@ -321,6 +329,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "eScriptorium",
+    arabicFirst: false,
     title: "eScriptorium",
     titleEn: "eScriptorium",
     url: "https://gitlab.com/scripta/escriptorium",
@@ -335,6 +344,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "EasyOCR",
+    arabicFirst: false,
     title: "EasyOCR",
     titleEn: "EasyOCR",
     url: "https://github.com/JaidedAI/EasyOCR",
@@ -349,6 +359,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "PaddleOCR",
+    arabicFirst: false,
     title: "PaddleOCR",
     titleEn: "PaddleOCR",
     url: "https://github.com/PaddlePaddle/PaddleOCR",
@@ -364,6 +375,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Surya",
+    arabicFirst: false,
     title: "Surya",
     titleEn: "Surya",
     url: "https://github.com/datalab-to/surya",
@@ -379,6 +391,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Google Cloud Vision OCR",
+    arabicFirst: false,
     title: "Google Cloud Vision OCR",
     titleEn: "Google Cloud Vision OCR",
     url: "https://cloud.google.com/vision/docs/languages",
@@ -395,6 +408,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── الكلام واللهجات ──
   {
     name: "Whisper",
+    arabicFirst: false,
     title: "Whisper",
     titleEn: "Whisper",
     url: "https://github.com/openai/whisper",
@@ -499,6 +513,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── الترجمة ──
   {
     name: "Google Translate",
+    arabicFirst: false,
     title: "ترجمة Google",
     titleEn: "Google Translate",
     url: "https://translate.google.com/",
@@ -514,6 +529,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "DeepL",
+    arabicFirst: false,
     title: "DeepL",
     titleEn: "DeepL Translator",
     url: "https://www.deepl.com/translator",
@@ -529,6 +545,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Microsoft Translator",
+    arabicFirst: false,
     title: "مترجم Microsoft",
     titleEn: "Microsoft Translator",
     url: "https://www.bing.com/translator",
@@ -544,6 +561,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "OPUS",
+    arabicFirst: false,
     title: "OPUS للمدونات الموازية",
     titleEn: "OPUS parallel corpora",
     url: "https://opus.nlpl.eu/",
@@ -559,6 +577,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "UN Parallel Corpus",
+    arabicFirst: false,
     title: "مدونة الأمم المتحدة الموازية",
     titleEn: "United Nations Parallel Corpus",
     url: "https://conferences.unite.un.org/uncorpus",
@@ -574,6 +593,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Argos Translate",
+    arabicFirst: false,
     title: "Argos Translate",
     titleEn: "Argos Translate",
     url: "https://github.com/argosopentech/argos-translate",
@@ -588,6 +608,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "LibreTranslate",
+    arabicFirst: false,
     title: "LibreTranslate",
     titleEn: "LibreTranslate",
     url: "https://libretranslate.com/",
@@ -906,6 +927,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── البيانات ──
   {
     name: "OSCAR",
+    arabicFirst: false,
     title: "OSCAR",
     titleEn: "OSCAR",
     url: "https://oscar-project.org/",
@@ -950,6 +972,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "CulturaX",
+    arabicFirst: false,
     title: "CulturaX",
     titleEn: "CulturaX",
     url: "https://huggingface.co/datasets/uonlp/CulturaX",
@@ -1054,6 +1077,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── الخطوط ولوحات المفاتيح ──
   {
     name: "IBM Plex Sans Arabic",
+    arabicFirst: false,
     title: "IBM Plex Sans Arabic",
     titleEn: "IBM Plex Sans Arabic",
     url: "https://github.com/IBM/plex",
@@ -1143,6 +1167,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Lateef",
+    arabicFirst: false,
     title: "خط لطيف",
     titleEn: "Lateef",
     url: "https://software.sil.org/lateef/",
@@ -1173,6 +1198,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Noto Kufi Arabic",
+    arabicFirst: false,
     title: "Noto Kufi Arabic",
     titleEn: "Noto Kufi Arabic",
     url: "https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic",
@@ -1187,6 +1213,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Noto Sans Arabic",
+    arabicFirst: false,
     title: "Noto Sans Arabic",
     titleEn: "Noto Sans Arabic",
     url: "https://fonts.google.com/noto/specimen/Noto+Sans+Arabic",
@@ -1216,6 +1243,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Keyman Arabic keyboard",
+    arabicFirst: false,
     title: "لوحة مفاتيح Keyman العربية",
     titleEn: "Keyman Arabic (101) keyboard",
     url: "https://keyman.com/arabic/",
@@ -1231,6 +1259,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Lexilogos Arabic keyboard",
+    arabicFirst: false,
     title: "لوحة مفاتيح Lexilogos العربية",
     titleEn: "Lexilogos Arabic keyboard",
     url: "https://www.lexilogos.com/keyboard/arabic.htm",
@@ -1246,6 +1275,7 @@ export const directorySeed: DirectoryEntry[] = [
   // ── التعليم ──
   {
     name: "Edraak",
+    arabicFirst: false,
     title: "إدراك",
     titleEn: "Edraak",
     url: "https://www.edraak.org/",
@@ -1261,6 +1291,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Madrasa",
+    arabicFirst: false,
     title: "مدرسة",
     titleEn: "Madrasa",
     url: "https://madrasa.org/",
@@ -1276,6 +1307,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Duolingo Arabic",
+    arabicFirst: false,
     title: "تعلّم العربية مع Duolingo",
     titleEn: "Duolingo Arabic",
     url: "https://www.duolingo.com/course/ar/en/Learn-Arabic",
@@ -1319,6 +1351,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "LingQ Arabic",
+    arabicFirst: false,
     title: "تعلّم العربية مع LingQ",
     titleEn: "LingQ Arabic",
     url: "https://www.lingq.com/en/learn-arabic-online/",
@@ -1364,6 +1397,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "W3C HTML dir guide",
+    arabicFirst: false,
     title: "إرشادات W3C للنص من اليمين لليسار في HTML",
     titleEn: "W3C: Structural markup and right-to-left text in HTML",
     url: "https://www.w3.org/International/questions/qa-html-dir",
@@ -1379,6 +1413,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Unicode Bidirectional Algorithm",
+    arabicFirst: false,
     title: "خوارزمية يونيكود ثنائية الاتجاه (UAX #9)",
     titleEn: "Unicode Bidirectional Algorithm (UAX #9)",
     url: "https://www.unicode.org/reports/tr9/",
@@ -1394,6 +1429,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Material bidirectionality",
+    arabicFirst: false,
     title: "Material Design: ثنائية الاتجاه",
     titleEn: "Material Design: Bidirectionality",
     url: "https://m2.material.io/design/usability/bidirectionality.html",
@@ -1409,6 +1445,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Apple HIG right to left",
+    arabicFirst: false,
     title: "إرشادات Apple للواجهات من اليمين لليسار",
     titleEn: "Apple HIG: Right to left",
     url: "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
@@ -1424,6 +1461,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "Android RTL and languages",
+    arabicFirst: false,
     title: "دعم اللغات وRTL في Android",
     titleEn: "Android: Support different languages and cultures",
     url: "https://developer.android.com/training/basics/supporting-devices/languages",
@@ -1439,6 +1477,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "MDN CSS logical properties",
+    arabicFirst: false,
     title: "خصائص CSS المنطقية (MDN)",
     titleEn: "MDN: CSS logical properties",
     url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values",
@@ -1454,6 +1493,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "GNU FriBidi",
+    arabicFirst: false,
     title: "GNU FriBidi",
     titleEn: "GNU FriBidi",
     url: "https://github.com/fribidi/fribidi",
@@ -1468,6 +1508,7 @@ export const directorySeed: DirectoryEntry[] = [
   },
   {
     name: "HarfBuzz",
+    arabicFirst: false,
     title: "HarfBuzz",
     titleEn: "HarfBuzz",
     url: "https://harfbuzz.github.io/",

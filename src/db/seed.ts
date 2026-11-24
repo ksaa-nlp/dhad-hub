@@ -295,6 +295,7 @@ async function seed() {
       url: e.url,
       license: e.license,
       tags: e.tags,
+      badges: e.arabicFirst === false ? [] : ["عربي أولًا"],
       readme,
       readmeEn,
       search,
@@ -308,7 +309,6 @@ async function seed() {
         kind: e.kind,
         category: e.category,
         status: "published",
-        badges: ["عربي أولًا"],
         ...text,
       })
       .onConflictDoUpdate({ target: items.id, set: text });
