@@ -1,6 +1,7 @@
 import { authenticateKey, rateLimit } from "@/lib/api-keys";
 import { skillNames, skillProvider, NotConfigured, Skill } from "@/lib/skills";
 import { currentUser } from "@/lib/auth";
+import { isSameOrigin } from "@/lib/origin";
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ skill: string }> },
@@ -9,8 +10,7 @@ export async function POST(
   if (!skillNames.includes(skill as Skill))
     return Response.json({ error: "Unknown skill" }, { status: 404 });
   const key = await authenticateKey(req.headers.get("authorization"));
-  const origin = req.headers.get("origin");
-  if (!key && origin && origin !== new URL(req.url).origin)
+  if (!key && !isSameOrigin(req))
     return Response.json({ error: "Origin not allowed" }, { status: 403 });
   const user =
     key?.user ||
