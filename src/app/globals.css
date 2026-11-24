@@ -2978,48 +2978,18 @@ button.secondary {
   min-width: 0;
   align-self: center;
 }
-.hero-promo-frame {
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow:
-    0 24px 60px #0000004d,
-    0 0 0 1px #ffffff24;
+.hero-promo-shot-image {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin-inline: auto;
 }
-.hero-promo-chrome {
+.hero-promo-shot-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  background: #f1f2f8;
-  border-bottom: 1px solid #ddddea;
-}
-.hero-promo-dots {
-  display: flex;
-  gap: 5px;
-  flex: 0 0 auto;
-}
-.hero-promo-dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #c5b8ff;
-  display: block;
-}
-.hero-promo-chrome-url {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font-size: 11px;
-  color: #565970;
-  background: #fff;
-  border-radius: 999px;
-  padding: 3px 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  direction: ltr;
+  justify-content: center;
+  gap: 8px;
 }
 .hero-promo-badge {
   width: 28px;
@@ -3027,12 +2997,6 @@ button.secondary {
   border-radius: 7px;
   flex: 0 0 auto;
   display: block;
-}
-.hero-promo-frame picture,
-.hero-promo-frame picture img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .hero-promo-shot .hero-promo-credit {
   max-width: none;
@@ -3042,9 +3006,6 @@ button.secondary {
 @media (max-width: 700px) {
   .hero-promo-shot {
     margin-top: 8px;
-  }
-  .hero-promo-frame {
-    border-radius: 16px;
   }
 }
 

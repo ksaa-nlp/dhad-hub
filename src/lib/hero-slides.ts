@@ -89,14 +89,14 @@ export const heroSlides: HeroSlide[] = [
     markSrc: "/promos/maqra-mark.svg",
     markAltAr: "شعار مَقرأ",
     markAltEn: "Maqra mark",
-    previewWebp: "/promos/maqra-preview.webp",
-    previewAvif: "/promos/maqra-preview.avif",
-    previewWidth: 898,
-    previewHeight: 784,
+    previewWebp: "/promos/maqra-card.webp",
+    previewAvif: "/promos/maqra-card.avif",
+    previewWidth: 472,
+    previewHeight: 417,
     previewAltAr:
-      "صفحة قراءة تفاعلية في مَقرأ للوحدة 02 «التعلّم المخصص والتعلم الآلي»، مع بطاقات مصطلحات وملخص بالذكاء الاصطناعي وأسئلة تختبر الفهم.",
+      "بطاقة ترويجية لمَقرأ تعرض نافذة قراءة بعنوان «لماذا نقرأ ببطء؟» مع شرح مصطلح وأسئلة تختبر الفهم، وبطاقتين: 4 وحدات قرائية وقراءة في 5 دقائق.",
     previewAltEn:
-      "An interactive Maqra reading page for unit 02, Personalized Learning and Machine Learning, with glossary cards, an AI summary, and a comprehension quiz.",
+      "A Maqra promo card showing a tilted reading window titled Why do we read slowly?, with a glossary tooltip and a comprehension quiz, plus chips for 4 reading units and a 5-minute read.",
     creditAr: "من مجمع الملك سلمان العالمي للغة العربية",
     creditEn: "From the King Salman Global Academy for Arabic Language",
     sourceNote:

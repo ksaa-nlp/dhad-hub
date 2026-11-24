@@ -11,13 +11,6 @@ export function HeroPromoSlide({
   const em = lang === "ar" ? slide.titleEmAr : slide.titleEmEn;
   const highlights = lang === "ar" ? slide.highlightsAr : slide.highlightsEn;
   const preview = slide.previewWebp;
-  const previewHost = (() => {
-    try {
-      return new URL(slide.href).host;
-    } catch {
-      return "";
-    }
-  })();
   return (
     <div className="wrap">
       <div className="hero-layout">
@@ -56,42 +49,35 @@ export function HeroPromoSlide({
         </div>
         {preview ? (
           <div className="hero-promo-shot">
-            <div className="hero-promo-frame">
-              <div className="hero-promo-chrome" aria-hidden="true">
-                <span className="hero-promo-dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="hero-promo-chrome-url">{previewHost}</span>
-                <img
-                  className="hero-promo-badge"
-                  src={slide.markSrc}
-                  alt=""
-                  width={32}
-                  height={32}
-                />
-              </div>
-              <picture>
-                {slide.previewAvif ? (
-                  <source srcSet={slide.previewAvif} type="image/avif" />
-                ) : null}
-                <source srcSet={preview} type="image/webp" />
-                <img
-                  src={preview}
-                  alt={
-                    lang === "ar"
-                      ? slide.previewAltAr || ""
-                      : slide.previewAltEn || ""
-                  }
-                  width={slide.previewWidth || 898}
-                  height={slide.previewHeight || 784}
-                />
-              </picture>
+            <picture>
+              {slide.previewAvif ? (
+                <source srcSet={slide.previewAvif} type="image/avif" />
+              ) : null}
+              <source srcSet={preview} type="image/webp" />
+              <img
+                className="hero-promo-shot-image"
+                src={preview}
+                alt={
+                  lang === "ar"
+                    ? slide.previewAltAr || ""
+                    : slide.previewAltEn || ""
+                }
+                width={slide.previewWidth || 472}
+                height={slide.previewHeight || 417}
+              />
+            </picture>
+            <div className="hero-promo-shot-meta">
+              <img
+                className="hero-promo-badge"
+                src={slide.markSrc}
+                alt=""
+                width={28}
+                height={28}
+              />
+              <span className="hero-promo-credit">
+                {lang === "ar" ? slide.creditAr : slide.creditEn}
+              </span>
             </div>
-            <span className="hero-promo-credit">
-              {lang === "ar" ? slide.creditAr : slide.creditEn}
-            </span>
           </div>
         ) : (
           <div className="hero-promo-visual">
