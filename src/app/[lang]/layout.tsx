@@ -20,10 +20,7 @@ export default async function Layout({
         <div className="nav wrap">
           <Link href={`/${lang}`} className="brand">
             <span className="brand-icon">ض</span>
-            <span>
-              {d.name}
-              <small>DHAD HUB</small>
-            </span>
+            <span>{d.name}</span>
           </Link>
           <nav className="desktop">
             {["hub", "skills", "events", "articles"].map((k) => (

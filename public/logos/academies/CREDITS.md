@@ -4,7 +4,7 @@ Each file is the institution's own logo, downloaded on 2026-10-22 from its
 official website or from Wikimedia Commons, then only trimmed and resized to
 WebP (no recolouring, no redrawing, nothing AI-generated). Logos remain the
 property of their respective institutions and are shown solely to identify
-them on the Dhad Hub map.
+them on the map.
 
 | File | Institution | Source |
 | --- | --- | --- |
