@@ -41,6 +41,11 @@ it("rejects green palette values and utility classes", () => {
     /\.(css|tsx|svg)$/.test(f),
   )) {
     let text = readFileSync(file, "utf8");
+    if (file.startsWith("public/promos/")) {
+      // Official third-party product marks, credited in public/promos/CREDITS.md.
+      // They keep their original colours; the rest of the UI follows the palette.
+      continue;
+    }
     if (file === "src/components/oauth-buttons.tsx") {
       // Sole exception: Google's required four-colour "G" logo. #34A853 is
       // allowed only inside that one SVG; everything else follows the palette.

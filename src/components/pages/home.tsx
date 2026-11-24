@@ -12,6 +12,9 @@ import { SOURCE_GROUPS } from "@/lib/sources";
 import Link from "next/link";
 import { context, type RouteProps } from "./shared";
 import { isSaudi } from "@/lib/academies";
+import { HeroSlider } from "@/components/hero-slider";
+import { HeroPromoSlide } from "@/components/hero-promo-slide";
+import { promoSlides } from "@/lib/hero-slides";
 export default async function View(props: RouteProps) {
   const { lang, path, p, d, section, u } = await context(props);
   const heading = (title: string, href: string, kicker?: string) => (
@@ -36,68 +39,78 @@ export default async function View(props: RouteProps) {
     <>
       <Reveal />
       <section className="hero">
-        <div className="wrap">
-          <div className="hero-layout">
-            <div>
-              <span className="eyebrow">
-                <span className="dot" />
-                {d.tagline}
-              </span>
-              <h1>
-                {lang === "ar" ? (
-                  <>
-                    كل ما تحتاجه لبناء
-                    <br />
-                    <em>تجربتك العربية القادمة.</em>
-                  </>
-                ) : (
-                  <>
-                    Build your next
-                    <br />
-                    <em>Arabic experience.</em>
-                  </>
-                )}
-              </h1>
-              <p>{d.intro}</p>
-              <form className="searchbox" action={`/${lang}/khalil`}>
-                <input aria-label={d.search} name="q" placeholder={d.search} />
-                <button>{dictionary(lang).text8}</button>
-              </form>
-              <div className="chips hero-quick">
-                {categories.slice(0, 4).map((c) => (
-                  <Link
-                    className="chip"
-                    key={c[0]}
-                    href={`/${lang}/khalil?category=${c[0]}`}
-                  >
-                    {c[lang === "ar" ? 1 : 2]}
-                  </Link>
-                ))}
+        <HeroSlider lang={lang}>
+          <div className="wrap">
+            <div className="hero-layout">
+              <div>
+                <span className="eyebrow">
+                  <span className="dot" />
+                  {d.tagline}
+                </span>
+                <h1>
+                  {lang === "ar" ? (
+                    <>
+                      كل ما تحتاجه لبناء
+                      <br />
+                      <em>تجربتك العربية القادمة.</em>
+                    </>
+                  ) : (
+                    <>
+                      Build your next
+                      <br />
+                      <em>Arabic experience.</em>
+                    </>
+                  )}
+                </h1>
+                <p>{d.intro}</p>
+                <form className="searchbox" action={`/${lang}/khalil`}>
+                  <input
+                    aria-label={d.search}
+                    name="q"
+                    placeholder={d.search}
+                  />
+                  <button>{dictionary(lang).text8}</button>
+                </form>
+                <div className="chips hero-quick">
+                  {categories.slice(0, 4).map((c) => (
+                    <Link
+                      className="chip"
+                      key={c[0]}
+                      href={`/${lang}/khalil?category=${c[0]}`}
+                    >
+                      {c[lang === "ar" ? 1 : 2]}
+                    </Link>
+                  ))}
+                </div>
+                <div className="hero-links">
+                  <Link href={`/${lang}/khalil`}>{d.hub} ←</Link>
+                  <span className="muted">{dictionary(lang).text9}</span>
+                </div>
               </div>
-              <div className="hero-links">
-                <Link href={`/${lang}/khalil`}>{d.hub} ←</Link>
-                <span className="muted">{dictionary(lang).text9}</span>
-              </div>
+              <img
+                className="hero-illustration"
+                src="/illustrations/hero.webp"
+                alt=""
+              />
             </div>
-            <img
-              className="hero-illustration"
-              src="/illustrations/hero.webp"
-              alt=""
-            />
+            <div className="hero-foot">
+              <b>
+                {counts.tools}{" "}
+                {lang === "ar" ? "أداة ونموذج" : "tools & models"}
+              </b>
+              <b>
+                {counts.academies}{" "}
+                {lang === "ar" ? "هيئة لغوية" : "language institutions"}
+              </b>
+              <span>{dictionary(lang).text10}</span>
+              <span>{dictionary(lang).text11}</span>
+              <span>{dictionary(lang).text12}</span>
+            </div>
           </div>
-          <div className="hero-foot">
-            <b>
-              {counts.tools} {lang === "ar" ? "أداة ونموذج" : "tools & models"}
-            </b>
-            <b>
-              {counts.academies}{" "}
-              {lang === "ar" ? "هيئة لغوية" : "language institutions"}
-            </b>
-            <span>{dictionary(lang).text10}</span>
-            <span>{dictionary(lang).text11}</span>
-            <span>{dictionary(lang).text12}</span>
-          </div>
-        </div>
+          {promoSlides.map((slide) => (
+            <HeroPromoSlide key={slide.id} slide={slide} lang={lang} />
+          ))}
+        </HeroSlider>
       </section>
       <section className="wrap section">
         <div className="section-heading">
