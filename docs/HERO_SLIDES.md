@@ -1,0 +1,22 @@
+# Home hero slides
+
+The home hero is a carousel. Slide order and promo copy live in
+`src/lib/hero-slides.ts`. The first entry is the platform hero (`kind: "hub"`);
+everything after that is a marketing slide (`kind: "promo"`).
+
+## Add a slide
+
+1. Open `src/lib/hero-slides.ts`.
+2. Append a `kind: "promo"` object to the `heroSlides` array. The array order
+   is the carousel order. Keep the hub slide first.
+3. Fill in Arabic and English fields. Use only claims the tool's own site
+   makes. If the site has no English text, write a faithful translation and
+   record that in `sourceNote`.
+4. If you include a logo, add the file under `/public/promos` and credit the
+   official source in `/public/promos/CREDITS.md`. Prefer the tool's official
+   mark. Do not invent a logo, and do not hotlink it.
+5. Set `href` to the official URL. No other code change is required; the home
+   page renders every promo slide from this list.
+
+`HERO_AUTOPLAY_MS` in the same file controls autoplay. Autoplay pauses on hover
+and focus, and is disabled when the visitor prefers reduced motion.

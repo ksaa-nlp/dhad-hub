@@ -232,5 +232,12 @@ export const ar = {
   profile: "الملف الشخصي",
   logout: "خروج",
   language: "English",
+  carousel: "عرض شرائح",
+  slide: "شريحة",
+  previousSlide: "الشريحة السابقة",
+  nextSlide: "الشريحة التالية",
+  goToSlide: "الانتقال إلى الشريحة",
+  slidePosition: "الشريحة {current} من {total}",
 };
+
 export type Dictionary = { [K in keyof typeof ar]: string };

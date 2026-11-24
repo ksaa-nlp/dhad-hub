@@ -237,4 +237,10 @@ export const en: Dictionary = {
   profile: "Profile",
   logout: "Sign out",
   language: "العربية",
+  carousel: "carousel",
+  slide: "slide",
+  previousSlide: "Previous slide",
+  nextSlide: "Next slide",
+  goToSlide: "Go to slide",
+  slidePosition: "Slide {current} of {total}",
 };
