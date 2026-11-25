@@ -1,12 +1,19 @@
-import { Amiri, Readex_Pro } from "next/font/google";
+import { Amiri, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/utils";
 import { headers } from "next/headers";
 
-const sans = Readex_Pro({
-  subsets: ["arabic", "latin"],
-  weight: ["200", "300", "400", "500", "600", "700"],
-  variable: "--font-dhad-sans",
+const arabicSans = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-dhad-sans-arabic",
+  display: "swap",
+});
+
+const latinSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-dhad-sans-latin",
   display: "swap",
 });
 
@@ -31,7 +38,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${sans.variable} ${serif.variable}`}
+      className={`${arabicSans.variable} ${latinSans.variable} ${serif.variable}`}
     >
       <body>{children}</body>
     </html>

@@ -7,6 +7,7 @@
   --line: #f1f2f8;
   --primary: #6c4bff;
   --pale: #f1f2f8;
+  --font-dhad-sans: var(--font-dhad-sans-latin), var(--font-dhad-sans-arabic);
 }
 * {
   box-sizing: border-box;
