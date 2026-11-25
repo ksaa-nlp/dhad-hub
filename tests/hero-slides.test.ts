@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   heroSlides,
   promoSlides,
+  promoCta,
   HERO_SWIPE_THRESHOLD_PX,
 } from "../src/lib/hero-slides";
 import {
@@ -13,33 +14,53 @@ import {
 } from "../src/lib/hero-slider";
 
 describe("hero slide data", () => {
-  it("starts with the platform hero and features Nashr then Maqra", () => {
+  it("starts with the platform hero and features Publishing then Maqra", () => {
     expect(heroSlides[0]).toMatchObject({ id: "hub", kind: "hub" });
-    expect(heroSlides[1]).toMatchObject({ id: "nashr", kind: "promo" });
+    expect(heroSlides[1]).toMatchObject({ id: "publish", kind: "promo" });
     expect(heroSlides[2]).toMatchObject({ id: "maqra", kind: "promo" });
-    const nashr = promoSlides.find((slide) => slide.id === "nashr");
-    expect(nashr).toBeDefined();
-    expect(nashr?.href).toBe("https://fly.experto.sa");
-    expect(nashr?.titleAr).toBe("انشر أي شيء");
-    expect(nashr?.titleEmAr).toBe("في ثوانٍ");
-    expect(nashr?.bodyAr).toContain("من GitHub إلى حاوية ثم رابط حي مع HTTPS");
-    expect(nashr?.ctaAr).toBe("ابدأ مجاناً");
-    expect(nashr?.highlightsAr).toEqual([
-      "أوروبا متاحة · السعودية قريباً",
-      "ثلاث خطوات واضحة",
-      "حتى ٥ مشاريع",
-    ]);
-    expect(nashr?.creditAr).toContain("أوروبا متاحة");
-    expect(nashr?.markSrc).toBe("/promos/nashr-mark.svg");
-    expect(nashr?.previewWebp).toBe("/promos/nashr-card.webp");
-    expect(nashr?.previewPng).toBe("/promos/nashr-card.png");
-    expect(nashr?.previewAvif).toBeUndefined();
-    expect(nashr?.previewWidth).toBe(2154);
-    expect(nashr?.previewHeight).toBe(1194);
-    expect(nashr?.previewAltAr).toContain("nashr · deploy");
-    expect(nashr?.previewAltEn).toContain("nashr · deploy");
-    expect(nashr?.sourceNote).toContain("https://fly.experto.sa");
-    expect(nashr?.sourceNote).toContain("deviceScaleFactor-3");
+    const publish = promoSlides.find((slide) => slide.id === "publish");
+    expect(publish).toBeDefined();
+    expect(publish?.href).toBe("/submit?tab=hosted");
+    expect(promoCta(publish!.href, "ar").url).toBe("/ar/submit?tab=hosted");
+    expect(promoCta(publish!.href, "en").url).toBe("/en/submit?tab=hosted");
+    expect(promoCta(publish!.href, "ar").external).toBe(false);
+    expect(publish?.eyebrowAr).toBe("خدمة النشر");
+    expect(publish?.titleAr).toBe("انشر أي شيء");
+    expect(publish?.titleEmAr).toBe("في ثوانٍ");
+    expect(publish?.bodyAr).toContain("مباشرة من منصة خدمات لغة الضاد");
+    expect(publish?.ctaAr).toBe("انشر خدمة");
+    expect(publish?.highlightsAr).toEqual([]);
+    expect(publish?.highlightsEn).toEqual([]);
+    expect(publish?.creditAr ?? "").toBe("");
+    expect(publish?.creditEn ?? "").toBe("");
+    expect(publish?.markSrc).toBeUndefined();
+    expect(publish?.previewWebp).toBe("/promos/nashr-card.webp");
+    expect(publish?.previewPng).toBe("/promos/nashr-card.png");
+    expect(publish?.previewAvif).toBeUndefined();
+    expect(publish?.previewWidth).toBe(2154);
+    expect(publish?.previewHeight).toBe(1194);
+    expect(publish?.previewAltAr).toContain("ضاد · deploy");
+    expect(publish?.previewAltAr).toContain("your-app.dhad.opps.dev");
+    expect(publish?.previewAltEn).toContain("ضاد · deploy");
+    expect(publish?.sourceNote).toContain("/submit?tab=hosted");
+    expect(publish?.sourceNote).toContain("deviceScaleFactor-3");
+    const publishBlob = [
+      publish?.eyebrowAr,
+      publish?.eyebrowEn,
+      publish?.titleAr,
+      publish?.titleEn,
+      publish?.bodyAr,
+      publish?.bodyEn,
+      publish?.ctaAr,
+      publish?.ctaEn,
+      publish?.creditAr,
+      publish?.creditEn,
+      publish?.previewAltAr,
+      publish?.previewAltEn,
+    ].join("\n");
+    expect(publishBlob).not.toMatch(
+      /أوروبا|السعودية|Europe available|Saudi Arabia coming soon|fly\.experto\.sa/i,
+    );
     const maqra = promoSlides.find((slide) => slide.id === "maqra");
     expect(maqra).toBeDefined();
     expect(maqra?.href).toBe("https://maqra.arai.center");
@@ -80,7 +101,7 @@ describe("hero slide data", () => {
     expect(height).toBe(1533);
   });
 
-  it("ships a high-resolution Nashr card that will not be upscaled at DPR 2", () => {
+  it("ships a high-resolution publishing card that will not be upscaled at DPR 2", () => {
     const fs = require("node:fs") as typeof import("node:fs");
     const path = require("node:path") as typeof import("node:path");
     const pngPath = path.join(process.cwd(), "public/promos/nashr-card.png");
@@ -99,7 +120,7 @@ describe("hero slide data", () => {
   it("gives every promo bilingual copy, a link and a source note", () => {
     expect(promoSlides.length).toBeGreaterThan(0);
     for (const slide of promoSlides) {
-      expect(slide.href).toMatch(/^https:\/\//);
+      expect(slide.href).toMatch(/^(https:\/\/|\/)/);
       expect(slide.eyebrowAr.length).toBeGreaterThan(0);
       expect(slide.eyebrowEn.length).toBeGreaterThan(0);
       expect(slide.titleAr.length).toBeGreaterThan(0);
@@ -111,6 +132,19 @@ describe("hero slide data", () => {
       expect(slide.highlightsAr).toHaveLength(slide.highlightsEn.length);
       expect(slide.sourceNote.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("promo CTA helper", () => {
+  it("prefixes internal paths with the active language and leaves absolute URLs external", () => {
+    expect(promoCta("/submit?tab=hosted", "ar")).toEqual({
+      url: "/ar/submit?tab=hosted",
+      external: false,
+    });
+    expect(promoCta("https://maqra.arai.center", "ar")).toEqual({
+      url: "https://maqra.arai.center",
+      external: true,
+    });
   });
 });
 

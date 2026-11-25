@@ -40,11 +40,11 @@ export type PromoSlide = {
   ctaEn: string;
   highlightsAr: string[];
   highlightsEn: string[];
-  markSrc: string;
-  markAltAr: string;
-  markAltEn: string;
-  creditAr: string;
-  creditEn: string;
+  markSrc?: string;
+  markAltAr?: string;
+  markAltEn?: string;
+  creditAr?: string;
+  creditEn?: string;
   /** Optional promo image shown as-is (no extra frame if already composed). */
   previewWebp?: string;
   previewAvif?: string;
@@ -59,49 +59,48 @@ export type PromoSlide = {
 
 export type HeroSlide = HubSlide | PromoSlide;
 
+/** Resolve a promo CTA. Absolute http(s) URLs stay external; paths are prefixed with /{lang}. */
+export function promoCta(
+  href: string,
+  lang: string,
+): { url: string; external: boolean } {
+  if (/^https?:\/\//i.test(href)) {
+    return { url: href, external: true };
+  }
+  const path = href.startsWith("/") ? href : `/${href}`;
+  return { url: `/${lang}${path}`, external: false };
+}
+
 export const heroSlides: HeroSlide[] = [
   { id: "hub", kind: "hub" },
   {
-    id: "nashr",
+    id: "publish",
     kind: "promo",
-    href: "https://fly.experto.sa",
-    eyebrowAr: "نشر",
-    eyebrowEn: "Nashr",
+    href: "/submit?tab=hosted",
+    eyebrowAr: "خدمة النشر",
+    eyebrowEn: "Publishing",
     titleAr: "انشر أي شيء",
     titleEmAr: "في ثوانٍ",
     titleEn: "Deploy anything",
     titleEmEn: "in seconds.",
     bodyAr:
-      "من GitHub إلى حاوية ثم رابط حي مع HTTPS. اربط المستودع، ادفع الكود، واحصل على عنوان جاهز — بواجهة عربية ونبرة واضحة.",
+      "انشر تطبيقك أو نموذجك أو أداتك العربية مباشرة من منصة خدمات لغة الضاد، من المستودع إلى رابط حي.",
     bodyEn:
-      "From GitHub to a container, then a live URL with HTTPS. Connect the repository, push the code, and get a ready address — in a clear Arabic interface.",
-    ctaAr: "ابدأ مجاناً",
-    ctaEn: "Start for free",
-    highlightsAr: [
-      "أوروبا متاحة · السعودية قريباً",
-      "ثلاث خطوات واضحة",
-      "حتى ٥ مشاريع",
-    ],
-    highlightsEn: [
-      "Europe available · Saudi Arabia coming soon",
-      "Three clear steps",
-      "Up to 5 projects",
-    ],
-    markSrc: "/promos/nashr-mark.svg",
-    markAltAr: "شعار نشر",
-    markAltEn: "Nashr mark",
+      "Deploy your Arabic app, model, or tool directly from Dhad Language Services, from the repository to a live URL.",
+    ctaAr: "انشر خدمة",
+    ctaEn: "Publish a service",
+    highlightsAr: [],
+    highlightsEn: [],
     previewWebp: "/promos/nashr-card.webp",
     previewPng: "/promos/nashr-card.png",
     previewWidth: 2154,
     previewHeight: 1194,
     previewAltAr:
-      "بطاقة ترويجية لنشر تعرض لوحة «nashr · deploy» من الصفحة الرئيسية، مع شارة Live وعنوان https://your-app.nashr.app وحالة Deploying، وخطوات البناء: Clone repository، وBuild container، وRoute HTTPS، وLive URL ready.",
+      "لوحة نشر تعرض نافذة «ضاد · deploy»، مع شارة Live وعنوان https://your-app.dhad.opps.dev وحالة Deploying، وخطوات البناء: Clone repository، وBuild container، وRoute HTTPS، وLive URL ready.",
     previewAltEn:
-      "A Nashr promo card showing the official homepage nashr · deploy panel, with a Live badge, the address https://your-app.nashr.app, a Deploying status, and build steps: Clone repository, Build container, Route HTTPS, and Live URL ready.",
-    creditAr: "أوروبا متاحة، السعودية قريباً",
-    creditEn: "Europe available, Saudi Arabia coming soon",
+      "A publishing panel showing a ضاد · deploy window, with a Live badge, the address https://your-app.dhad.opps.dev, a Deploying status, and build steps: Clone repository, Build container, Route HTTPS, and Live URL ready.",
     sourceNote:
-      "Arabic copy is verbatim from https://fly.experto.sa (fetched 2026-11-25; /api/health returned {ok:true, service:nashr}). Name نشر / Nashr from the header and footer. Headline «انشر أي شيء في ثوانٍ», lead paragraph, primary CTA «ابدأ مجاناً», badge «أوروبا متاحة · السعودية قريباً», story line «ثلاث خطوات واضحة — بدون لوحة سحاب معقّدة.» (highlight uses the opening phrase), and FAQ «حتى ٥ مشاريع». Title metadata: «نشر — Nashr | من GitHub إلى رابط حي». Footer credit line: «© 2026 نشر / Nashr — أوروبا متاحة، السعودية قريباً.» English is a faithful translation — the public site is Arabic-only; the product README also describes an Arabic-first PaaS that takes apps from GitHub to a live URL, with hosting on Hetzner HEL1 (Europe) and no claim of Saudi-resident hosting yet. Promo card is a deviceScaleFactor-3 capture of the official homepage deploy panel (the «nashr · deploy» window with Live / Deploying and the four build steps), encoded as lossless WebP with a PNG fallback, 2154×1194. Pixels outside the official 16px-radius card are transparent so the panel sits on the hub hero without a black frame. Mark is the official favicon SVG from the site's <link rel=icon> data URI. Public URL from the live site and from NASHR_PUBLIC_URL in the product deploy docs: https://fly.experto.sa.",
+      "Rewritten 2026-11-25 after the owner asked that this be a publishing service inside خدمات لغة الضاد, not the external Nashr product: no fly.experto.sa link, no Nashr mark or caption, and no Europe/Saudi availability pills or credits. Headline «انشر أي شيء في ثوانٍ» is kept. Body states that an Arabic app, model, or tool is deployed directly from the Dhad platform. CTA uses the existing site label «انشر خدمة» / «Publish a service» and points to the existing invited-hosting form at /{lang}/submit?tab=hosted (the same target as the home-page «انشر خدمة» button; submit requires sign-in and does not invent a new flow). The promo image is a deviceScaleFactor-3 composition of a Dhad-neutral deploy panel (title «ضاد · deploy», example URL https://your-app.dhad.opps.dev), encoded as lossless WebP with a PNG fallback, 2154×1194, with transparent pixels outside the 16px-radius card.",
   },
   {
     id: "maqra",
