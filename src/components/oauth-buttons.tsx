@@ -1,6 +1,12 @@
 import { socialLogin } from "@/app/actions";
 import { oauthAvailability } from "@/lib/oauth-config";
-export function OAuthButtons({ lang }: { lang: string }) {
+export function OAuthButtons({
+  lang,
+  next = "",
+}: {
+  lang: string;
+  next?: string;
+}) {
   const available = oauthAvailability();
   return (
     <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
@@ -10,6 +16,7 @@ export function OAuthButtons({ lang }: { lang: string }) {
           <form action={socialLogin} key={provider}>
             <input type="hidden" name="lang" value={lang} />
             <input type="hidden" name="provider" value={provider} />
+            <input type="hidden" name="next" value={next} />
             <button
               style={{
                 width: "100%",

@@ -1,4 +1,4 @@
-import { Amiri, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/utils";
 import { headers } from "next/headers";
@@ -17,13 +17,6 @@ const latinSans = IBM_Plex_Sans({
   display: "swap",
 });
 
-const serif = Amiri({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-dhad-serif",
-  display: "swap",
-});
-
 export const metadata = {
   metadataBase: new URL(site()),
   icons: { icon: "/favicon.svg" },
@@ -38,7 +31,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${arabicSans.variable} ${latinSans.variable} ${serif.variable}`}
+      className={`${arabicSans.variable} ${latinSans.variable}`}
     >
       <body>{children}</body>
     </html>

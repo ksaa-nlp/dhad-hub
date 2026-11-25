@@ -4,7 +4,7 @@ import { logoFor } from "@/lib/academy-logos";
 import { MiniMap } from "@/components/map-view";
 import { Reveal, Rail } from "@/components/motion";
 import { Playground } from "@/components/playground";
-import { dictionary, localized } from "@/i18n";
+import { dictionary, formatEventTitle, localized } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
 import { categories } from "@/i18n";
 import { hubSearch, publicRecords } from "@/lib/queries";
@@ -138,7 +138,10 @@ export default async function View(props: RouteProps) {
               events[0]
                 ? String(events[0].data.start).slice(0, 10) +
                   " · " +
-                  String(localized(events[0].data as any, lang).title)
+                  formatEventTitle(
+                    String(localized(events[0].data as any, lang).title),
+                    lang,
+                  )
                 : d.empty,
             ],
             [
@@ -159,7 +162,9 @@ export default async function View(props: RouteProps) {
             <Link className="bento-door" href={`/${lang}/${route}`} key={route}>
               <img src={`/illustrations/${route}.webp`} alt="" />
               <div>
-                <span className="eyebrow">{route.toUpperCase()}</span>
+                {lang === "en" ? (
+                  <span className="eyebrow">{route.toUpperCase()}</span>
+                ) : null}
                 <h2>{title}</h2>
                 <p>{subtitle}</p>
                 <small>{preview} ←</small>
@@ -285,6 +290,7 @@ export default async function View(props: RouteProps) {
         <Playground
           lang={lang}
           configured={!!(process.env.HF_TOKEN || process.env.OPENAI_API_KEY)}
+          signedIn={!!u}
         />
       </section>
       <div className="wrap section">

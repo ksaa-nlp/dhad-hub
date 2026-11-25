@@ -13,6 +13,11 @@ export default async function View(props: RouteProps) {
       <h1>{registration ? dictionary(lang).ui41 : d.login}</h1>
       <form className="panel stack" action={registration ? register : login}>
         <input type="hidden" name="lang" value={lang} />
+        <input
+          type="hidden"
+          name="next"
+          value={typeof p.next === "string" ? p.next : ""}
+        />
         {registration && (
           <Field name="username" label={dictionary(lang).ui38} required />
         )}
@@ -33,10 +38,18 @@ export default async function View(props: RouteProps) {
           {registration ? d.login : dictionary(lang).ui41}
         </Link>
       </form>
-      <OAuthButtons lang={lang} />
+      <OAuthButtons
+        lang={lang}
+        next={typeof p.next === "string" ? p.next : ""}
+      />
       {oauthAvailability().github && (
         <form action={githubLogin}>
           <input type="hidden" name="lang" value={lang} />
+          <input
+            type="hidden"
+            name="next"
+            value={typeof p.next === "string" ? p.next : ""}
+          />
           <button>GitHub</button>
         </form>
       )}
