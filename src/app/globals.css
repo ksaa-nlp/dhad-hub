@@ -7,7 +7,10 @@
   --line: #f1f2f8;
   --primary: #6c4bff;
   --pale: #f1f2f8;
-  --font-dhad-sans: var(--font-dhad-sans-latin), var(--font-dhad-sans-arabic);
+  /* Use the latin face itself, not var(--font-dhad-sans-latin): that
+     variable includes "IBM Plex Sans Fallback" (local Arial, no
+     unicode-range), which steals Arabic glyphs on Mac, iPhone, and Windows. */
+  --font-dhad-sans: "IBM Plex Sans", var(--font-dhad-sans-arabic);
 }
 * {
   box-sizing: border-box;
