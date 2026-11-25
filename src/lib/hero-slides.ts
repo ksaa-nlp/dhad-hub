@@ -62,6 +62,48 @@ export type HeroSlide = HubSlide | PromoSlide;
 export const heroSlides: HeroSlide[] = [
   { id: "hub", kind: "hub" },
   {
+    id: "nashr",
+    kind: "promo",
+    href: "https://fly.experto.sa",
+    eyebrowAr: "نشر",
+    eyebrowEn: "Nashr",
+    titleAr: "انشر أي شيء",
+    titleEmAr: "في ثوانٍ",
+    titleEn: "Deploy anything",
+    titleEmEn: "in seconds.",
+    bodyAr:
+      "من GitHub إلى حاوية ثم رابط حي مع HTTPS. اربط المستودع، ادفع الكود، واحصل على عنوان جاهز — بواجهة عربية ونبرة واضحة.",
+    bodyEn:
+      "From GitHub to a container, then a live URL with HTTPS. Connect the repository, push the code, and get a ready address — in a clear Arabic interface.",
+    ctaAr: "ابدأ مجاناً",
+    ctaEn: "Start for free",
+    highlightsAr: [
+      "أوروبا متاحة · السعودية قريباً",
+      "ثلاث خطوات واضحة",
+      "حتى ٥ مشاريع",
+    ],
+    highlightsEn: [
+      "Europe available · Saudi Arabia coming soon",
+      "Three clear steps",
+      "Up to 5 projects",
+    ],
+    markSrc: "/promos/nashr-mark.svg",
+    markAltAr: "شعار نشر",
+    markAltEn: "Nashr mark",
+    previewWebp: "/promos/nashr-card.webp",
+    previewPng: "/promos/nashr-card.png",
+    previewWidth: 2154,
+    previewHeight: 1194,
+    previewAltAr:
+      "بطاقة ترويجية لنشر تعرض لوحة «nashr · deploy» من الصفحة الرئيسية، مع شارة Live وعنوان https://your-app.nashr.app وحالة Deploying، وخطوات البناء: Clone repository، وBuild container، وRoute HTTPS، وLive URL ready.",
+    previewAltEn:
+      "A Nashr promo card showing the official homepage nashr · deploy panel, with a Live badge, the address https://your-app.nashr.app, a Deploying status, and build steps: Clone repository, Build container, Route HTTPS, and Live URL ready.",
+    creditAr: "أوروبا متاحة، السعودية قريباً",
+    creditEn: "Europe available, Saudi Arabia coming soon",
+    sourceNote:
+      "Arabic copy is verbatim from https://fly.experto.sa (fetched 2026-11-25; /api/health returned {ok:true, service:nashr}). Name نشر / Nashr from the header and footer. Headline «انشر أي شيء في ثوانٍ», lead paragraph, primary CTA «ابدأ مجاناً», badge «أوروبا متاحة · السعودية قريباً», story line «ثلاث خطوات واضحة — بدون لوحة سحاب معقّدة.» (highlight uses the opening phrase), and FAQ «حتى ٥ مشاريع». Title metadata: «نشر — Nashr | من GitHub إلى رابط حي». Footer credit line: «© 2026 نشر / Nashr — أوروبا متاحة، السعودية قريباً.» English is a faithful translation — the public site is Arabic-only; the product README also describes an Arabic-first PaaS that takes apps from GitHub to a live URL, with hosting on Hetzner HEL1 (Europe) and no claim of Saudi-resident hosting yet. Promo card is a deviceScaleFactor-3 capture of the official homepage deploy panel (the «nashr · deploy» window with Live / Deploying and the four build steps), encoded as lossless WebP with a PNG fallback, 2154×1194. Pixels outside the official 16px-radius card are transparent so the panel sits on the hub hero without a black frame. Mark is the official favicon SVG from the site's <link rel=icon> data URI. Public URL from the live site and from NASHR_PUBLIC_URL in the product deploy docs: https://fly.experto.sa.",
+  },
+  {
     id: "maqra",
     kind: "promo",
     href: "https://maqra.arai.center",

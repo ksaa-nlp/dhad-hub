@@ -13,8 +13,33 @@ import {
 } from "../src/lib/hero-slider";
 
 describe("hero slide data", () => {
-  it("starts with the platform hero and includes Maqra", () => {
+  it("starts with the platform hero and features Nashr then Maqra", () => {
     expect(heroSlides[0]).toMatchObject({ id: "hub", kind: "hub" });
+    expect(heroSlides[1]).toMatchObject({ id: "nashr", kind: "promo" });
+    expect(heroSlides[2]).toMatchObject({ id: "maqra", kind: "promo" });
+    const nashr = promoSlides.find((slide) => slide.id === "nashr");
+    expect(nashr).toBeDefined();
+    expect(nashr?.href).toBe("https://fly.experto.sa");
+    expect(nashr?.titleAr).toBe("انشر أي شيء");
+    expect(nashr?.titleEmAr).toBe("في ثوانٍ");
+    expect(nashr?.bodyAr).toContain("من GitHub إلى حاوية ثم رابط حي مع HTTPS");
+    expect(nashr?.ctaAr).toBe("ابدأ مجاناً");
+    expect(nashr?.highlightsAr).toEqual([
+      "أوروبا متاحة · السعودية قريباً",
+      "ثلاث خطوات واضحة",
+      "حتى ٥ مشاريع",
+    ]);
+    expect(nashr?.creditAr).toContain("أوروبا متاحة");
+    expect(nashr?.markSrc).toBe("/promos/nashr-mark.svg");
+    expect(nashr?.previewWebp).toBe("/promos/nashr-card.webp");
+    expect(nashr?.previewPng).toBe("/promos/nashr-card.png");
+    expect(nashr?.previewAvif).toBeUndefined();
+    expect(nashr?.previewWidth).toBe(2154);
+    expect(nashr?.previewHeight).toBe(1194);
+    expect(nashr?.previewAltAr).toContain("nashr · deploy");
+    expect(nashr?.previewAltEn).toContain("nashr · deploy");
+    expect(nashr?.sourceNote).toContain("https://fly.experto.sa");
+    expect(nashr?.sourceNote).toContain("deviceScaleFactor-3");
     const maqra = promoSlides.find((slide) => slide.id === "maqra");
     expect(maqra).toBeDefined();
     expect(maqra?.href).toBe("https://maqra.arai.center");
@@ -53,6 +78,22 @@ describe("hero slide data", () => {
     const height = header.readUInt32BE(4);
     expect(width).toBe(1915);
     expect(height).toBe(1533);
+  });
+
+  it("ships a high-resolution Nashr card that will not be upscaled at DPR 2", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const path = require("node:path") as typeof import("node:path");
+    const pngPath = path.join(process.cwd(), "public/promos/nashr-card.png");
+    const webpPath = path.join(process.cwd(), "public/promos/nashr-card.webp");
+    expect(fs.existsSync(pngPath)).toBe(true);
+    expect(fs.existsSync(webpPath)).toBe(true);
+    expect(fs.statSync(pngPath).size).toBeGreaterThan(50_000);
+    expect(fs.statSync(webpPath).size).toBeGreaterThan(20_000);
+    const header = fs.readFileSync(pngPath).subarray(16, 24);
+    const width = header.readUInt32BE(0);
+    const height = header.readUInt32BE(4);
+    expect(width).toBe(2154);
+    expect(height).toBe(1194);
   });
 
   it("gives every promo bilingual copy, a link and a source note", () => {
