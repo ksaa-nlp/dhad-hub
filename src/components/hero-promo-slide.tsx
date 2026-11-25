@@ -1,4 +1,4 @@
-import type { PromoSlide } from "@/lib/hero-slides";
+import { promoCta, type PromoSlide } from "@/lib/hero-slides";
 
 export function HeroPromoSlide({
   slide,
@@ -11,6 +11,7 @@ export function HeroPromoSlide({
   const em = lang === "ar" ? slide.titleEmAr : slide.titleEmEn;
   const highlights = lang === "ar" ? slide.highlightsAr : slide.highlightsEn;
   const preview = slide.previewWebp;
+  const cta = promoCta(slide.href, lang);
   return (
     <div className="wrap">
       <div className="hero-layout">
@@ -39,11 +40,13 @@ export function HeroPromoSlide({
           <div className="hero-promo-actions">
             <a
               className="button hero-promo-cta"
-              href={slide.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={cta.url}
+              {...(cta.external
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
             >
-              {lang === "ar" ? slide.ctaAr : slide.ctaEn} ↗
+              {lang === "ar" ? slide.ctaAr : slide.ctaEn}
+              {cta.external ? " ↗" : ""}
             </a>
           </div>
         </div>
@@ -76,34 +79,44 @@ export function HeroPromoSlide({
                 decoding="async"
               />
             </picture>
-            <div className="hero-promo-shot-meta">
-              <img
-                className="hero-promo-badge"
-                src={slide.markSrc}
-                alt=""
-                width={28}
-                height={28}
-              />
-              <span className="hero-promo-credit">
-                {lang === "ar" ? slide.creditAr : slide.creditEn}
-              </span>
-            </div>
+            {(lang === "ar" ? slide.creditAr : slide.creditEn) ? (
+              <div className="hero-promo-shot-meta">
+                {slide.markSrc ? (
+                  <img
+                    className="hero-promo-badge"
+                    src={slide.markSrc}
+                    alt=""
+                    width={28}
+                    height={28}
+                  />
+                ) : null}
+                <span className="hero-promo-credit">
+                  {lang === "ar" ? slide.creditAr : slide.creditEn}
+                </span>
+              </div>
+            ) : null}
           </div>
         ) : (
           <div className="hero-promo-visual">
-            <img
-              className="hero-promo-mark"
-              src={slide.markSrc}
-              alt={lang === "ar" ? slide.markAltAr : slide.markAltEn}
-              width={96}
-              height={96}
-            />
+            {slide.markSrc ? (
+              <img
+                className="hero-promo-mark"
+                src={slide.markSrc}
+                alt={
+                  lang === "ar" ? slide.markAltAr || "" : slide.markAltEn || ""
+                }
+                width={96}
+                height={96}
+              />
+            ) : null}
             <strong className="hero-promo-name" aria-hidden="true">
               {lang === "ar" ? slide.eyebrowAr : slide.eyebrowEn}
             </strong>
-            <span className="hero-promo-credit">
-              {lang === "ar" ? slide.creditAr : slide.creditEn}
-            </span>
+            {(lang === "ar" ? slide.creditAr : slide.creditEn) ? (
+              <span className="hero-promo-credit">
+                {lang === "ar" ? slide.creditAr : slide.creditEn}
+              </span>
+            ) : null}
           </div>
         )}
       </div>

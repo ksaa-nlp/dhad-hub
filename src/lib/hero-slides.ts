@@ -40,11 +40,11 @@ export type PromoSlide = {
   ctaEn: string;
   highlightsAr: string[];
   highlightsEn: string[];
-  markSrc: string;
-  markAltAr: string;
-  markAltEn: string;
-  creditAr: string;
-  creditEn: string;
+  markSrc?: string;
+  markAltAr?: string;
+  markAltEn?: string;
+  creditAr?: string;
+  creditEn?: string;
   /** Optional promo image shown as-is (no extra frame if already composed). */
   previewWebp?: string;
   previewAvif?: string;
@@ -59,8 +59,49 @@ export type PromoSlide = {
 
 export type HeroSlide = HubSlide | PromoSlide;
 
+/** Resolve a promo CTA. Absolute http(s) URLs stay external; paths are prefixed with /{lang}. */
+export function promoCta(
+  href: string,
+  lang: string,
+): { url: string; external: boolean } {
+  if (/^https?:\/\//i.test(href)) {
+    return { url: href, external: true };
+  }
+  const path = href.startsWith("/") ? href : `/${href}`;
+  return { url: `/${lang}${path}`, external: false };
+}
+
 export const heroSlides: HeroSlide[] = [
   { id: "hub", kind: "hub" },
+  {
+    id: "publish",
+    kind: "promo",
+    href: "/submit?tab=hosted",
+    eyebrowAr: "خدمة النشر",
+    eyebrowEn: "Publishing",
+    titleAr: "انشر أي شيء",
+    titleEmAr: "في ثوانٍ",
+    titleEn: "Deploy anything",
+    titleEmEn: "in seconds.",
+    bodyAr:
+      "انشر تطبيقك أو نموذجك أو أداتك العربية مباشرة من منصة خدمات لغة الضاد، من المستودع إلى رابط حي.",
+    bodyEn:
+      "Deploy your Arabic app, model, or tool directly from Dhad Language Services, from the repository to a live URL.",
+    ctaAr: "انشر خدمة",
+    ctaEn: "Publish a service",
+    highlightsAr: [],
+    highlightsEn: [],
+    previewWebp: "/promos/nashr-card.webp",
+    previewPng: "/promos/nashr-card.png",
+    previewWidth: 2154,
+    previewHeight: 1194,
+    previewAltAr:
+      "لوحة نشر تعرض نافذة «ضاد · deploy»، مع شارة Live وعنوان https://your-app.dhad.opps.dev وحالة Deploying، وخطوات البناء: Clone repository، وBuild container، وRoute HTTPS، وLive URL ready.",
+    previewAltEn:
+      "A publishing panel showing a ضاد · deploy window, with a Live badge, the address https://your-app.dhad.opps.dev, a Deploying status, and build steps: Clone repository, Build container, Route HTTPS, and Live URL ready.",
+    sourceNote:
+      "Rewritten 2026-11-25 after the owner asked that this be a publishing service inside خدمات لغة الضاد, not the external Nashr product: no fly.experto.sa link, no Nashr mark or caption, and no Europe/Saudi availability pills or credits. Headline «انشر أي شيء في ثوانٍ» is kept. Body states that an Arabic app, model, or tool is deployed directly from the Dhad platform. CTA uses the existing site label «انشر خدمة» / «Publish a service» and points to the existing invited-hosting form at /{lang}/submit?tab=hosted (the same target as the home-page «انشر خدمة» button; submit requires sign-in and does not invent a new flow). The promo image is a deviceScaleFactor-3 composition of a Dhad-neutral deploy panel (title «ضاد · deploy», example URL https://your-app.dhad.opps.dev), encoded as lossless WebP with a PNG fallback, 2154×1194, with transparent pixels outside the 16px-radius card.",
+  },
   {
     id: "maqra",
     kind: "promo",
