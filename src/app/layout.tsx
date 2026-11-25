@@ -15,6 +15,9 @@ const latinSans = IBM_Plex_Sans({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-dhad-sans-latin",
   display: "swap",
+  // local("Arial") fallback has no unicode-range and would paint Arabic
+  // glyphs on macOS, iOS, and Windows before IBM Plex Sans Arabic is tried.
+  adjustFontFallback: false,
 });
 
 export const metadata = {
