@@ -35,7 +35,7 @@ export default async function View(props: RouteProps) {
         </form>
       </div>
       {p.submitted && <p className="success">{d.pending}</p>}
-      <h2>API keys</h2>
+      <h2>{d.apiKeys}</h2>
       <SecretCreate lang={lang} />
       {keys.map((k) => (
         <form key={k.id} className="panel" action={revokeKey}>
@@ -53,7 +53,7 @@ export default async function View(props: RouteProps) {
       <form className="panel stack" action={createOrg}>
         <input type="hidden" name="lang" value={lang} />
         <Field name="title" label={d.title} required />
-        <Field name="slug" label="Slug" required />
+        <Field name="slug" label={d.slug} required />
         <button>{d.add}</button>
       </form>
     </div>

@@ -4,7 +4,7 @@ import { logoFor } from "@/lib/academy-logos";
 import { db } from "@/db";
 import { academies } from "@/db/schema";
 import { isSaudi, type MapEntry } from "@/lib/academies";
-import { dictionary, label, localized } from "@/i18n";
+import { dictionary, formatEventTitle, label, localized } from "@/i18n";
 import { EventCard } from "@/components/cards";
 import { Pagination } from "@/components/pagination";
 import { publicRecords } from "@/lib/queries";
@@ -65,7 +65,7 @@ export default async function View(props: RouteProps) {
             __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "Event",
-              name: e.data.title,
+              name: formatEventTitle(String(e.data.title), lang),
               startDate: e.data.start,
               endDate: e.data.end,
               description: e.data.description,
@@ -124,7 +124,7 @@ export default async function View(props: RouteProps) {
       const owner = institutions.find((a) => a.slug === e.data.academyId);
       return {
         id: e.id,
-        title: String(data.title),
+        title: formatEventTitle(String(data.title), lang),
         city: String(data.city || ""),
         type: String(data.eventType || "conference"),
         lat: e.data.lat ?? academy?.lat ?? null,
@@ -132,7 +132,8 @@ export default async function View(props: RouteProps) {
         verified:
           (e.data.lat != null && e.data.lng != null) ||
           !!academy?.coordVerified,
-        saudi: isSaudi(owner?.countryEn) || isSaudi(String(e.data.country || "")),
+        saudi:
+          isSaudi(owner?.countryEn) || isSaudi(String(e.data.country || "")),
         href: `/${lang}/okaz/${e.id}`,
         description: String(data.description),
         date: String(data.start),

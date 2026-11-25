@@ -55,6 +55,8 @@ export default async function View(props: RouteProps) {
                 configured={
                   !!(process.env.HF_TOKEN || process.env.OPENAI_API_KEY)
                 }
+                signedIn={!!u}
+                returnTo={`/${lang}/duali/${skill}`}
               />
             </article>
           );

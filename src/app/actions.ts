@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { categories } from "@/i18n";
 import { currentUser, signIn, signOut } from "@/lib/auth";
+import { safeReturnPath } from "@/lib/return-path";
 import {
   githubBindingTtlMs,
   githubLinkBindingCookie,
@@ -35,7 +36,7 @@ export async function login(f: FormData) {
   await signIn("credentials", {
     email: value(f, "email"),
     password: value(f, "password"),
-    redirectTo: `/${value(f, "lang") === "en" ? "en" : "ar"}/settings`,
+    redirectTo: safeReturnPath(f.get("next"), value(f, "lang")),
   });
 }
 export async function githubLogin(f: FormData) {
@@ -56,7 +57,9 @@ export async function githubLogin(f: FormData) {
     path: "/",
     secure: (process.env.AUTH_URL || "").startsWith("https:"),
   });
-  await signIn("github", { redirectTo: `/${formLang(f)}/settings` });
+  await signIn("github", {
+    redirectTo: safeReturnPath(f.get("next"), formLang(f)),
+  });
 }
 export async function logout(f: FormData) {
   await signOut({ redirectTo: `/${formLang(f)}` });
@@ -516,7 +519,9 @@ export async function socialLogin(f: FormData) {
     ...options,
     maxAge: socialBindingTtlMs / 1000,
   });
-  await signIn(provider, { redirectTo: `/${formLang(f)}/settings` });
+  await signIn(provider, {
+    redirectTo: safeReturnPath(f.get("next"), formLang(f)),
+  });
 }
 export async function confirmOAuthLink(f: FormData) {
   const { cookies } = await import("next/headers");
