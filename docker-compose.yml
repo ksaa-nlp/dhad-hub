@@ -1,0 +1,100 @@
+x-runtime: &runtime
+  build: .
+  image: dhad-hub:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgres://${POSTGRES_USER:-dhad}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dhad}
+    PORT: 3000
+    AUTH_SECRET: ${AUTH_SECRET:-}
+    AUTH_URL: ${AUTH_URL:-http://localhost:3210}
+    AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
+    NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3210}
+    AUTH_GITHUB_ID: ${AUTH_GITHUB_ID:-}
+    AUTH_GITHUB_SECRET: ${AUTH_GITHUB_SECRET:-}
+    ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@example.invalid}
+    SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.invalid}
+    SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    SEED_ON_START: ${SEED_ON_START:-true}
+    COOLIFY_API_URL: ${COOLIFY_API_URL:-}
+    COOLIFY_API_TOKEN: ${COOLIFY_API_TOKEN:-}
+    COOLIFY_SERVER_UUID: ${COOLIFY_SERVER_UUID:-}
+    COOLIFY_PROJECT_UUID: ${COOLIFY_PROJECT_UUID:-}
+    COOLIFY_ENVIRONMENT_NAME: ${COOLIFY_ENVIRONMENT_NAME:-production}
+    HOSTED_APPS_DOMAIN: ${HOSTED_APPS_DOMAIN:-apps.example.invalid}
+    SKILLS_PROVIDER: ${SKILLS_PROVIDER:-hf}
+    HF_TOKEN: ${HF_TOKEN:-}
+    HF_MODEL_SUMMARIZE: ${HF_MODEL_SUMMARIZE:-csebuetnlp/mT5_multilingual_XLSum}
+    HF_MODEL_TRANSLATE: ${HF_MODEL_TRANSLATE:-}
+    HF_MODEL_NER: ${HF_MODEL_NER:-CAMeL-Lab/bert-base-arabic-camelbert-msa-ner}
+    HF_MODEL_SENTIMENT: ${HF_MODEL_SENTIMENT:-CAMeL-Lab/bert-base-arabic-camelbert-da-sentiment}
+    OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    OPENAI_MODEL: ${OPENAI_MODEL:-}
+    RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
+    EVENTS_CRON_EVERY_HOURS: ${EVENTS_CRON_EVERY_HOURS:-6}
+    APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Riyadh}
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dhad}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-dhad}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *runtime
+    command:
+      [
+        "sh",
+        "-c",
+        './node_modules/.bin/tsx src/db/migrate.ts && if [ "$$SEED_ON_START" = true ]; then ./node_modules/.bin/tsx src/db/seed.ts; fi',
+      ]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    <<: *runtime
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+  worker:
+    <<: *runtime
+    command: ["./node_modules/.bin/tsx", "src/worker/index.ts"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "const fs=require('fs');process.exit(Date.now()-Number(fs.readFileSync('/tmp/dhad-worker-health','utf8'))<900000?0:1)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  postgres_data:
