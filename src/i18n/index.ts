@@ -58,11 +58,18 @@ export function localized<
       }
     : value;
 }
+
+export function formatEventTitle(title: string, lang: string) {
+  const value = String(title || "").trim();
+  if (!value || lang === "en") return value;
+  const deadline = value.match(/^(.+?)\s+(?:submission\s+)?deadlines?$/i);
+  if (deadline) return `موعد تقديم ${deadline[1].trim()}`;
+  return value;
+}
 export function label(value: string, lang: string) {
   const d = dictionary(lang);
-  return value === "عربي أولًا"
-    ? d.arabicFirst
-    : value in d
-      ? d[value as keyof typeof d]
-      : value;
+  if (value === "عربي أولًا") return d.arabicFirst;
+  if (value === "مفتوح المصدر") return d.openSourceTag;
+  if (value === "مجاني") return d.freeTag;
+  return value in d ? d[value as keyof typeof d] : value;
 }

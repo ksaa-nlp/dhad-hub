@@ -81,7 +81,10 @@ export default async function Page({ params }: Props) {
       <section className="academy-hero">
         {logo ? (
           <div className="artwork academy-logo">
-            <img src={logo.src} alt={ar ? `شعار ${a.nameAr}` : `${a.nameEn} logo`} />
+            <img
+              src={logo.src}
+              alt={ar ? `شعار ${a.nameAr}` : `${a.nameEn} logo`}
+            />
           </div>
         ) : (
           <Artwork title="ع" />
@@ -89,7 +92,7 @@ export default async function Page({ params }: Props) {
         <div>
           <span className="eyebrow">{type}</span>
           <h1>{name}</h1>
-          <p lang={ar ? "en" : "ar"}>{ar ? a.nameEn : a.nameAr}</p>
+          {ar ? null : <p lang="ar">{a.nameAr}</p>}
           <p>
             {ar ? a.city : a.cityEn} · {ar ? a.country : a.countryEn}
           </p>
@@ -130,7 +133,9 @@ export default async function Page({ params }: Props) {
         ) : (
           <div className="empty">
             <span className="section-letter">ع</span>
-            <h2>{ar ? "إحداثيات المقر غير موثّقة" : "HQ coordinates not verified"}</h2>
+            <h2>
+              {ar ? "إحداثيات المقر غير موثّقة" : "HQ coordinates not verified"}
+            </h2>
             <p>
               {ar
                 ? "تظهر الخريطة عند توثيق إحداثيات المقر."

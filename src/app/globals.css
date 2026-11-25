@@ -82,7 +82,10 @@ header {
 }
 .brand small {
   display: block;
-  font: 10px system-ui;
+  font:
+    10px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   letter-spacing: 3px;
   color: var(--muted);
   margin-top: 3px;
@@ -316,7 +319,10 @@ h1 em {
   color: var(--primary);
   display: grid;
   place-items: center;
-  font: 600 20px system-ui;
+  font:
+    600 20px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   flex-shrink: 0;
 }
 .card h3 {
@@ -1050,7 +1056,7 @@ summary:focus-visible {
 .arabic-glyph,
 .floating b,
 .brand-icon {
-  font-family: var(--font-dhad-serif), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
 }
 .arabic-glyph {
   color: #c5b8ff;
@@ -1059,7 +1065,7 @@ summary:focus-visible {
 .section-heading h2::before,
 .empty::before {
   content: "ع";
-  font-family: var(--font-dhad-serif), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
   color: #6c4bff;
   font-size: 42px;
   opacity: 0.3;
@@ -1085,7 +1091,8 @@ body {
 }
 h1,
 h2 {
-  font-family: var(--font-dhad-serif), var(--font-dhad-sans), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
+  font-weight: 700;
 }
 h1 {
   line-height: 1.25;
@@ -1209,6 +1216,7 @@ button.secondary {
 }
 .bento h2 {
   margin: 16px 0 8px;
+  font-weight: 700;
 }
 .bento p {
   max-width: 32ch;
@@ -1248,7 +1256,7 @@ button.secondary {
   display: none;
 }
 .section-letter {
-  font-family: var(--font-dhad-serif), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
   color: var(--violet);
   font-size: 44px;
   float: inline-start;
@@ -1349,8 +1357,9 @@ button.secondary {
   padding: 22px;
   border-radius: 18px;
   background: white;
-  font-family: var(--font-dhad-serif), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
   font-size: 32px;
+  font-weight: 700;
 }
 .official-group {
   margin-top: 28px;
@@ -1470,8 +1479,9 @@ button.secondary {
 }
 .artwork > span {
   font:
-    80px var(--font-dhad-serif),
-    serif;
+    700 80px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .artwork small {
   position: absolute;
@@ -1483,7 +1493,10 @@ button.secondary {
   position: absolute;
   inset-inline-end: -10px;
   bottom: -45px;
-  font: 180px var(--font-dhad-serif);
+  font:
+    700 180px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   opacity: 0.15;
 }
 .art-1 {
@@ -1642,49 +1655,16 @@ button.secondary {
 .item-media .item-icon {
   display: none;
 }
-.hover-preview summary {
-  font-size: 12px;
-  color: var(--violet);
-  cursor: pointer;
-}
-.hover-preview > div {
-  padding-block: 14px;
-}
-.hover-preview p {
-  display: block;
-  overflow: visible;
-  margin-block: 10px;
-}
-.hover-preview:hover > div,
-.hover-preview:focus-within > div {
-  display: block;
-}
-.hover-preview:not([open]) > div {
-  display: none;
-}
-@media (hover: hover) {
-  .item-media:hover .hover-preview > div,
-  .hover-preview:hover > div,
-  .hover-preview:focus-within > div {
-    display: block;
-    position: absolute;
-    background: white;
-    border: 1px solid #ded8f3;
-    box-shadow: var(--shadow);
-    inset-inline: 12px;
-    top: 75%;
-    z-index: 30;
-    padding: 24px;
-    border-radius: 20px;
-  }
-}
 .category-editorial {
   background: linear-gradient(130deg, #eeeafa, #ffffff);
   min-height: 140px;
   align-items: center;
 }
 .category-editorial h3 {
-  font: 26px var(--font-dhad-serif);
+  font:
+    700 26px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .item-header {
   background: linear-gradient(130deg, #0f1028, #28205f);
@@ -1721,7 +1701,10 @@ button.secondary {
   position: absolute;
   inset-inline-end: 5px;
   bottom: -70px;
-  font: 230px var(--font-dhad-serif);
+  font:
+    700 230px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   opacity: 0.25;
 }
 .event-poster b {
@@ -1859,7 +1842,10 @@ button.secondary {
   line-height: 1.95;
 }
 .reader-body h2 {
-  font: 32px var(--font-dhad-serif);
+  font:
+    700 32px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   scroll-margin-top: 30px;
 }
 .reader-body h3 {
@@ -1999,7 +1985,10 @@ button.secondary {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  font: 44px var(--font-dhad-serif);
+  font:
+    700 44px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   color: var(--violet);
 }
 .event-row .place-glyph {
@@ -2007,10 +1996,16 @@ button.secondary {
   color: #a83d55;
 }
 .place-glyph b {
-  font: 25px system-ui;
+  font:
+    700 25px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .place-glyph small {
-  font: 9px system-ui;
+  font:
+    700 9px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .place-type {
   font-size: 10px;
@@ -2089,7 +2084,10 @@ button.secondary {
   border: 3px solid white;
   border-radius: 50% 50% 50% 5px;
   box-shadow: 0 4px 10px #0f102840;
-  font: 26px var(--font-dhad-serif);
+  font:
+    700 26px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   transform: rotate(-10deg);
 }
 .event-marker > span {
@@ -2150,8 +2148,9 @@ button.secondary {
   color: var(--indigo);
   border: 2px solid white;
   font:
-    normal 14px/1 var(--font-dhad-serif),
-    serif;
+    700 14px/1 var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .cluster-marker.ksa-marker > span {
   box-shadow:
@@ -2310,7 +2309,10 @@ button.secondary {
   margin-top: 24px;
 }
 .home-map-teaser h3 {
-  font: 30px var(--font-dhad-serif);
+  font:
+    700 30px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
 }
 .home-map-teaser .mini-map {
   height: 230px;
@@ -2510,15 +2512,17 @@ button.secondary {
   position: relative;
   z-index: 1;
   font:
-    112px var(--font-dhad-serif),
-    serif;
+    700 112px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   text-shadow: 0 6px 35px #0f102855;
   transform: rotate(-8deg);
 }
 .artwork .art-icon {
   font:
-    28px var(--font-dhad-serif),
-    serif;
+    700 28px var(--font-dhad-sans),
+    system-ui,
+    sans-serif;
   z-index: 2;
 }
 .artwork .art-owner {
@@ -2639,12 +2643,6 @@ button.secondary {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-@media (hover: hover) {
-  .item-media:hover .hover-preview::details-content,
-  .hover-preview:focus-within::details-content {
-    content-visibility: visible;
-  }
-}
 .item-header .art-wordmark {
   font-size: 22px;
   white-space: nowrap;
@@ -2736,7 +2734,7 @@ button.secondary {
   height: 220px;
   display: grid;
   place-items: center;
-  font-family: var(--font-dhad-serif), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
   line-height: 1;
   user-select: none;
 }
@@ -2945,7 +2943,7 @@ button.secondary {
   box-shadow: 0 12px 40px #00000040;
 }
 .hero-promo-name {
-  font-family: var(--font-dhad-serif), var(--font-dhad-sans), serif;
+  font-family: var(--font-dhad-sans), system-ui, sans-serif;
   font-size: 42px;
   font-weight: 700;
   line-height: 1.2;
@@ -3012,4 +3010,33 @@ button.secondary {
   .hero-track {
     transition: none !important;
   }
+}
+
+.item-media {
+  overflow: visible;
+}
+.item-media .chips,
+.card .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+  min-width: 0;
+}
+.item-media .chip,
+.card .chip {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.skill-signin {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.skill-signin p {
+  margin: 0;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }

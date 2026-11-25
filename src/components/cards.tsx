@@ -3,7 +3,14 @@ import { readingMinutes } from "@/lib/reading";
 import { Artwork } from "./design";
 import { displayOwner } from "@/lib/attribution";
 import Link from "next/link";
-import { dictionary, categories, formatDate, label, localized } from "@/i18n";
+import {
+  dictionary,
+  categories,
+  formatDate,
+  formatEventTitle,
+  label,
+  localized,
+} from "@/i18n";
 export function ItemCard({
   item: original,
   lang,
@@ -75,34 +82,22 @@ export function ItemCard({
               {label(b, lang)}
             </span>
           ))}
-          <span className="chip">{i.license}</span>
-        </div>
-      </Link>
-      <details className="hover-preview">
-        <summary>{lang === "ar" ? "معاينة الأداة" : "Preview details"}</summary>
-        <div>
-          <p>{i.description}</p>
-          <div className="chips">
-            {(i.tags || []).slice(0, 5).map((t: string) => (
-              <span className="chip" key={t}>
-                {t}
+          {(i.tags || [])
+            .filter(
+              (tag: string) =>
+                tag && tag !== i.license && !(i.badges || []).includes(tag),
+            )
+            .slice(0, 5)
+            .map((tag: string) => (
+              <span className="chip" key={tag}>
+                {label(tag, lang)}
               </span>
             ))}
-          </div>
-          <p>
-            {d.license}: {i.license}
-          </p>
-          <a
-            className="button small"
-            href={i.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {d.originalSource} ↗
-          </a>{" "}
-          <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`}>{d.try} ←</Link>
+          {i.license ? (
+            <span className="chip">{label(i.license, lang)}</span>
+          ) : null}
         </div>
-      </details>
+      </Link>
       <div className="card-bottom">
         <span>{i.kind === "model" ? d.model : "↗ " + d.try}</span>
         <span>♡ {i.like_count || 0}</span>
@@ -174,7 +169,9 @@ export function EventCard({
         {e.data.isExample && <span className="chip badge">{d.example}</span>}
       </div>
       <h3>
-        <Link href={`/${lang}/okaz/${e.id}`}>{e.data.title}</Link>
+        <Link href={`/${lang}/okaz/${e.id}`}>
+          {formatEventTitle(String(e.data.title), lang)}
+        </Link>
       </h3>
       <p>{e.data.description}</p>
       <div className="card-bottom">
