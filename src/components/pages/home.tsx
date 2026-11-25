@@ -2,7 +2,7 @@ import { db, sql } from "@/db";
 import { academies } from "@/db/schema";
 import { logoFor } from "@/lib/academy-logos";
 import { MiniMap } from "@/components/map-view";
-import { Reveal, Rail } from "@/components/motion";
+import { Reveal, Rail, HeroDrift } from "@/components/motion";
 import { Playground } from "@/components/playground";
 import { dictionary, formatEventTitle, localized } from "@/i18n";
 import { ArticleCard, EventCard, ItemCard } from "@/components/cards";
@@ -17,13 +17,16 @@ import { HeroPromoSlide } from "@/components/hero-promo-slide";
 import { promoSlides } from "@/lib/hero-slides";
 export default async function View(props: RouteProps) {
   const { lang, path, p, d, section, u } = await context(props);
+  const go = lang === "ar" ? "←" : "→";
   const heading = (title: string, href: string, kicker?: string) => (
     <div className="section-heading">
       <div>
         <h2>{title}</h2>
         {kicker && <p className="muted">{kicker}</p>}
       </div>
-      <Link href={`/${lang}/${href}`}>{d.all} ←</Link>
+      <Link href={`/${lang}/${href}`}>
+        {d.all} {go}
+      </Link>
     </div>
   );
   const trending = await hubSearch(),
@@ -38,6 +41,7 @@ export default async function View(props: RouteProps) {
   return (
     <>
       <Reveal />
+      <HeroDrift />
       <section className="hero">
         <HeroSlider lang={lang}>
           <div className="wrap">
@@ -83,7 +87,9 @@ export default async function View(props: RouteProps) {
                   ))}
                 </div>
                 <div className="hero-links">
-                  <Link href={`/${lang}/khalil`}>{d.hub} ←</Link>
+                  <Link href={`/${lang}/khalil`}>
+                    {d.hub} {go}
+                  </Link>
                   <span className="muted">{dictionary(lang).text9}</span>
                 </div>
               </div>
@@ -167,7 +173,9 @@ export default async function View(props: RouteProps) {
                 ) : null}
                 <h2>{title}</h2>
                 <p>{subtitle}</p>
-                <small>{preview} ←</small>
+                <small>
+                  {preview} {go}
+                </small>
               </div>
             </Link>
           ))}
@@ -216,15 +224,7 @@ export default async function View(props: RouteProps) {
                   }
                 </span>
                 {c[lang === "ar" ? 1 : 2]}
-                <span
-                  style={{
-                    marginInlineStart: "auto",
-                    background: "transparent",
-                    fontSize: 13,
-                  }}
-                >
-                  ←
-                </span>
+                <span className="category-go">{go}</span>
               </Link>
             ))}
           </div>
@@ -240,11 +240,15 @@ export default async function View(props: RouteProps) {
       </div>
       <div className="wrap section">
         {heading(d.events, "okaz", d.eventsSubtitle)}
-        <Rail label={d.events}>
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} lang={lang} />
-          ))}
-        </Rail>
+        {events.length ? (
+          <Rail label={d.events}>
+            {events.map((e) => (
+              <EventCard key={e.id} event={e} lang={lang} />
+            ))}
+          </Rail>
+        ) : (
+          <div className="empty">{dictionary(lang).text13}</div>
+        )}
         <div className="home-map-teaser">
           <div>
             <h3>
@@ -256,7 +260,7 @@ export default async function View(props: RouteProps) {
                 : "Explore language academies across the Arab world."}
             </p>
             <Link className="button secondary" href={`/${lang}/okaz`}>
-              {d.events} ←
+              {d.events} {go}
             </Link>
           </div>
           <MiniMap
@@ -276,16 +280,15 @@ export default async function View(props: RouteProps) {
             }))}
           />
         </div>
-        {!events.length && (
-          <div className="empty">{dictionary(lang).text13}</div>
-        )}
       </div>
       <section className="wrap section skill-home">
         <div>
           <span className="eyebrow">أ ب ج</span>
           <h2>{d.skills}</h2>
           <p>{d.skillsSubtitle}</p>
-          <Link href={`/${lang}/duali`}>{d.all} ←</Link>
+          <Link className="pill-link" href={`/${lang}/duali`}>
+            {d.all} {go}
+          </Link>
         </div>
         <Playground
           lang={lang}
@@ -308,7 +311,7 @@ export default async function View(props: RouteProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <span className="official-name">{s.name} ↗</span>
+                    <span className="official-name">{s.name}</span>
                     <span className="official-desc">{s.description}</span>
                   </a>
                 ))}

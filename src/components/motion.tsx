@@ -34,6 +34,11 @@ export function Rail({
     </div>
   );
 }
+/**
+ * Quiet entrances for the sections below the hero. Anything already in view when
+ * the page mounts is left alone (no hide-then-show flash); the rest fades in once.
+ * Siblings are staggered through --i. Honours prefers-reduced-motion.
+ */
 export function Reveal() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -45,13 +50,46 @@ export function Reveal() {
             o.unobserve(e.target);
           }
         }),
-      { threshold: 0.05 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.04 },
     );
-    document.querySelectorAll(".section,.bento>a").forEach((el) => {
-      el.classList.add("reveal");
-      o.observe(el);
-    });
+    document
+      .querySelectorAll<HTMLElement>(".section,.bento>a")
+      .forEach((el, i) => {
+        if (el.getBoundingClientRect().top < innerHeight) return;
+        el.style.setProperty("--i", String(el.matches(".bento>a") ? i % 2 : 0));
+        el.classList.add("reveal");
+        o.observe(el);
+      });
     return () => o.disconnect();
+  }, []);
+  return null;
+}
+/**
+ * The page's one scroll moment: the hero art lifts and settles slowly as the
+ * page scrolls away from it. One rAF-throttled listener writes the transform
+ * directly (no React state) and stops once the hero is off screen.
+ */
+export function HeroDrift() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const hero = document.querySelector<HTMLElement>(".hero");
+    if (!hero) return;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const h = hero.offsetHeight || 1;
+      const p = Math.min(1, Math.max(0, scrollY / h));
+      hero.style.setProperty("--drift", p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
   return null;
 }
