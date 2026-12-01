@@ -13,7 +13,7 @@ export function HeroPromoSlide({
   const preview = slide.previewWebp;
   const cta = promoCta(slide.href, lang);
   return (
-    <div className="wrap">
+    <div className="wrap hero-promo-banner">
       <div className="hero-layout">
         <div>
           <span className="eyebrow">

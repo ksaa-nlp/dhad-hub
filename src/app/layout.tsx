@@ -5,14 +5,14 @@ import { headers } from "next/headers";
 
 const arabicSans = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-dhad-sans-arabic",
   display: "swap",
 });
 
 const latinSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-dhad-sans-latin",
   display: "swap",
   // local("Arial") fallback has no unicode-range and would paint Arabic
