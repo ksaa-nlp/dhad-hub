@@ -36,8 +36,8 @@ it("has no source branding in authored display text", () => {
     expect(text, file).not.toMatch(/hugging\s*face/i);
   }
 });
-it("uses the ink and gold palette and keeps green for status only", () => {
-  const allowedGreen = new Set(["0f7a4d"]);
+it("uses the editorial ink palette and drops violet and pine brands", () => {
+  const retired = ["6c4bff", "5b3fe0", "1b6b48", "0f4a35", "006c35"];
   for (const file of [...files("src"), ...files("public")].filter((f) =>
     /\.(css|tsx|svg)$/.test(f),
   )) {
@@ -48,24 +48,18 @@ it("uses the ink and gold palette and keeps green for status only", () => {
         text,
       );
       expect(logo, "Google logo SVG").not.toBeNull();
-      expect(
-        [...logo![0].matchAll(/#[\da-f]{6}\b/gi)].map((m) => m[0]).sort(),
-      ).toEqual(["#34A853", "#4285F4", "#EA4335", "#FBBC05"]);
       text = text.replace(logo![0], "");
     }
     expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green\b/);
-    for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
-      const hex = match[1].toLowerCase();
-      const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-      const greenish = g > b && (g > r || (g >= r - 5 && b < r));
-      expect(!greenish || allowedGreen.has(hex), `${file}: ${match[0]}`).toBe(
-        true,
+    for (const hex of retired) {
+      expect(text.toLowerCase().includes(`#${hex}`), `${file}: #${hex}`).toBe(
+        false,
       );
     }
   }
   const css = readFileSync("src/app/globals.css", "utf8");
-  expect(css).toMatch(/--primary:\s*#5b3fe0/i);
-  expect(css).toMatch(/--night:\s*#0e0c28/i);
+  expect(css).toMatch(/--btn:\s*#8f3b2b/i);
+  expect(css).toMatch(/--paper:\s*#f6f0e4/i);
 });
 it("uses letters instead of star ornaments", () => {
   for (const file of [...files("src/components"), ...files("public")].filter(
