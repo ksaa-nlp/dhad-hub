@@ -56,13 +56,13 @@ export default async function View(props: RouteProps) {
                     <>
                       كل ما تحتاجه لبناء
                       <br />
-                      <em>تجربتك العربية القادمة.</em>
+                      تجربتك <span className="mark">العربية</span> القادمة.
                     </>
                   ) : (
                     <>
                       Build your next
                       <br />
-                      <em>Arabic experience.</em>
+                      <span className="mark">Arabic</span> experience.
                     </>
                   )}
                 </h1>
@@ -87,25 +87,43 @@ export default async function View(props: RouteProps) {
                   ))}
                 </div>
                 <div className="hero-links">
-                  <Link href={`/${lang}/khalil`}>
+                  <Link className="button ghost" href={`/${lang}/khalil`}>
                     {d.hub} {go}
                   </Link>
                   <span className="muted">{dictionary(lang).text9}</span>
                 </div>
               </div>
-              <img
-                className="hero-illustration"
-                src="/illustrations/hero.webp"
-                alt=""
-              />
+              <div className="hero-collage" aria-hidden="true">
+                <span className="hero-watermark">ض</span>
+                <img
+                  className="hero-shot hero-shot-a hero-illustration"
+                  src="/illustrations/khalil.webp"
+                  alt=""
+                />
+                <img
+                  className="hero-shot hero-shot-b"
+                  src="/illustrations/okaz.webp"
+                  alt=""
+                />
+                <img
+                  className="hero-shot hero-shot-c"
+                  src="/illustrations/duali.webp"
+                  alt=""
+                />
+                <img
+                  className="hero-shot hero-shot-d"
+                  src="/illustrations/muqaffa.webp"
+                  alt=""
+                />
+              </div>
             </div>
             <div className="hero-foot">
               <b>
-                {counts.tools}{" "}
+                <strong>{counts.tools}</strong>
                 {lang === "ar" ? "أداة ونموذج" : "tools & models"}
               </b>
               <b>
-                {counts.academies}{" "}
+                <strong>{counts.academies}</strong>
                 {lang === "ar" ? "هيئة لغوية" : "language institutions"}
               </b>
               <span>{dictionary(lang).text10}</span>
@@ -238,49 +256,51 @@ export default async function View(props: RouteProps) {
           ))}
         </div>
       </div>
-      <div className="wrap section">
-        {heading(d.events, "okaz", d.eventsSubtitle)}
-        {events.length ? (
-          <Rail label={d.events}>
-            {events.map((e) => (
-              <EventCard key={e.id} event={e} lang={lang} />
-            ))}
-          </Rail>
-        ) : (
-          <div className="empty">{dictionary(lang).text13}</div>
-        )}
-        <div className="home-map-teaser">
-          <div>
-            <h3>
-              {lang === "ar" ? "العربية على الخريطة" : "Arabic on the map"}
-            </h3>
-            <p className="muted">
-              {lang === "ar"
-                ? "استكشف المجامع والهيئات اللغوية في العالم العربي."
-                : "Explore language academies across the Arab world."}
-            </p>
-            <Link className="button secondary" href={`/${lang}/okaz`}>
-              {d.events} {go}
-            </Link>
+      <section className="band">
+        <div className="wrap section">
+          {heading(d.events, "okaz", d.eventsSubtitle)}
+          {events.length ? (
+            <Rail label={d.events}>
+              {events.map((e) => (
+                <EventCard key={e.id} event={e} lang={lang} />
+              ))}
+            </Rail>
+          ) : (
+            <div className="empty">{dictionary(lang).text13}</div>
+          )}
+          <div className="home-map-teaser">
+            <div>
+              <h3>
+                {lang === "ar" ? "العربية على الخريطة" : "Arabic on the map"}
+              </h3>
+              <p className="muted">
+                {lang === "ar"
+                  ? "استكشف المجامع والهيئات اللغوية في العالم العربي."
+                  : "Explore language academies across the Arab world."}
+              </p>
+              <Link className="button secondary" href={`/${lang}/okaz`}>
+                {d.events} {go}
+              </Link>
+            </div>
+            <MiniMap
+              entries={academyRows.map((a) => ({
+                id: a.slug,
+                title: lang === "ar" ? a.nameAr : a.nameEn,
+                city: lang === "ar" ? a.city : a.cityEn,
+                type: a.type,
+                lat: a.lat,
+                lng: a.lng,
+                verified: a.coordVerified,
+                country: lang === "ar" ? a.country : a.countryEn,
+                saudi: isSaudi(a.countryEn),
+                logo: logoFor(a.slug)?.src,
+                href: `/${lang}/okaz/academies/${a.slug}`,
+                description: "",
+              }))}
+            />
           </div>
-          <MiniMap
-            entries={academyRows.map((a) => ({
-              id: a.slug,
-              title: lang === "ar" ? a.nameAr : a.nameEn,
-              city: lang === "ar" ? a.city : a.cityEn,
-              type: a.type,
-              lat: a.lat,
-              lng: a.lng,
-              verified: a.coordVerified,
-              country: lang === "ar" ? a.country : a.countryEn,
-              saudi: isSaudi(a.countryEn),
-              logo: logoFor(a.slug)?.src,
-              href: `/${lang}/okaz/academies/${a.slug}`,
-              description: "",
-            }))}
-          />
         </div>
-      </div>
+      </section>
       <section className="wrap section skill-home">
         <div>
           <span className="eyebrow">أ ب ج</span>

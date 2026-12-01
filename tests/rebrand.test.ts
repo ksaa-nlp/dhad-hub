@@ -36,7 +36,17 @@ it("has no source branding in authored display text", () => {
     expect(text, file).not.toMatch(/hugging\s*face/i);
   }
 });
-it("rejects green palette values and utility classes", () => {
+it("uses the Dhad pine palette and does not copy reference institution greens", () => {
+  // Owner asked for a pine-led visual system. These hexes belong to other
+  // institutions (reference footer and the Saudi flag) and must not be reused.
+  const borrowed = new Set([
+    "0f4a35",
+    "006c35",
+    "007a3d",
+    "00843d",
+    "0b6b45",
+    "0e7a45",
+  ]);
   for (const file of [...files("src"), ...files("public")].filter((f) =>
     /\.(css|tsx|svg)$/.test(f),
   )) {
@@ -58,17 +68,16 @@ it("rejects green palette values and utility classes", () => {
       ).toEqual(["#34A853", "#4285F4", "#EA4335", "#FBBC05"]);
       text = text.replace(logo![0], "");
     }
-    expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green/);
+    expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green\b/);
     for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
-      const [r, g, b] = [0, 2, 4].map((i) =>
-        parseInt(match[1].slice(i, i + 2), 16),
+      expect(borrowed.has(match[1].toLowerCase()), `${file}: ${match[0]}`).toBe(
+        false,
       );
-      expect(
-        g > b && (g > r || (g >= r - 5 && b < r)),
-        `${file}: ${match[0]}`,
-      ).toBe(false);
     }
   }
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(/--primary:\s*#1b6b48/i);
+  expect(css).toMatch(/--footer:\s*#10261c/i);
 });
 it("uses letters instead of star ornaments", () => {
   for (const file of [...files("src/components"), ...files("public")].filter(
