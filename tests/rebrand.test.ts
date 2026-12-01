@@ -36,29 +36,14 @@ it("has no source branding in authored display text", () => {
     expect(text, file).not.toMatch(/hugging\s*face/i);
   }
 });
-it("uses the Dhad pine palette and does not copy reference institution greens", () => {
-  // Owner asked for a pine-led visual system. These hexes belong to other
-  // institutions (reference footer and the Saudi flag) and must not be reused.
-  const borrowed = new Set([
-    "0f4a35",
-    "006c35",
-    "007a3d",
-    "00843d",
-    "0b6b45",
-    "0e7a45",
-  ]);
+it("uses the ink and gold palette and keeps green for status only", () => {
+  const allowedGreen = new Set(["0f7a4d"]);
   for (const file of [...files("src"), ...files("public")].filter((f) =>
     /\.(css|tsx|svg)$/.test(f),
   )) {
     let text = readFileSync(file, "utf8");
-    if (file.startsWith("public/promos/")) {
-      // Official third-party product marks, credited in public/promos/CREDITS.md.
-      // They keep their original colours; the rest of the UI follows the palette.
-      continue;
-    }
+    if (file.startsWith("public/promos/")) continue;
     if (file === "src/components/oauth-buttons.tsx") {
-      // Sole exception: Google's required four-colour "G" logo. #34A853 is
-      // allowed only inside that one SVG; everything else follows the palette.
       const logo = /<svg[^>]*viewBox="0 0 48 48"[^>]*>[\s\S]*?<\/svg>/.exec(
         text,
       );
@@ -70,14 +55,17 @@ it("uses the Dhad pine palette and does not copy reference institution greens", 
     }
     expect(text, file).not.toMatch(/(?:green|emerald|teal|lime)-\d|--green\b/);
     for (const match of text.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)) {
-      expect(borrowed.has(match[1].toLowerCase()), `${file}: ${match[0]}`).toBe(
-        false,
+      const hex = match[1].toLowerCase();
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const greenish = g > b && (g > r || (g >= r - 5 && b < r));
+      expect(!greenish || allowedGreen.has(hex), `${file}: ${match[0]}`).toBe(
+        true,
       );
     }
   }
   const css = readFileSync("src/app/globals.css", "utf8");
-  expect(css).toMatch(/--primary:\s*#1b6b48/i);
-  expect(css).toMatch(/--footer:\s*#10261c/i);
+  expect(css).toMatch(/--primary:\s*#5b3fe0/i);
+  expect(css).toMatch(/--night:\s*#0e0c28/i);
 });
 it("uses letters instead of star ornaments", () => {
   for (const file of [...files("src/components"), ...files("public")].filter(

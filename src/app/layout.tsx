@@ -1,4 +1,10 @@
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import {
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Arabic,
+  Readex_Pro,
+} from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { site } from "@/lib/utils";
 import { headers } from "next/headers";
@@ -7,6 +13,21 @@ const arabicSans = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "600", "700"],
   variable: "--font-dhad-sans-arabic",
+  display: "swap",
+});
+
+const display = Readex_Pro({
+  subsets: ["arabic", "latin"],
+  weight: ["600", "700"],
+  variable: "--font-dhad-display",
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-dhad-mono",
   display: "swap",
 });
 
@@ -34,8 +55,14 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${arabicSans.variable} ${latinSans.variable}`}
+      className={`${arabicSans.variable} ${latinSans.variable} ${display.variable} ${mono.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <Script id="dhad-theme" strategy="beforeInteractive">
+          {`(function(){try{var t=localStorage.getItem("dhad-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`}
+        </Script>
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -30,10 +30,10 @@ export default async function View(props: RouteProps) {
     </div>
   );
   const trending = await hubSearch(),
-    articles = await publicRecords("article", { language: lang, limit: 3 }),
+    articles = await publicRecords("article", { language: lang, limit: 5 }),
     events = await publicRecords("event", {
       from: new Date().toISOString(),
-      limit: 3,
+      limit: 5,
     });
   const [counts] =
     await sql`select (select count(*)::int from items where status='published') tools, (select count(*)::int from academies) academies`;
@@ -87,20 +87,21 @@ export default async function View(props: RouteProps) {
                   ))}
                 </div>
                 <div className="hero-links">
-                  <Link className="button ghost" href={`/${lang}/khalil`}>
+                  <Link className="button" href={`/${lang}/khalil`}>
                     {d.hub} {go}
                   </Link>
-                  <span className="muted">{dictionary(lang).text9}</span>
+                  <Link className="button secondary" href={`/${lang}/submit`}>
+                    {d.submit}
+                  </Link>
                 </div>
               </div>
-              <div className="hero-mark" aria-hidden="true">
-                <svg className="hero-mark-geo" viewBox="0 0 320 320">
-                  <circle cx="160" cy="160" r="150" />
-                  <circle cx="160" cy="160" r="118" />
-                  <path d="M28 160h264" />
-                </svg>
-                <span className="hero-mark-letter">ض</span>
-              </div>
+              <img
+                className="hero-illustration"
+                src="/illustrations/hero.webp"
+                alt=""
+                width={1280}
+                height={720}
+              />
             </div>
             <div className="hero-meter">
               <p>
@@ -124,6 +125,63 @@ export default async function View(props: RouteProps) {
             <HeroPromoSlide key={slide.id} slide={slide} lang={lang} />
           ))}
         </HeroSlider>
+      </section>
+      <section className="wrap section live-strip">
+        <div className="live-col">
+          <h2>{lang === "ar" ? "الأكثر رواجًا" : "Trending"}</h2>
+          {trending.items.slice(0, 5).map((item) => {
+            const row = item as Record<string, string>;
+            return (
+              <Link
+                className="live-row"
+                key={row.id}
+                href={`/${lang}/khalil/${row.owner}/${row.slug}`}
+              >
+                <b dir="auto">{String(row.title).split("/").pop()}</b>
+                <small dir="ltr">{row.owner}</small>
+              </Link>
+            );
+          })}
+          <Link href={`/${lang}/khalil`}>
+            {d.all} {go}
+          </Link>
+        </div>
+        <div className="live-col">
+          <h2>{lang === "ar" ? "فعاليات قادمة" : "Upcoming events"}</h2>
+          {events.map((event) => (
+            <Link
+              className="live-row"
+              key={event.id}
+              href={`/${lang}/okaz/${event.id}`}
+            >
+              <b>
+                {formatEventTitle(
+                  String(localized(event.data as any, lang).title),
+                  lang,
+                )}
+              </b>
+              <small>{String(event.data.start).slice(0, 10)}</small>
+            </Link>
+          ))}
+          <Link href={`/${lang}/okaz`}>
+            {d.all} {go}
+          </Link>
+        </div>
+        <div className="live-col">
+          <h2>{lang === "ar" ? "أحدث المقالات" : "Latest articles"}</h2>
+          {articles.map((article) => (
+            <Link
+              className="live-row"
+              key={article.id}
+              href={`/${lang}/muqaffa/${article.data.slug}`}
+            >
+              <b>{String(article.data.title)}</b>
+            </Link>
+          ))}
+          <Link href={`/${lang}/muqaffa`}>
+            {d.all} {go}
+          </Link>
+        </div>
       </section>
       <section className="wrap section">
         <div className="section-heading">
@@ -195,17 +253,34 @@ export default async function View(props: RouteProps) {
       </section>
       <div className="wrap section">
         {heading(d.hub, "khalil", d.hubSubtitle)}
-        <div className="home-featured-tools">
-          {trending.items[0] && (
-            <ItemCard item={trending.items[0]} lang={lang} />
-          )}
-          <Rail label={d.hub}>
-            {trending.items.slice(1, 7).map((i) => (
-              <ItemCard key={i.id} item={i} lang={lang} />
-            ))}
-          </Rail>
+        <div className="home-tools-grid">
+          {trending.items.slice(0, 6).map((i) => (
+            <ItemCard key={i.id} item={i} lang={lang} />
+          ))}
         </div>
       </div>
+      <section className="wrap section">
+        <h2>{lang === "ar" ? "هيئات اللغة" : "Language institutions"}</h2>
+        <div className="academy-strip">
+          {academyRows.map((academy) => {
+            const logo = logoFor(academy.slug);
+            if (!logo) return null;
+            return (
+              <Link
+                key={academy.slug}
+                href={`/${lang}/okaz/academies/${academy.slug}`}
+              >
+                <img
+                  src={logo.src}
+                  alt={lang === "ar" ? academy.nameAr : academy.nameEn}
+                  width={140}
+                  height={48}
+                />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
       <section className="tinted">
         <div className="wrap section">
           {heading(d.categories, "khalil")}

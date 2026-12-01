@@ -97,9 +97,12 @@ export function ItemCard({
           ) : null}
         </div>
       </Link>
-      <div className="card-bottom">
-        <span>{i.kind === "model" ? d.model : "↗ " + d.try}</span>
+      <div className="card-meta">
+        {original.updated_at ? (
+          <span>{formatDate(original.updated_at, lang)}</span>
+        ) : null}
         <span>♡ {i.like_count || 0}</span>
+        {i.license ? <span>{label(i.license, lang)}</span> : null}
       </div>
     </article>
   );

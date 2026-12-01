@@ -66,7 +66,7 @@ export default function OkazMap({
         showCoverageOnHover: false,
         spiderfyOnMaxZoom: true,
         spiderfyDistanceMultiplier: 1.6,
-        spiderLegPolylineOptions: { weight: 2, color: "#1B6B48", opacity: 0.7 },
+        spiderLegPolylineOptions: { weight: 2, color: "#5b3fe0", opacity: 0.7 },
         zoomToBoundsOnClick: false,
         iconCreateFunction: (c) => {
           const children = c.getAllChildMarkers();

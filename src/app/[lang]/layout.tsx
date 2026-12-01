@@ -4,6 +4,7 @@ import { dictionary } from "@/i18n";
 import { currentUser } from "@/lib/auth";
 import { LanguageSwitch } from "@/components/language-switch";
 import { NavLinks } from "@/components/site-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 export default async function Layout({
   children,
   params,
@@ -41,6 +42,7 @@ export default async function Layout({
               items={sectionItems}
             />
             <div className="nav-end">
+              <ThemeToggle lang={lang} />
               <LanguageSwitch lang={lang} />
               <Link
                 className="login desktop"
