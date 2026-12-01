@@ -1,8 +1,8 @@
 import {
+  Amiri,
   IBM_Plex_Mono,
   IBM_Plex_Sans,
   IBM_Plex_Sans_Arabic,
-  Readex_Pro,
 } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -16,9 +16,9 @@ const arabicSans = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-const display = Readex_Pro({
+const display = Amiri({
   subsets: ["arabic", "latin"],
-  weight: ["600", "700"],
+  weight: ["400", "700"],
   variable: "--font-dhad-display",
   display: "swap",
   adjustFontFallback: false,
@@ -43,7 +43,10 @@ const latinSans = IBM_Plex_Sans({
 
 export const metadata = {
   metadataBase: new URL(site()),
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 export default async function RootLayout({
   children,

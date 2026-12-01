@@ -87,21 +87,28 @@ export default async function View(props: RouteProps) {
                   ))}
                 </div>
                 <div className="hero-links">
-                  <Link className="button" href={`/${lang}/khalil`}>
+                  <Link className="button ghost" href={`/${lang}/khalil`}>
                     {d.hub} {go}
                   </Link>
-                  <Link className="button secondary" href={`/${lang}/submit`}>
-                    {d.submit}
-                  </Link>
+                  <span className="muted">{dictionary(lang).text9}</span>
                 </div>
               </div>
-              <img
-                className="hero-illustration"
-                src="/illustrations/hero.webp"
-                alt=""
-                width={1280}
-                height={720}
-              />
+              <div className="hero-calligraphy" aria-hidden="true">
+                <img
+                  className="mark-ink"
+                  src="/brand/dhad-mark-ink.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+                <img
+                  className="mark-light"
+                  src="/brand/dhad-mark-light.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+              </div>
             </div>
             <div className="hero-meter">
               <p>

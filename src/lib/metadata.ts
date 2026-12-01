@@ -100,7 +100,7 @@ export async function routeMetadata({ params }: RouteProps): Promise<Metadata> {
       url: canonical,
       locale: lang === "ar" ? "ar_SA" : "en_US",
       type: article ? "article" : "website",
-      images: images.length ? images : ["/og.svg"],
+      images: images.length ? images : ["/og.png"],
     },
   };
 }

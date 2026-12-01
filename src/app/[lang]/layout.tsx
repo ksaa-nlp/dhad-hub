@@ -33,7 +33,22 @@ export default async function Layout({
         <div className="wrap">
           <div className="nav">
             <Link href={`/${lang}`} className="brand">
-              <span className="brand-icon">ض</span>
+              <span className="brand-mark" aria-hidden="true">
+                <img
+                  className="mark-ink"
+                  src="/brand/dhad-mark-ink.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+                <img
+                  className="mark-light"
+                  src="/brand/dhad-mark-light.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+              </span>
               <span>{d.name}</span>
             </Link>
             <NavLinks
@@ -77,7 +92,22 @@ export default async function Layout({
         <div className="wrap footer-grid">
           <div>
             <Link className="brand" href={`/${lang}`}>
-              <span className="brand-icon">ض</span>
+              <span className="brand-mark" aria-hidden="true">
+                <img
+                  className="mark-ink"
+                  src="/brand/dhad-mark-ink.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+                <img
+                  className="mark-light"
+                  src="/brand/dhad-mark-light.png"
+                  alt=""
+                  width={486}
+                  height={322}
+                />
+              </span>
               <span>{d.name}</span>
             </Link>
             <p>{d.tagline}</p>
