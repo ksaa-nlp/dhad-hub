@@ -20,10 +20,11 @@ export function ItemCard({
 }) {
   const i = localized(original as any, lang);
   const d = dictionary(lang),
-    category = categories.find((c) => c[0] === i.category);
+    category = categories.find((c) => c[0] === i.category),
+    title = i.kind === "model" ? modelIdentity(i.title).display : i.title;
   return (
     <article className="card item-media">
-      <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`}>
+      <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`} aria-label={title}>
         <Artwork
           title={i.title}
           category={i.category}
@@ -54,9 +55,7 @@ export function ItemCard({
             )}
           </span>
           <div>
-            <h3 dir="auto">
-              {i.kind === "model" ? modelIdentity(i.title).display : i.title}
-            </h3>
+            <h3 dir="auto">{title}</h3>
             {i.kind === "model" && (
               <div className="repo-id" dir="ltr">
                 {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
@@ -118,6 +117,8 @@ export function ArticleCard({
         className="cover"
         src={String(a.data.cover || "/illustrations/cover-nlp.webp")}
         alt=""
+        width={1280}
+        height={720}
         loading="lazy"
       />
       <span className="chip" style={{ alignSelf: "start" }}>

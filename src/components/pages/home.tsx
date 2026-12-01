@@ -93,42 +93,31 @@ export default async function View(props: RouteProps) {
                   <span className="muted">{dictionary(lang).text9}</span>
                 </div>
               </div>
-              <div className="hero-collage" aria-hidden="true">
-                <span className="hero-watermark">ض</span>
-                <img
-                  className="hero-shot hero-shot-a hero-illustration"
-                  src="/illustrations/khalil.webp"
-                  alt=""
-                />
-                <img
-                  className="hero-shot hero-shot-b"
-                  src="/illustrations/okaz.webp"
-                  alt=""
-                />
-                <img
-                  className="hero-shot hero-shot-c"
-                  src="/illustrations/duali.webp"
-                  alt=""
-                />
-                <img
-                  className="hero-shot hero-shot-d"
-                  src="/illustrations/muqaffa.webp"
-                  alt=""
-                />
+              <div className="hero-mark" aria-hidden="true">
+                <svg className="hero-mark-geo" viewBox="0 0 320 320">
+                  <circle cx="160" cy="160" r="150" />
+                  <circle cx="160" cy="160" r="118" />
+                  <path d="M28 160h264" />
+                </svg>
+                <span className="hero-mark-letter">ض</span>
               </div>
             </div>
-            <div className="hero-foot">
-              <b>
+            <div className="hero-meter">
+              <p>
                 <strong>{counts.tools}</strong>
-                {lang === "ar" ? "أداة ونموذج" : "tools & models"}
-              </b>
-              <b>
+                <span>{lang === "ar" ? "أداة ونموذج" : "tools & models"}</span>
+              </p>
+              <p>
                 <strong>{counts.academies}</strong>
-                {lang === "ar" ? "هيئة لغوية" : "language institutions"}
-              </b>
-              <span>{dictionary(lang).text10}</span>
-              <span>{dictionary(lang).text11}</span>
-              <span>{dictionary(lang).text12}</span>
+                <span>
+                  {lang === "ar" ? "هيئة لغوية" : "language institutions"}
+                </span>
+              </p>
+              <p className="hero-meter-notes">
+                <span>{dictionary(lang).text10}</span>
+                <span>{dictionary(lang).text11}</span>
+                <span>{dictionary(lang).text12}</span>
+              </p>
             </div>
           </div>
           {promoSlides.map((slide) => (
@@ -184,7 +173,12 @@ export default async function View(props: RouteProps) {
             ],
           ].map(([route, title, subtitle, preview]) => (
             <Link className="bento-door" href={`/${lang}/${route}`} key={route}>
-              <img src={`/illustrations/${route}.webp`} alt="" />
+              <img
+                src={`/illustrations/${route}.webp`}
+                alt=""
+                width={1152}
+                height={864}
+              />
               <div>
                 {lang === "en" ? (
                   <span className="eyebrow">{route.toUpperCase()}</span>
