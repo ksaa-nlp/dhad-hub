@@ -27,30 +27,37 @@ export default async function Layout({
     label: d[key],
   }));
   const menuLabel = lang === "ar" ? "القائمة" : "Menu";
+  const homeHref = `/${lang}`;
+  const homeLabel = lang === "ar" ? "الرئيسية" : "Home";
+  const Brand = () => (
+    <div className="brand">
+      <Link href={homeHref} className="brand-mark" aria-label={homeLabel}>
+        <img
+          className="mark-ink"
+          src="/brand/dhad-mark-ink.png"
+          alt=""
+          width={486}
+          height={322}
+        />
+        <img
+          className="mark-light"
+          src="/brand/dhad-mark-light.png"
+          alt=""
+          width={486}
+          height={322}
+        />
+      </Link>
+      <Link href={homeHref} className="brand-name">
+        {d.name}
+      </Link>
+    </div>
+  );
   return (
     <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="site-header">
         <div className="wrap">
           <div className="nav">
-            <Link href={`/${lang}`} className="brand">
-              <span className="brand-mark" aria-hidden="true">
-                <img
-                  className="mark-ink"
-                  src="/brand/dhad-mark-ink.png"
-                  alt=""
-                  width={486}
-                  height={322}
-                />
-                <img
-                  className="mark-light"
-                  src="/brand/dhad-mark-light.png"
-                  alt=""
-                  width={486}
-                  height={322}
-                />
-              </span>
-              <span>{d.name}</span>
-            </Link>
+            <Brand />
             <NavLinks
               variant="desktop"
               label={menuLabel}
@@ -91,25 +98,7 @@ export default async function Layout({
       <footer>
         <div className="wrap footer-grid">
           <div>
-            <Link className="brand" href={`/${lang}`}>
-              <span className="brand-mark" aria-hidden="true">
-                <img
-                  className="mark-ink"
-                  src="/brand/dhad-mark-ink.png"
-                  alt=""
-                  width={486}
-                  height={322}
-                />
-                <img
-                  className="mark-light"
-                  src="/brand/dhad-mark-light.png"
-                  alt=""
-                  width={486}
-                  height={322}
-                />
-              </span>
-              <span>{d.name}</span>
-            </Link>
+            <Brand />
             <p>{d.tagline}</p>
             <p>{d.text9}</p>
           </div>

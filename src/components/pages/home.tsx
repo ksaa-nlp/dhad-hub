@@ -1,5 +1,6 @@
 import { db, sql } from "@/db";
 import { academies } from "@/db/schema";
+import { AcademyStrip } from "@/components/academy-strip";
 import { logoFor } from "@/lib/academy-logos";
 import { MiniMap } from "@/components/map-view";
 import { Reveal, Rail, HeroDrift } from "@/components/motion";
@@ -272,25 +273,20 @@ export default async function View(props: RouteProps) {
       </div>
       <section className="wrap section">
         <h2>{lang === "ar" ? "هيئات اللغة" : "Language institutions"}</h2>
-        <div className="academy-strip">
-          {academyRows.map((academy) => {
+        <AcademyStrip
+          lang={lang}
+          items={academyRows.flatMap((academy) => {
             const logo = logoFor(academy.slug);
-            if (!logo) return null;
-            return (
-              <Link
-                key={academy.slug}
-                href={`/${lang}/okaz/academies/${academy.slug}`}
-              >
-                <img
-                  src={logo.src}
-                  alt={lang === "ar" ? academy.nameAr : academy.nameEn}
-                  width={140}
-                  height={48}
-                />
-              </Link>
-            );
+            if (!logo) return [];
+            return [
+              {
+                href: `/${lang}/okaz/academies/${academy.slug}`,
+                src: logo.src,
+                alt: lang === "ar" ? academy.nameAr : academy.nameEn,
+              },
+            ];
           })}
-        </div>
+        />
       </section>
       <section className="tinted">
         <div className="wrap section">
