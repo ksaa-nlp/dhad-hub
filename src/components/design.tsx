@@ -36,7 +36,7 @@ export function HeaderBand({
   letter: string;
 }) {
   return (
-    <section className="header-band">
+    <section className="header-band plate" data-plate={image}>
       <div>
         <span className="eyebrow">{letter}</span>
         <h1>{title}</h1>

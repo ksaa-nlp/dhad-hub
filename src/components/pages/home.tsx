@@ -237,12 +237,16 @@ export default async function View(props: RouteProps) {
               articles[0] ? String(articles[0].data.title) : d.empty,
             ],
           ].map(([route, title, subtitle, preview]) => (
-            <Link className="bento-door" href={`/${lang}/${route}`} key={route}>
+            <Link
+              className="bento-door plate"
+              href={`/${lang}/${route}`}
+              key={route}
+            >
               <img
                 src={`/illustrations/${route}.webp`}
                 alt=""
-                width={1152}
-                height={864}
+                width={1280}
+                height={720}
               />
               <div>
                 {lang === "en" ? (

@@ -17,6 +17,7 @@ import { fetchHF } from "../lib/network";
 import { articles, translations } from "./articles";
 import { sources } from "../worker/sources.seed";
 import { directorySeed, hfDirectory } from "./directory.seed";
+import { languagesFrom, modelBlurb } from "../lib/model-card";
 export const hfIds = [
   "aubmindlab/bert-base-arabertv02",
   "CAMeL-Lab/bert-base-arabic-camelbert-mix",
@@ -326,22 +327,26 @@ async function seed() {
           "author" in hf.metadata
             ? String(hf.metadata.author)
             : id.split("/")[0];
-        const taskAr: Record<string, string> = {
-          "fill-mask": "توقّع الكلمات المحجوبة",
-          "text-classification": "تصنيف النصوص",
-          "token-classification": "تصنيف الرموز واستخراج الكيانات",
-          "text-generation": "توليد النصوص",
-          "text2text-generation": "توليد النص من نص",
-          translation: "الترجمة",
-          "feature-extraction": "استخراج السمات",
-          "automatic-speech-recognition": "التعرّف على الكلام",
-          "image-text-to-text": "قراءة النص من الصور",
-        };
+        const tags = Array.isArray(hf.metadata.tags)
+          ? hf.metadata.tags.filter((t): t is string => typeof t === "string")
+          : [];
         const description = hf.metadata.fetched
-          ? `نموذج من ${author}${task ? ` لمهمة ${taskAr[task] || task}` : ""}. راجع بطاقة النموذج للغات المدعومة والقيود والترخيص.`
+          ? modelBlurb({
+              lang: "ar",
+              description: "",
+              author,
+              task,
+              languages: languagesFrom(tags, [], "ar"),
+            })
           : "لم تُجلب البيانات بعد.";
         const descriptionEn = hf.metadata.fetched
-          ? `A model by ${author}${task ? ` for ${task.replaceAll("-", " ")}` : ""}. See the model card for supported languages, limitations and license.`
+          ? modelBlurb({
+              lang: "en",
+              description: "",
+              author,
+              task,
+              languages: languagesFrom(tags, [], "en"),
+            })
           : "Metadata not fetched yet.";
         await db
           .insert(items)
@@ -362,11 +367,7 @@ async function seed() {
                 ? String(hf.metadata.license)
                 : "unspecified",
             metadata: hf.metadata,
-            tags: Array.isArray(hf.metadata.tags)
-              ? hf.metadata.tags
-                  .filter((t: unknown) => typeof t === "string")
-                  .slice(0, 20)
-              : [],
+            tags: tags.slice(0, 20),
             readme: hf.readme,
             status: "published",
             search: normalizeArabic(id + " " + JSON.stringify(hf.metadata)),
