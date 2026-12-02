@@ -1,7 +1,14 @@
 import { modelIdentity } from "@/lib/artwork";
 import { readingMinutes } from "@/lib/reading";
-import { Artwork } from "./design";
 import { displayOwner } from "@/lib/attribution";
+import {
+  finiteNumber,
+  formatCount,
+  glyphFor,
+  languagesFrom,
+  modelBlurb,
+  visibleTags,
+} from "@/lib/model-card";
 import Link from "next/link";
 import {
   dictionary,
@@ -19,90 +26,122 @@ export function ItemCard({
   lang: string;
 }) {
   const i = localized(original as any, lang);
-  const d = dictionary(lang),
-    category = categories.find((c) => c[0] === i.category),
-    title = i.kind === "model" ? modelIdentity(i.title).display : i.title;
+  const d = dictionary(lang);
+  const meta = (original.metadata || i.metadata || {}) as Record<
+    string,
+    unknown
+  >;
+  const category = categories.find((c) => c[0] === i.category);
+  const categoryName =
+    category?.[lang === "ar" ? 1 : 2] ||
+    (i.kind === "model" ? d.model : i.category);
+  const pipeline =
+    typeof meta.pipeline_tag === "string" ? meta.pipeline_tag : "";
+  const maker =
+    displayOwner(i) || (typeof meta.author === "string" ? meta.author : "");
+  const tags = Array.isArray(i.tags) ? (i.tags as string[]) : [];
+  const dialects = Array.isArray(i.dialects) ? (i.dialects as string[]) : [];
+  const title = i.kind === "model" ? modelIdentity(i.title).display : i.title;
+  const blurb = modelBlurb({
+    lang,
+    description: i.description,
+    author: maker,
+    task: pipeline || (i.category !== "models" ? categoryName : ""),
+    languages: languagesFrom(tags, dialects, lang),
+  });
+  const chips = [
+    categoryName,
+    ...visibleTags(
+      tags,
+      [i.license, pipeline, i.category, ...(i.badges || [])],
+      2,
+    ).map((tag) => label(tag, lang)),
+  ]
+    .filter(Boolean)
+    .slice(0, 3);
+  const downloads = finiteNumber(meta.downloads);
+  const hfLikes = finiteNumber(meta.likes);
+  const siteLikes = finiteNumber(original.like_count ?? i.like_count);
+  const likes = hfLikes != null && hfLikes > 0 ? hfLikes : siteLikes;
+  const when = meta.lastModified || original.updated_at || original.updatedAt;
+  const glyph = glyphFor(i.category, pipeline);
+  const logo =
+    typeof meta.logoUrl === "string" && /^https?:\/\//.test(meta.logoUrl)
+      ? meta.logoUrl
+      : "";
   return (
-    <article className="card item-media">
-      <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`} aria-label={title}>
-        <Artwork
-          title={i.title}
-          category={i.category}
-          owner={displayOwner(i)}
-          model={i.kind === "model"}
-        />
-      </Link>
-      <Link href={`/${lang}/khalil/${i.owner}/${i.slug}`}>
-        <div className="card-top">
-          <span className="item-icon">
-            {i.metadata?.logoUrl &&
-            /^https?:\/\//.test(String(i.metadata.logoUrl)) ? (
+    <article className="card item-media model-card">
+      <Link
+        className="model-card-link"
+        href={`/${lang}/khalil/${i.owner}/${i.slug}`}
+      >
+        <div className="model-card-top">
+          <span className="task-glyph" aria-hidden="true">
+            {logo ? (
               <img
-                src={String(i.metadata.logoUrl)}
+                src={logo}
                 alt=""
-                width={34}
-                height={34}
+                width={22}
+                height={22}
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                style={{ objectFit: "contain" }}
               />
-            ) : i.kind === "model" ? (
-              "◈"
-            ) : i.kind === "hosted" ? (
-              "↗"
             ) : (
-              i.title.slice(0, 1)
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={glyph.icon} />
+              </svg>
             )}
           </span>
           <div>
-            <h3 dir="auto">{title}</h3>
-            {i.kind === "model" && (
-              <div className="repo-id" dir="ltr">
-                {i.title.includes("/") ? i.title : `${i.owner}/${i.title}`}
-              </div>
-            )}
-            {displayOwner(i) && (
+            <h3 className="model-card-name" dir="auto">
+              {title}
+            </h3>
+            {maker ? (
               <div className="owner" dir="auto">
-                {displayOwner(i)}
+                {maker}
               </div>
-            )}
+            ) : null}
           </div>
         </div>
-        <p dir="auto">{i.description}</p>
-        <div className="chips">
-          <span className="chip badge">{label(i.kind, lang)}</span>
-          <span className="chip">
-            {i.kind === "model"
-              ? category?.[lang === "ar" ? 1 : 2] || d.model
-              : category?.[lang === "ar" ? 1 : 2] || i.category}
-          </span>
-          {(i.badges || []).map((b: string) => (
-            <span className="chip badge" key={label(b, lang)}>
-              {label(b, lang)}
-            </span>
-          ))}
-          {(i.tags || [])
-            .filter(
-              (tag: string) =>
-                tag && tag !== i.license && !(i.badges || []).includes(tag),
-            )
-            .slice(0, 5)
-            .map((tag: string) => (
-              <span className="chip" key={tag}>
-                {label(tag, lang)}
+        <p className="model-card-blurb" dir="auto">
+          {blurb}
+        </p>
+        {chips.length > 0 && (
+          <div className="chips">
+            {chips.map((chip) => (
+              <span className="chip" key={chip}>
+                {chip}
               </span>
             ))}
-          {i.license ? (
-            <span className="chip">{label(i.license, lang)}</span>
-          ) : null}
-        </div>
+          </div>
+        )}
       </Link>
-      <div className="card-meta">
-        {original.updated_at ? (
-          <span>{formatDate(original.updated_at, lang)}</span>
+      <div className="model-card-foot">
+        {downloads != null && (
+          <span className="model-stat">
+            <bdi>{formatCount(downloads, lang)}</bdi>
+            <span>{d.downloads}</span>
+          </span>
+        )}
+        {likes != null && likes > 0 && (
+          <span className="model-stat">
+            <span aria-hidden="true">♡</span>
+            <bdi>{formatCount(likes, lang)}</bdi>
+          </span>
+        )}
+        {i.license ? (
+          <span className="chip">{label(i.license, lang)}</span>
         ) : null}
-        <span>♡ {i.like_count || 0}</span>
-        {i.license ? <span>{label(i.license, lang)}</span> : null}
+        {when ? <time>{formatDate(when, lang)}</time> : null}
       </div>
     </article>
   );

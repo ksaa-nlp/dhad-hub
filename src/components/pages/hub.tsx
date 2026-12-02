@@ -153,11 +153,11 @@ export default async function View(props: RouteProps) {
               <span className="eyebrow">
                 {lang === "ar" ? "اختيارات المحررين" : "Editor selections"}
               </span>
-              <Rail label={d.hub}>
+              <div className="cards results-media">
                 {featured.items.map((i) => (
                   <ItemCard key={i.id} item={i} lang={lang} />
                 ))}
-              </Rail>
+              </div>
             </section>
           )}
           <div className="cards results-media">
