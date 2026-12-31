@@ -23,7 +23,12 @@ import {
 import { contentList, saveContent } from "@/lib/content";
 import { deployProvider } from "@/lib/deploy/provider";
 import { checkExternal, fetchHF } from "@/lib/network";
-import { hashKey, newKey, normalizeArabic, slugify } from "@/lib/utils";
+import { hashKey, newKey, normalizeArabic, site, slugify } from "@/lib/utils";
+import {
+  completePasswordReset,
+  issuePasswordReset,
+  passwordProblem,
+} from "@/lib/password-reset";
 import { hash } from "bcryptjs";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -363,6 +368,30 @@ export async function generateInvite(f: FormData) {
   });
   revalidatePath("/", "layout");
   return code;
+}
+export async function generatePasswordReset(f: FormData) {
+  const u = await currentUser();
+  if (u?.role !== "admin") throw new Error("Forbidden");
+  const [target] = await db
+    .select({ id: users.id, disabled: users.disabled })
+    .from(users)
+    .where(eq(users.id, value(f, "id")));
+  if (!target || target.disabled) throw new Error("User not found or disabled");
+  const token = await issuePasswordReset(target.id, u.id);
+  return `${site()}/${formLang(f)}/reset/${token}`;
+}
+export async function resetPassword(f: FormData) {
+  const lang = formLang(f),
+    token = value(f, "token");
+  // Not trimmed: spaces are legitimate password characters.
+  const password = String(f.get("password") || ""),
+    confirm = String(f.get("confirm") || "");
+  const back = `/${lang}/reset/${encodeURIComponent(token)}`;
+  if (password !== confirm) redirect(`${back}?error=mismatch`);
+  if (passwordProblem(password)) redirect(`${back}?error=password`);
+  if (!(await completePasswordReset(token, password)))
+    redirect(`${back}?error=expired`);
+  redirect(`/${lang}/login?reset=1`);
 }
 export async function adminAction(f: FormData) {
   const u = await currentUser();

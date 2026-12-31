@@ -11,6 +11,11 @@ export default async function View(props: RouteProps) {
   return (
     <div className="wrap page narrow">
       <h1>{registration ? dictionary(lang).ui41 : d.login}</h1>
+      {!registration && p.reset === "1" && (
+        <p className="notice" role="status">
+          {d.resetDone}
+        </p>
+      )}
       <form className="panel stack" action={registration ? register : login}>
         <input type="hidden" name="lang" value={lang} />
         <input
@@ -37,6 +42,12 @@ export default async function View(props: RouteProps) {
         <Link href={`/${lang}/${registration ? "login" : "register"}`}>
           {registration ? d.login : dictionary(lang).ui41}
         </Link>
+        {!registration && (
+          <p>
+            {d.forgotPassword}{" "}
+            <Link href={`/${lang}/contact`}>{d.forgotPasswordHelp}</Link>
+          </p>
+        )}
       </form>
       <OAuthButtons
         lang={lang}

@@ -334,6 +334,22 @@ export const authIdentities = pgTable(
     uniqueIndex("auth_identity_provider_subject").on(t.provider, t.subject),
   ],
 );
+// One-time password reset links issued by an administrator. Only the SHA-256
+// of the token is stored; the raw token exists only in the link itself.
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    tokenHash: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    expiresAt: timestamp().notNull(),
+    usedAt: timestamp(),
+    createdAt: timestamp().notNull().defaultNow(),
+  },
+  (t) => [index("password_resets_user_idx").on(t.userId)],
+);
 export const pendingAuthLinks = pgTable("pending_auth_links", {
   tokenHash: text().primaryKey(),
   provider: text().notNull(),

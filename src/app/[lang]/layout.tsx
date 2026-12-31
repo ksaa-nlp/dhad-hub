@@ -25,6 +25,7 @@ export default async function Layout({
   const sectionItems = sections.map(([key, route]) => ({
     href: `/${lang}/${route}`,
     label: d[key],
+    description: d[`${key}Subtitle`],
   }));
   const menuLabel = lang === "ar" ? "القائمة" : "Menu";
   const homeHref = `/${lang}`;

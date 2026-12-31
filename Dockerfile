@@ -1,5 +1,9 @@
 FROM node:22-alpine AS base
 WORKDIR /app
+# Trust any extra CA certificates in certs/ (e.g. a TLS-inspecting proxy).
+COPY certs/ /tmp/certs/
+RUN cat /tmp/certs/*.pem /tmp/certs/*.crt 2>/dev/null > /usr/local/share/extra-ca.pem; rm -rf /tmp/certs
+ENV NODE_EXTRA_CA_CERTS=/usr/local/share/extra-ca.pem
 RUN corepack enable
 FROM base AS deps
 COPY package.json pnpm-lock.yaml ./

@@ -2,6 +2,7 @@ import { dictionary } from "@/i18n";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { SecretCreate } from "./secret-create";
+import { ResetLink } from "./reset-link";
 import { notFound } from "next/navigation";
 import { contentList, offsetFor } from "@/lib/content";
 import { db, sql } from "@/db";
@@ -116,11 +117,8 @@ export async function Admin({
       )}
       {tab === "users" &&
         allUsers.map((u) => (
-          <form
-            key={u.id}
-            action={adminAction}
-            className="panel stack admin-row"
-          >
+          <div key={u.id} className="panel stack admin-row">
+          <form action={adminAction} className="stack">
             <input type="hidden" name="action" value="user" />
             <input type="hidden" name="id" value={u.id} />
             <strong>
@@ -143,6 +141,8 @@ export async function Admin({
             </label>
             <button>{dictionary(lang).ui11}</button>
           </form>
+          {!u.disabled && <ResetLink userId={u.id} lang={lang} />}
+          </div>
         ))}
       {tab === "items" &&
         allItems.map((i) => (

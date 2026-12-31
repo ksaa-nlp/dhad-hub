@@ -13,6 +13,8 @@ export default function robots() {
           "/en/settings",
           "/ar/deployments/",
           "/en/deployments/",
+          "/ar/reset/",
+          "/en/reset/",
         ],
       },
     ],

@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 *.tsbuildinfo
 coverage/
+
+# Local CA certificates for Docker builds (see certs/README.md)
+certs/*
+!certs/README.md

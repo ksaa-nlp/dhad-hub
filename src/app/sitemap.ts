@@ -3,6 +3,9 @@ import { academies, items } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { publicRecords } from "@/lib/queries";
 import { site } from "@/lib/utils";
+// Reads the database, so render per request instead of at build time
+// (the Docker build has no database).
+export const dynamic = "force-dynamic";
 export default async function sitemap() {
   const all = await db
     .select()

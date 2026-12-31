@@ -11,6 +11,21 @@ export const en: Dictionary = {
   oauthLinkButton: "Confirm and continue",
   oauthLinkError:
     "Unable to confirm. Check your password or start sign-in again.",
+  resetTitle: "Set a new password",
+  resetDescription: "Choose a new password for {username}.",
+  resetPassword: "New password (at least 12 characters)",
+  resetConfirm: "Confirm password",
+  resetButton: "Save password",
+  resetMismatch: "The passwords do not match.",
+  resetWeak: "The password must be at least 12 characters.",
+  resetExpired:
+    "This link is invalid, expired or already used. Ask the site administrators for a new one.",
+  resetDone: "Your password was changed. Sign in with the new password.",
+  forgotPassword: "Forgot your password?",
+  forgotPasswordHelp: "Contact the site administrators for a recovery link.",
+  resetLinkCreate: "Create password reset link",
+  resetLinkNote:
+    "Valid for 24 hours and one use, and cancels any earlier link. Send it to the user yourself over a trusted channel.",
   ui1: "Summarize",
   ui2: "Translate",
   ui3: "Named entities",
